@@ -33,7 +33,10 @@ TEXT_TOKENS = (
     "text-primary", "text-secondary", "text-muted", "text-xs", "text-sidebar-sub",
     "accent-text", "success-text", "warning-text", "danger-text", "info-text",
 )
-SURFACES = ("surface", "surface-raised", "surface-muted", "surface-subtle", "bg-page")
+SURFACES = (
+    "surface", "surface-raised", "surface-muted", "surface-subtle", "bg-page",
+    "bg-app", "surface-panel", "surface-well",
+)
 STATUSES = ("accent", "success", "warning", "danger", "info")
 FILL_TOKENS = "accent|success|warning|danger|info"
 
@@ -97,6 +100,28 @@ def test_a_status_ink_reads_on_its_own_soft_background(theme):
 
 
 @pytest.mark.parametrize("theme", ["light", "dark"])
+def test_text_and_badges_read_on_a_tinted_table_row(theme):
+    """A row flagged ``table-warning`` / ``table-danger`` lays its soft tint
+    over the card; a link, a secondary text or a badge (a second tint) sits on
+    it. Two translucent tints stacked darkened the dark theme's badges to 4.0:1."""
+    tokens = _tokens(theme)
+    failures = []
+    for surface in ("surface", "surface-raised"):
+        for row_status in ("warning", "danger"):
+            row = _resolve(tokens, f"{row_status}-soft", over=_resolve(tokens, surface))
+            for text in ("text-primary", "text-secondary", "accent-text"):
+                ratio = colors.contrast_ratio(_resolve(tokens, text), row)
+                if ratio < colors.TEXT_CONTRAST:
+                    failures.append(f"--{text} on a {row_status} row over --{surface} : {ratio:.2f}:1")
+            for status in STATUSES:
+                badge = _resolve(tokens, f"{status}-soft", over=row)
+                ratio = colors.contrast_ratio(_resolve(tokens, f"{status}-text"), badge)
+                if ratio < colors.TEXT_CONTRAST:
+                    failures.append(f"--{status} badge on a {row_status} row over --{surface} : {ratio:.2f}:1")
+    assert not failures, f"{theme} theme, tinted rows under 4.5:1 :\n  " + "\n  ".join(failures)
+
+
+@pytest.mark.parametrize("theme", ["light", "dark"])
 def test_the_focus_ring_stands_out_on_every_surface(theme):
     """WCAG 1.4.11 : a focus indicator needs 3:1 against what it is drawn on."""
     tokens = _tokens(theme)
@@ -137,8 +162,6 @@ def test_text_is_never_drawn_with_a_fill_token():
 #: lowers its contrast by an amount nobody computed (the ancestors of a scope
 #: pill stood at 2.6:1 on their own tint).
 PARTIAL_OPACITY = {
-    ".sidebar-body > .collapse::before": "the guide line of an open menu section, drawn by a pseudo-element",
-    ".sidebar-collapsed .sidebar-collapse-btn:hover::after": "the arrow hinting at a sub-menu : an icon glyph",
     '.btn.htmx-request, form.htmx-request button[type="submit"], button[type="submit"].btn-loading':
         "a button while its request runs : an inactive control",
     ".toast-stack .toast-item .toast-close": "the close cross of a toast : an icon, full strength on hover and focus",
@@ -217,7 +240,7 @@ def test_a_colour_that_already_reads_is_left_alone():
     assert colors.ink_on_light("#1E3A8A") == "#1E3A8A"
     assert colors.fill_under_white("#1E3A8A") == "#1E3A8A"
     assert colors.label_on("#1E3A8A") == "#FFFFFF"
-    assert colors.label_on("#FFD400") == "#18181B"
+    assert colors.label_on("#FFD400") == "#1C1B18"
 
 
 def test_the_ink_keeps_the_hue():
@@ -251,8 +274,8 @@ def test_a_pale_company_accent_is_given_a_readable_text_tone():
     response = client.get(reverse("home"))
     light = response.context["ACCENT_LIGHT_TEXT"]
     assert colors.contrast_ratio(light, "#FFFFFF") >= colors.TEXT_CONTRAST
-    assert colors.contrast_ratio(response.context["ACCENT_DARK_TEXT"], "#1C1F23") >= colors.TEXT_CONTRAST
-    assert response.context["ACCENT_LIGHT_FG"] == "#18181B"
+    assert colors.contrast_ratio(response.context["ACCENT_DARK_TEXT"], "#312F2C") >= colors.TEXT_CONTRAST
+    assert response.context["ACCENT_LIGHT_FG"] == "#1C1B18"
     html = response.content.decode()
     assert f"--accent-text: {light};" in html
-    assert "--accent-contrast: #18181B;" in html
+    assert "--accent-contrast: #1C1B18;" in html

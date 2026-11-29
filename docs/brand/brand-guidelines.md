@@ -62,7 +62,7 @@ silhouette still reads.
 
 | Variant | When | File |
 | --- | --- | --- |
-| **Primary** - Four stones | ≥ 24 px: sidebar brand, About dialog, sign-in, authorisation and error pages, high-res app icon | [`mark.svg`](./mark.svg) |
+| **Primary** - Four stones | ≥ 24 px: brand of the module rail (40 px), About dialog, sign-in, authorisation and error pages, high-res app icon | [`mark.svg`](./mark.svg) |
 | **Small** - Three stones | ≤ 22 px: favicon, browser tab, low-res OS icon, dense lists | [`mark-sm.svg`](./mark-sm.svg) |
 
 > Rule: under 24 px, switch to `mark-sm`. Above, stay on `mark`.
@@ -121,47 +121,62 @@ margin all around.
 
 ## Colors
 
-A single identity colour (navy), monochrome neutrals for everything else,
-and three semantic colours **reserved for status only**.
+The **Pierre** palette : a single identity colour (navy), warm limestone
+neutrals for everything else, and four semantic colours **reserved for
+status only**. The neutrals take the tint of a pale stone, from the ground of
+the application to the page; pure white is kept for the cards, so what can be
+handled stands out.
 
 ### Identity palette
 
 | Token | Hex | Usage |
 | --- | --- | --- |
-| `--accent` | `#1E3A8A` | Navy. The identity colour, as a **fill** : logo, primary CTA, active marker, progress. |
+| `--accent` | `#1E3A8A` | Navy. The identity colour, as a **fill** : logo, primary CTA, selection, completed step, progress. |
 | `--accent-text` | `#1E3A8A` | Navy as **text** : links, accent labels, accent icons. Same value as the fill on the light theme, a lighter tint on the dark one (see Fill and ink). |
 | `--accent-hover` | `#1E2E5E` | Deeper navy. `hover` / `active` state of primary. |
-| `--accent-soft` | `#EEF2FF` | Pale lavender. Active chip backgrounds, info alerts, subtle hovers. |
+| `--accent-soft` | `#E9EDF8` | Pale navy. Active chip backgrounds, info alerts, the halo of the current step. |
 | `--accent-glow` | `rgba(30,58,138,.20)` | Soft halo around a focused field or a primary button. Decoration, never the only focus indicator. |
 | `--accent-contrast` | `#FFFFFF` | What sits on the accent fill (button label, check mark). |
 
-### Neutrals (canvas and surfaces)
+> Why navy and not an orange accent : in Cairn amber is a status (*to
+> validate*, *partially compliant*). An amber identity colour would make every
+> progress bar read as a warning.
+
+### Neutrals : limestone (surfaces and text)
+
+The surfaces, from the back to the front :
 
 | Token | Hex | Usage |
 | --- | --- | --- |
-| `--bg-page` | `#FAFAFA` | Application page background. |
-| `--surface` / `--surface-raised` | `#FFFFFF` | Background of cards, modals, drawer, dropdowns. |
-| `--surface-muted` | `#FAFAFA` | Table row hover, secondary zone background. |
-| `--surface-subtle` | `#F5F5F5` | Disabled state, visual separators. |
-| `--text-primary` | `#18181B` | Titles, values, main table text. |
-| `--text-secondary` | `#52525B` | Secondary labels, meta information. |
-| `--text-muted` | `#6B6B74` | Placeholders, eyebrows, counters, ancillary info. The lightest grey that carries text. |
-| `--border-light` | `rgba(0,0,0,.08)` | Card, input, sidebar borders. |
-| `--border-subtle` | `rgba(0,0,0,.05)` | Separators inside lists. |
-| `--border-hairline` | `rgba(0,0,0,.03)` | Intra-table lines. |
+| `--bg-app` | `#EDEBE7` | Ground of the application : the module rail. |
+| `--surface-panel` | `#F4F3F0` | The panel of the module. |
+| `--bg-page` | `#F8F7F5` | The page. |
+| `--surface-well` | `#EEECE8` | A well : kanban column, inset zone, the current step of a lifecycle. |
+| `--surface` / `--surface-raised` | `#FFFFFF` | Cards, modals, drawer, dropdowns, kanban cards. |
+| `--surface-muted` | `#F4F3F0` | Table row hover, secondary zone background. |
+| `--surface-subtle` | `#E6E3DE` | Subtle fill : chips, counters, empty progress segments, hovers on white. |
+| `--text-primary` | `#1C1B18` | Titles, values, main table text. |
+| `--text-secondary` | `#57534C` | Secondary labels, meta information, the pages of the panel. |
+| `--text-muted` | `#64605A` | Placeholders, eyebrows, counters, ancillary info. The lightest stone that carries text. |
+| `--border-light` | `rgba(28,27,24,.08)` | Card, input, panel borders. |
+| `--border-subtle` | `rgba(28,27,24,.05)` | Separators inside lists. |
+| `--border-hairline` | `rgba(28,27,24,.03)` | Intra-table lines. |
+
+The primitive scale (`--color-stone-0` to `--color-stone-900`) backs these
+tokens; templates consume the semantic tokens.
 
 ### Semantic (status only)
 
 | Token | Hex | Usage |
 | --- | --- | --- |
 | `--success` | `#16A34A` | Approved, compliant, complete. Badge, alert, status icon. |
-| `--success-soft` | `#F0FDF4` | Success alert / chip background. |
+| `--success-soft` | `#E8F3EC` | Success alert / chip background. |
 | `--warning` | `#D97706` | Pending, to review, partially compliant. |
-| `--warning-soft` | `#FFFBEB` | Warning alert / chip background. |
-| `--danger` | `#DC2626` | Critical, non-compliant, expired, rejected. |
-| `--danger-soft` | `#FEF2F2` | Danger alert / chip background. |
+| `--warning-soft` | `#FAEFE2` | Warning alert / chip background. |
+| `--danger` | `#DC2626` | Critical, non-compliant, expired, rejected, overdue. |
+| `--danger-soft` | `#FAEAE8` | Danger alert / chip background. |
 | `--info` | `#0891B2` | Neutral information. |
-| `--info-soft` | `#ECFEFF` | Info alert / chip background. |
+| `--info-soft` | `#E6F3F5` | Info alert / chip background. |
 
 ### Fill and ink
 
@@ -170,11 +185,11 @@ contrast : a dot, a bar or an icon tile reads at 3:1, a word needs 4.5:1.
 
 | Fill (dot, bar, tile, button) | Ink (text) | Light | Dark |
 | --- | --- | --- | --- |
-| `--accent` | `--accent-text` | `#1E3A8A` | `#869FEA` |
-| `--success` | `--success-text` | `#15803D` | `#10B981` |
-| `--warning` | `--warning-text` | `#B45309` | `#F59E0B` |
-| `--danger` | `--danger-text` | `#B91C1C` | `#F87171` |
-| `--info` | `--info-text` | `#0E7490` | `#06B6D4` |
+| `--accent` | `--accent-text` | `#1E3A8A` | `#9DB1F2` |
+| `--success` | `--success-text` | `#146C36` | `#4FD08F` |
+| `--warning` | `--warning-text` | `#994A08` | `#F2AE55` |
+| `--danger` | `--danger-text` | `#B91C1C` | `#F69A94` |
+| `--info` | `--info-text` | `#0C6A82` | `#5CCBDF` |
 
 > Rule: text never uses a fill token. `color: var(--success)` is a 3:1 colour
 > used as a word; write `color: var(--success-text)`. A badge is the ink on
@@ -188,43 +203,51 @@ contrast : a dot, a bar or an icon tile reads at 3:1, a word needs 4.5:1.
 > green = confirm, cyan = information) - see Buttons. Buttons are the only
 > place a semantic colour appears as a solid fill.
 
-### Dark mode (warm-charcoal)
+### Dark mode (basalt)
 
-Dark mode flips automatically via `[data-bs-theme="dark"]`. The rule:
-warm-charcoal, never true black (#000), off-white text never pure white.
+Dark mode flips automatically via `[data-bs-theme="dark"]`. The rule: warm
+basalt, never true black (#000), off-white text never pure white. The surfaces
+lighten toward the front, as the stones do in the light theme.
 
 | Token | Hex |
 | --- | --- |
-| `--bg-page` | `#0F1011` |
-| `--surface` | `#16181B` |
-| `--surface-raised` | `#1C1F23` |
-| `--text-primary` | `#E4E4E7` |
-| `--text-secondary` | `#A1A1AA` |
-| `--text-muted` | `#8E8E98` |
+| `--bg-app` | `#121110` |
+| `--surface-panel` | `#181715` |
+| `--bg-page` | `#1B1A18` |
+| `--surface-well` / `--surface-muted` | `#232220` |
+| `--surface` | `#2B2927` |
+| `--surface-raised` | `#312F2C` |
+| `--surface-subtle` | `#363431` |
+| `--text-primary` | `#ECEAE6` |
+| `--text-secondary` | `#B8B3AA` |
+| `--text-muted` | `#A6A198` |
 | `--accent` | `#3B5BB8` (the fill : buttons, markers) |
-| `--accent-text` | `#869FEA` (the ink : the fill is too deep to read as text on charcoal) |
+| `--accent-text` | `#9DB1F2` (the ink : the fill is too deep to read as text on basalt) |
 
 ### WCAG 2.2 contrast
 
 | Combination | Ratio | Compliance |
 | --- | --- | --- |
-| `text-primary #18181B` on `bg-page #FAFAFA` | 16.6:1 | AAA |
-| `text-secondary #52525B` on `surface #FFFFFF` | 7.9:1 | AAA |
-| `text-muted #6B6B74` on `surface #FFFFFF` | 5.3:1 | AA |
-| `text-muted #6B6B74` on `surface-subtle #F5F5F5` | 4.8:1 | AA |
+| `text-primary #1C1B18` on `bg-page #F8F7F5` | 16.1:1 | AAA |
+| `text-secondary #57534C` on `surface #FFFFFF` | 7.6:1 | AAA |
+| `text-muted #64605A` on `surface #FFFFFF` | 6.2:1 | AA |
+| `text-muted #64605A` on `bg-app #EDEBE7` | 5.2:1 | AA |
+| `text-muted #64605A` on `surface-subtle #E6E3DE` | 4.9:1 | AA |
 | `accent #1E3A8A` on `surface #FFFFFF` | 10.4:1 | AAA |
 | `#FFFFFF` on `accent #1E3A8A` (primary CTA) | 10.4:1 | AAA |
-| `success-text #15803D` on `success-soft #F0FDF4` (badge) | 4.8:1 | AA |
-| `warning-text #B45309` on `warning-soft #FFFBEB` (badge) | 4.8:1 | AA |
-| `danger-text #B91C1C` on `danger-soft #FEF2F2` (badge) | 5.9:1 | AA |
-| `info-text #0E7490` on `info-soft #ECFEFF` (badge) | 5.2:1 | AA |
+| `success-text #146C36` on `success-soft #E8F3EC` (badge) | 5.7:1 | AA |
+| `warning-text #994A08` on `warning-soft #FAEFE2` (badge) | 5.5:1 | AA |
+| `danger-text #B91C1C` on `danger-soft #FAEAE8` (badge) | 5.5:1 | AA |
+| `info-text #0C6A82` on `info-soft #E6F3F5` (badge) | 5.4:1 | AA |
 | `success #16A34A` on `surface #FFFFFF` (fill only) | 3.3:1 | AA for a graphic, not for text |
-| Dark : `text-muted #8E8E98` on `surface-raised #1C1F23` | 5.1:1 | AA |
-| Dark : `accent-text #869FEA` on `surface-raised #1C1F23` | 6.4:1 | AA |
+| Dark : `text-muted #A6A198` on `surface-subtle #363431` | 4.8:1 | AA |
+| Dark : `accent-text #9DB1F2` on `surface #2B2927` | 6.9:1 | AA |
+| Dark : `#FFFFFF` on `accent #3B5BB8` | 6.2:1 | AA |
 
-> Every text token reads at 4.5:1 or more on every surface, in both themes :
+> Every text token reads at 4.5:1 or more on every surface (the ground, the
+> panel, the page, a well, a card, a subtle fill), in both themes :
 > `core/tests/test_contrast.py` recomputes the ratios from the tokens and
-> fails the build otherwise. Greys lighter than `text-muted` (`neutral-400`
+> fails the build otherwise. Stones lighter than `text-muted` (`stone-400`
 > and below) are for borders and decoration, never for text. On a tinted
 > table row the ancillary text takes `text-secondary`.
 
@@ -241,19 +264,26 @@ stays a yellow button; the links drawn in it turn ochre.
 
 ## Typography
 
-**One family: GitLab Sans.** A single typeface across the whole product -
-body, UI, labels, controls, table content, titles and emphasized values.
-GitLab Sans is an [Inter v4](https://rsms.me/inter/) derivative (it defaults
-to the `cv05` set, giving a distinct lowercase `l`), so it keeps Inter's
-screen legibility while reading slightly more like a product face of its own.
-Hierarchy comes from **weight and size, not a second display font**: there is
-no separate accent family any more.
+**Two faces of one family : GitLab Sans for the interface, GitLab Mono for
+machine values.** GitLab Sans carries the body, the UI, labels, controls, table
+content, titles and emphasized values. It is an
+[Inter v4](https://rsms.me/inter/) derivative (it defaults to the `cv05` set,
+giving a distinct lowercase `l`), so it keeps Inter's screen legibility while
+reading slightly more like a product face of its own. Hierarchy comes from
+**weight and size, not a second display font**.
 
-Licensed under **OFL-1.1** and **self-hosted** (not a Google Font): loaded via
-`@font-face` from the `@gitlab/fonts` package. The single variable `.woff2`
-(weights 100-900) is currently served from jsDelivr; plan to vendor it into
-`static/fonts/` with a `<link rel="preload">` for prod (perf + no third-party
-dependency).
+GitLab Mono, a [JetBrains Mono](https://www.jetbrains.com/lp/mono/)
+derivative from the same package, is kept for what a machine produces and a
+person quotes : **references** (`CAPL-6`), **counters** (the count of a
+column, a badge on a section card), **dates in a dense layout** (a kanban
+card, a preview), **percentages** and **keyboard shortcuts** (`Ctrl K`). It
+never sets a sentence, a label or a title.
+
+Both are licensed under **OFL-1.1** and **self-hosted** (not Google Fonts):
+the variable `.woff2` files of the `@gitlab/fonts` package (GitLab Sans
+weights 100-900, GitLab Mono weights 100-800) are mirrored under
+`static/vendor/` by `manage.py vendor_assets` and loaded through `@font-face`.
+No browser contacts a font CDN.
 
 Exposed as tokens - never hardcode a family name in a component:
 
@@ -261,6 +291,8 @@ Exposed as tokens - never hardcode a family name in a component:
 - `--font-display` - GitLab Sans stack as well. The token is kept so a future
   accent face can be reintroduced in one place, but today both resolve to the
   same family.
+- `--font-mono` - GitLab Mono stack. Utility class `.text-mono` (mono face and
+  tabular figures).
 
 `font-synthesis: none` is set globally so any single-weight fallback renders at
 its true weight (no synthesized faux-bold).
@@ -281,11 +313,13 @@ Emphasis is carried by weight. GitLab Sans is variable, so non-standard weights
 | `.display-4` / `.display-6` / `.text-display` | GitLab Sans | 2.25rem (36 px) / … | 700 | normal | 1.1 |
 | `.page-header__title` | GitLab Sans | 2rem (1.625rem ≤992px · 1.25rem compact) | 810 | normal | 1.15 |
 | `.page-header__title--long` (record names) | GitLab Sans | 1.5rem (1.3125rem ≤992px) | 810 | normal | 1.2 |
-| Sidebar app name | GitLab Sans | 1.25rem | 810 | normal | - |
+| Panel title (the module's name) | GitLab Sans | 1.0625rem (17 px) | 810 | normal | 1.3 |
 | KPI / stat-card value · Overall compliance | GitLab Sans | 1.375-2.75rem | 900 | normal | 1-1.2 |
 | `body` | GitLab Sans | 0.9375rem (15 px) | 400 | normal | 1.6 |
 | `.small` | GitLab Sans | 0.8125rem (13 px) | 400 | normal | 1.6 |
 | `.text-xs` | GitLab Sans | 0.75rem (12 px) | 400 | normal | 1.6 |
+| `.ref` (reference pill) | GitLab Mono | 0.75rem (12 px) | 500 | 0 | 1.4 |
+| Counter, kanban date, shortcut | GitLab Mono | 0.6875-0.75rem | 400-600 | 0 | - |
 
 ### Rules
 
@@ -298,6 +332,9 @@ Emphasis is carried by weight. GitLab Sans is variable, so non-standard weights
   "small caps" effect. This is the only place positive tracking is allowed.
 - **Tabular numbers everywhere** numbers align vertically (numeric table
   columns, KPIs). Utility class `.tabular-nums`.
+- **Machine values in mono.** A reference, a counter, a dense date or a
+  shortcut takes `--font-mono` (`.text-mono`); the mono face spaces its letters
+  itself, so it takes no added tracking, even in uppercase.
 
 ### Choosing typefaces - the font matrix
 
@@ -319,7 +356,8 @@ deliberate, strong contrast; (3) **avoid different skeleton but same flesh**
 Constraints for Cairn's body face: a Rational or Dynamic **linear sans**
 (never Geometric for running UI text), variable, OFL, full Latin + accents,
 good tabular figures. GitLab Sans (Rational, Inter-derived) satisfies all of
-these, which is why the product now runs on a single coherent family.
+these, which is why the product runs on it; GitLab Mono, from the same family and
+package, shares its rational skeleton.
 
 ---
 
@@ -329,22 +367,23 @@ these, which is why the product now runs on a single coherent family.
 
 | Token | Value | Usage |
 | --- | --- | --- |
-| `--radius-xs` | 0.375rem (6 px) | Badges, small pills, ref pills. |
-| `--radius-sm` | 0.5rem (8 px) | Small buttons. |
-| `--radius-md` | 0.625rem (10 px) | Buttons, dropdowns. |
-| `--radius-lg` | 0.875rem (14 px) | Cards, sidebar, modals, drawer. |
-| `--radius-xl` | 1.125rem (18 px) | Hero, large-surface sections. |
-| `--radius-2xl` | 1.5rem (24 px) | Very rare, feature blocks. |
+| `--radius-xs` | 0.375rem (6 px) | Badges, small pills. |
+| `--radius-sm` | 0.5rem (8 px) | Small buttons, tooltips. |
+| `--radius-md` | 0.75rem (12 px) | Buttons, dropdowns, rail buttons, pages of the panel, kanban cards. |
+| `--radius-lg` | 1.125rem (18 px) | Cards, kanban columns, account and notification cards, drawer. |
+| `--radius-xl` | 1.375rem (22 px) | Hero, large-surface sections. |
+| `--radius-2xl` | 1.5rem (24 px) | Dialogs. |
 
 ### Shadows
 
 Soft depth, never hard offset-block shadows. Hierarchy comes from shadows
-AND spacing, not from thick borders.
+AND spacing, not from thick borders. The light theme's shadows are tinted with
+the stone ink (`rgba(28,27,24,…)`) rather than pure black, so they stay warm.
 
 | Token | Usage |
 | --- | --- |
 | `--shadow-xs` | Card at rest (very subtle). |
-| `--shadow-sm` | Button bubble, light raised element. |
+| `--shadow-sm` | Button bubble, light raised element, kanban card, the selected rail button and page of the panel. |
 | `--shadow-md` | Card on hover, stat-card hover, dropdown menu, button hover, modal / drawer surface. |
 | `--shadow-lg` | Command palette cards, heavy floating panels. |
 | `--shadow-xl` | Element floating above everything. |
@@ -403,18 +442,66 @@ single library. No FontAwesome, no Lucide, no mixing.
 Shared primitives live in `core/templatetags/ui.py` and are documented
 live on the `/styleguide` page (visit after login).
 
+### Navigation : the module rail and the panel
+
+The shell has two columns, both declared once in `core.navigation.MENU` :
+
+- **The module rail** (`--rail-w`, 68 px, on `--bg-app`) : the brand, the
+  search (`Ctrl K`), the everyday entries (Dashboard, Calendar, Tasks), then
+  one 44 px button per section (its Bootstrap icon), and at its foot the
+  notifications and the account. A button's name shows beside it on hover and
+  on keyboard focus; the button carries it as its accessible name. The page
+  shown, or the section shown in the panel, takes the white card
+  (`--surface`, `--shadow-sm`); the section holding the current page keeps a
+  navy icon and a 3 px navy marker on the rail's edge, so it says where you
+  are even with the panel folded away.
+- **The panel of the module** (`--panel-w`, 248 px, on `--surface-panel`) :
+  the section's name as its title (17 px, weight 810), then its pages. The
+  current page takes the white card. The panel lists pages only : no count
+  beside them, and the filters of a list stay in its *Filters* panel.
+- **Behaviour.** The panel shows the section of the current page, derived from
+  the URL. A click on another section shows its pages without leaving the
+  page (its link opens the section's first page in a new tab or without a
+  script); a click on the section already shown folds the panel away, and that
+  choice is remembered on the device. A page outside every section (Dashboard,
+  Calendar, Tasks) shows the rail alone.
+- **Account and notifications** open as cards beside the foot of the rail
+  (`--surface-raised`, `--radius-lg`, `--shadow-lg`).
+- **Phone and tablet** (under 992 px) : a bottom bar under the thumb holds
+  Dashboard, Tasks, Search and Menu; *Menu* opens the rail and the panel as a
+  drawer.
+
+### Kanban
+
+- **Columns are wells** : `--surface-well`, radius `--radius-lg`, an inset
+  hairline, the label in `--text-secondary` and the count in GitLab Mono.
+- **Cards are white** (`--surface`, radius `--radius-md`, `--shadow-sm`) :
+  type and reference (mono) on top, the title on two lines at most, the status
+  badge and the owner's initials, then the progress and the due date (mono).
+- **Progress** is five segments of 20 %, filled in navy (the ink tint in the
+  dark theme), shown only when the item keeps a completion percentage of its
+  own.
+- **Overdue** : a 3 px red edge on the card and the date in `--danger-text`
+  with an icon, never colour alone.
+- **Selection** : a first click selects a card (a 2 px navy ring) and shows its
+  summary under the board : the deadline in mono digit tiles, the board's
+  steps (completed in navy, current ringed on a well, ahead outlined), the
+  status, the owner, the due date, the progress and *Open the record*. A
+  second click opens the record. On a phone the summary is left out and a
+  card opens at once.
+
 ### Cards
 
-- `1px` border `--border-light`, radius `--radius-lg`, no shadow by default.
+- `1px` border `--border-light`, radius `--radius-lg` (18 px), no shadow by default.
 - Clickable cards: add `.card--linked`. Hover lifts the card (-1px
   translateY + `--shadow-md`).
 - Padding `1.5rem 1.75rem`.
 
 ### Buttons
 
-- Rounded corners (`border-radius: var(--radius-md)`, 0.625rem), `1px`
-  border, soft shadow (`--shadow-sm`) and the **frosted chrome** of the
-  sidebar search field: a `backdrop-filter: blur(8px)` and a calm hover
+- Rounded corners (`border-radius: var(--radius-md)`, 0.75rem), `1px`
+  border, soft shadow (`--shadow-sm`) and a **frosted chrome** : a
+  `backdrop-filter: blur(8px)` and a calm hover
   that lifts the shadow (`--shadow-md`). Every button reads as a member of
   the same glass family.
 - **Solid fills, never outlines / wireframes.** Colour is carried by a
@@ -493,8 +580,8 @@ operational reference when building any create, edit or delete modal.
 
 - `.badge-dot`: pill with a small coloured dot prefix. Semantics via
   Bootstrap classes (`text-bg-success`, etc.).
-- `.ref`: mono uppercase pill for reference codes (`RISK-001`).
-  Background `--surface-muted`, border `--border-light`.
+- `.ref`: GitLab Mono uppercase pill for reference codes (`RISK-001`).
+  Background `--surface-muted`, border `--border-light`, no added tracking.
 
 ---
 
@@ -1147,7 +1234,7 @@ Cairn speaks to professionals who know their craft. The tone is:
 ### Design sources
 
 - Palette, shadows, radii and transitions are defined in
-  `templates/base.html` (`:root` block and `[data-bs-theme="dark"]`).
+  `static/css/cairn/00-tokens.css` (`:root` block and `[data-bs-theme="dark"]`).
 - Shared components (badge, page_header, empty_state, etc.):
   `core/templatetags/ui.py` + `templates/components/`.
 - This guide: `docs/brand/brand-guidelines.md`.
@@ -1162,4 +1249,4 @@ Any change to the palette, motion tokens or core components must:
 
 ---
 
-_Last updated: 2026-06-10. Cairn (formerly Fairway)._
+_Last updated: 2026-11-29 (the Pierre palette). Cairn (formerly Fairway)._

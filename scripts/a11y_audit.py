@@ -53,8 +53,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import capture_screenshots as shots  # noqa: E402
 
 DEBUG_PORT = 9334
-# Tall enough for the longest open sidebar section to clear the pinned user
-# card : a link sliding under it is a scroll position, not a small target.
+# Tall enough for the longest group of the panel and the whole module rail
+# to show without scrolling : a link sliding out of sight is a scroll
+# position, not a small target.
 WIDTH, HEIGHT = 1440, 1400
 
 # The rules a WCAG 2.2 AA conformance claim rests on. axe's "best-practice"
@@ -131,9 +132,11 @@ OPEN_STATES: dict[str, tuple[str, str]] = {
         "document.querySelector('a[hx-target=\"#drawer-form-content\"]').click()",
     ),
     "filter-panel": ("/risks/register/", "document.querySelector('.list-filter-toggle').click()"),
-    # The icon rail, reached through a declarative action (data-on-click) :
-    # it only folds if the action dispatcher runs under the policy.
-    "sidebar-rail": ("/context/scopes/", "document.querySelector('.sidebar-collapse-toggle').click()"),
+    # The panel folded away : a click on the section already shown leaves the
+    # module rail alone, with the section's mark on it.
+    "panel-folded": ("/context/scopes/", "document.querySelector('.rail-section.is-current-section').click()"),
+    # The account card, opened from the foot of the module rail.
+    "account-menu": ("/context/scopes/", "document.querySelector('.sidebar-user').click()"),
     "calendar-year": ("/calendar/", "document.querySelector('#viewToggle [data-view=year]').click()"),
     # Where the product states its own accessibility : the statement is held
     # to what it says.

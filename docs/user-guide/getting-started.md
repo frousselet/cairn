@@ -41,13 +41,12 @@ are locked out and cannot wait, an administrator can unlock you.
 
 Every screen has the same three parts.
 
-**The sidebar**, on the left, is the navigation : three everyday links, then one
-section per area of work (Governance, Assets and suppliers, Risk management,
-Compliance, Incidents, Reference data, and Administration for those who have
-it). You only see the pages you can open.
-
-**The header** carries global search, the command palette, notifications and
-your account menu.
+**The module rail**, the narrow column on the left, is the navigation : the
+search, three everyday links, then one button per area of work (Governance,
+Assets and suppliers, Risk management, Compliance, Incidents, Reference data,
+and Administration for those who have it), and at its foot your notifications
+and your account menu. **The panel** beside it lists the pages of the area
+you are in. You only see the pages you can open.
 
 **The page** itself. Lists on the left of a detail page, metadata on the right :
 the layout is consistent enough that once you can read one entity's detail page,
