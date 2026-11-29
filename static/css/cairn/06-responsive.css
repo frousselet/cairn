@@ -6,115 +6,77 @@
   display: none;
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,.3);
+  background: rgba(28,27,24,.35);
   z-index: 1035;
-  transition: opacity .25s var(--ease-out-expo);
-}
-/* Mobile menu toggle button */
-.mobile-menu-toggle {
-  display: none;
-  position: fixed;
-  top: .75rem;
-  left: .75rem;
-  z-index: 1045;
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-glass);
-  background: var(--glass);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  box-shadow: var(--shadow-sm);
-  color: var(--text-secondary);
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: top .3s var(--ease-out-expo), left .3s var(--ease-out-expo),
-              background .2s ease, border-color .2s ease, box-shadow .2s ease,
-              transform .15s ease;
-  padding: 0;
-}
-.mobile-menu-toggle:active {
-  transform: scale(.92);
-  background: var(--glass-hover);
-}
-/* When sidebar is open, integrate the close button inside the sidebar header */
-body.sidebar-open .mobile-menu-toggle {
-  top: calc(var(--sidebar-inset) + .9375rem);
-  left: calc(var(--sidebar-inset) + .25rem);
-  background: transparent;
-  border-color: transparent;
-  box-shadow: none;
-  color: var(--text-muted);
-}
-body.sidebar-open .mobile-menu-toggle:active {
-  background: var(--surface-subtle);
-}
-/* Animated hamburger icon */
-.hamburger-icon {
-  width: 18px;
-  height: 14px;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-.hamburger-icon span {
-  display: block;
-  height: 2px;
-  width: 100%;
-  background: currentColor;
-  border-radius: 2px;
-  transition: transform .3s var(--ease-out-expo), opacity .2s var(--ease-out-expo);
-  transform-origin: center;
-}
-body.sidebar-open .hamburger-icon span:nth-child(1) {
-  transform: translateY(6px) rotate(45deg);
-}
-body.sidebar-open .hamburger-icon span:nth-child(2) {
-  opacity: 0;
-  transform: scaleX(0);
-}
-body.sidebar-open .hamburger-icon span:nth-child(3) {
-  transform: translateY(-6px) rotate(-45deg);
 }
 @media (max-width: 991.98px) {
   html { overflow-x: hidden; }
+  /* The rail and the panel become a drawer, opened from the bottom bar. */
+  :root { --panel-w: min(15.5rem, calc(100vw - var(--rail-w) - 1rem)); }
   .sidebar {
-    transform: translateX(calc(-100% - var(--sidebar-inset)));
-    width: calc(100vw - var(--sidebar-inset) * 2);
-    max-width: var(--sidebar-w);
+    transform: translateX(calc(-100% - var(--sidebar-inset) - 1rem));
+    padding-bottom: env(safe-area-inset-bottom);
   }
-  .sidebar.show { transform: translateX(0); }
-  .sidebar.show .sidebar-brand { padding-left: 3rem; }
+  .sidebar.show { transform: none; box-shadow: var(--shadow-xl); }
   .sidebar-backdrop.show { display: block; }
-  .mobile-menu-toggle { display: flex; }
-  .sidebar-collapse-toggle { display: none !important; }
-  /* Reset collapsed state on mobile */
-  .sidebar-collapsed .sidebar { width: calc(100vw - var(--sidebar-inset) * 2); max-width: var(--sidebar-w); }
-  .sidebar-collapsed .main-content { margin-left: 0; --main-offset: 0px; padding-right: 1rem; }
-  .sidebar-collapsed .sidebar-brand { justify-content: flex-start; padding: 1.25rem 1.25rem 1.125rem; flex-direction: row; }
-  .sidebar-collapsed .sidebar-brand a { gap: .5rem; }
-  .sidebar-collapsed .sidebar-brand .sidebar-link-text { width: auto; height: auto; overflow: visible; opacity: 1; position: static; }
-  .sidebar-collapsed .sidebar-link .sidebar-link-text { width: auto; overflow: visible; opacity: 1; }
-  .sidebar-collapsed .sidebar-collapse-btn .sidebar-link-text { width: auto; overflow: visible; opacity: 1; }
-  .sidebar-collapsed .sidebar-section { font-size: .625rem; padding: 1.375rem 1.25rem .5rem; text-align: left; }
-  .sidebar-collapsed .sidebar-section::after { display: none; }
-  .sidebar-collapsed .sidebar-link { justify-content: flex-start; padding: .4375rem 1.25rem; gap: .625rem; }
-  .sidebar-collapsed .sidebar-link i { font-size: .9375rem; width: 1.25rem; }
-  .sidebar-collapsed .sidebar-collapse-btn { justify-content: flex-start; padding: .4375rem 1.25rem; gap: .625rem; }
-  .sidebar-collapsed .sidebar-collapse-btn i:first-child { font-size: .9375rem; width: 1.25rem; }
-  .sidebar-collapsed .sidebar-collapse-btn i.bi-chevron-down { display: inline; }
-  .sidebar-collapsed .sidebar-collapse-btn::after { display: none; }
-  /* The drawer is never an icon rail, so undo the rail's hiding of the
-     sub-lists - but honour the fold state instead of forcing every group
-     open, which would put the whole tree back on screen. */
-  .sidebar-collapsed .sidebar-body .collapse:not(.show) { display: none !important; }
-  .sidebar-collapsed .sidebar-body .collapse.show,
-  .sidebar-collapsed .sidebar-body .collapsing { display: block !important; }
-  .sidebar-collapsed .sidebar-sub { display: block; padding-left: 3.25rem; }
-  .sidebar-collapsed .sidebar-tooltip { display: none !important; }
-  .main-content { margin-left: 0; --main-offset: 0px; padding: 4.25rem 1rem 3rem; }
+  .main-content,
+  .panel-open .main-content {
+    margin-left: 0;
+    --main-offset: 0px;
+    padding: 1.25rem 1rem calc(var(--bottom-bar-h) + env(safe-area-inset-bottom) + 2rem);
+  }
+
+  .bottom-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1030;
+    display: flex;
+    align-items: stretch;
+    justify-content: space-around;
+    gap: .25rem;
+    min-height: calc(var(--bottom-bar-h) + env(safe-area-inset-bottom));
+    padding: .375rem .5rem calc(.375rem + env(safe-area-inset-bottom));
+    background: color-mix(in srgb, var(--surface-panel) 94%, transparent);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border-light);
+  }
+  .bottom-bar__item,
+  .bottom-bar .mobile-menu-toggle {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 2.75rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .125rem;
+    padding: .25rem;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: .6875rem;
+    font-weight: 550;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .bottom-bar__item i,
+  .bottom-bar .mobile-menu-toggle i { font-size: 1.25rem; }
+  .bottom-bar__item:hover,
+  .bottom-bar .mobile-menu-toggle:hover { color: var(--text-primary); }
+  .bottom-bar__item:focus-visible,
+  .bottom-bar .mobile-menu-toggle:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+  .bottom-bar__item.active,
+  .bottom-bar .mobile-menu-toggle[aria-expanded="true"] { color: var(--accent-text); }
+  /* A toast rises above the bottom bar rather than covering it. */
+  .toast-stack { bottom: calc(var(--bottom-bar-h) + env(safe-area-inset-bottom) + .75rem); }
+  /* A long label (Tableau de bord) wraps on two lines rather than being cut. */
+  .bottom-bar__item span { max-width: 100%; overflow-wrap: anywhere; line-height: 1.1; }
   .main-content h1 { font-size: 1.625rem; }
   .main-content h2 { font-size: 1.25rem; }
   .main-content hr { margin: 1.5rem 0; }
@@ -139,7 +101,8 @@ body.sidebar-open .hamburger-icon span:nth-child(3) {
   .section-header h2 { font-size: 1rem; }
 }
 @media (max-width: 575.98px) {
-  .main-content { padding: 4.25rem .875rem 2.5rem; }
+  .main-content,
+  .panel-open .main-content { padding: 1rem .875rem calc(var(--bottom-bar-h) + env(safe-area-inset-bottom) + 1.5rem); }
 
   /* Stack stat cards nicely on very small screens */
   .stat-card { padding: .875rem 1rem; }

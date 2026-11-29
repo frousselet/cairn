@@ -138,14 +138,14 @@ page that lists what is missing and edits one card at a time. That page walks
 the eight steps, with scopes and the assets module as the examples.
 
 Add the entry to the navigation : one `NavItem` in the right section of `MENU`
-(`core/navigation.py`). The sidebar and the breadcrumb of the entity's pages
+(`core/navigation.py`). The module rail, the panel and the breadcrumb of the entity's pages
 both come from it, and the entry is shown to the users its list view lets in
 (`permission_required`), so there is nothing to add to a template. A register
 people work in goes in its area's section; a catalog or a type set up once goes
 in *Reference data*. Another list of a subject that already has an entry is a
 `NavView` of that entry, not a new line.
 
-The sidebar marks the entry whose address is the longest prefix of the page's.
+The panel marks the entry whose address is the longest prefix of the page's.
 A page of the entity whose address does not start with the entry's (a row of
 a record edited under its own path, `/risks/ebios/...` for the rows of an EBIOS
 RM study) is claimed by the entry with `prefixes=("/risks/ebios/",)`.

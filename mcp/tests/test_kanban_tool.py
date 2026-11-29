@@ -46,3 +46,9 @@ class TestKanbanBoardTool:
         # due_date must be a plain string (or null), never a date object.
         assert card["due_date"] is None or isinstance(card["due_date"], str)
         assert card["type_key"]
+
+    def test_a_card_carries_the_progress_of_its_action_plan(self):
+        ComplianceActionPlanFactory(status=ActionPlanStatus.TO_IMPLEMENT, progress_percentage=60)
+        data = _call_tool(self.srv, self.user, "kanban_board", {})
+        doing = next(c for c in data["columns"] if c["key"] == "doing")
+        assert [card["progress"] for card in doing["cards"]] == [60]

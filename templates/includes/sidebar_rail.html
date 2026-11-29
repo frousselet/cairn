@@ -1,0 +1,11 @@
+{% comment %}
+The sections in the module rail, rendered from core.navigation.MENU by
+{% sidebar_rail %}. Each button links to the first page of its section, and
+controls the section's group in the panel (#nav-<key>) : with the script, a
+click shows that group instead of leaving the page.
+{% endcomment %}
+{% for section in nav_sections %}
+<a href="{{ section.items.0.url }}" class="rail-btn rail-section" data-section="{{ section.key }}" aria-controls="nav-{{ section.key }}" aria-expanded="false" aria-label="{{ section.label }}" data-tooltip="{{ section.label }}">
+  <i class="bi bi-{{ section.icon }}" aria-hidden="true"></i>
+</a>
+{% endfor %}

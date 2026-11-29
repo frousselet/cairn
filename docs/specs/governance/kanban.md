@@ -2,15 +2,15 @@
 
 Cross-cutting, read-only **To do / Doing / Done** board that aggregates governance
 work items from several modules into a single view. It lives at the top level of the
-navigation (`/kanban/`, in the sidebar right under the Calendar) and is implemented in
-the `core` app.
+navigation (`/kanban/`, *Tasks* in the module rail, right under the Calendar, and in
+the bottom bar of a phone) and is implemented in the `core` app.
 
 ## Purpose
 
 Give every user a single place to see what is queued, in progress and finished across
 the platform, without having to open each module. This first version is deliberately
-simple: three columns, no drag-and-drop, cards link straight to the underlying detail
-page.
+simple: three columns, no drag-and-drop, cards lead to the underlying detail page
+(directly on a phone, after a selection that shows their summary on a wider screen).
 
 ## Aggregated entities (v1)
 
@@ -50,14 +50,27 @@ shape is [`core/kanban.py`](../../../core/kanban.py).
 - **Card sorting.** Within each column: overdue first, then by due date (undated last),
   then by reference.
 - **Overdue cards** (a due date in the past, for a card not in *Done*) carry a red
-  border and an `Overdue` hint on the date.
+  edge, and their date is set in the danger ink with an icon and an `Overdue` text
+  for assistive technology.
+- **Progress.** A card shows the item's own completion percentage, in five segments
+  of 20 %, when the item keeps one : action plans (`progress_percentage`). The
+  board never derives a progress the item does not state; `progress` is `null`
+  for the other types.
+- **Selection and summary.** From 992 px wide, a first click on a card selects it
+  and shows its summary under the board : the deadline (days left, or days
+  overdue), the card's place on the board's three columns, its status, owner, due
+  date and progress, and an *Open the record* button. A second click on the
+  selected card, or a modified click (new tab), opens the record. Below 992 px the
+  summary is left out and a click opens the record at once.
 
 ## Integration surfaces
 
 - **Web view** : `core.views.KanbanBoardView` → `templates/kanban.html` (card partial
   `templates/includes/_kanban_card.html`).
 - **JSON feed** : `GET /api/kanban-board/` (`core.views.KanbanBoardDataView`) returns the
-  three columns with serialised cards.
+  three columns with serialised cards. A card holds `column`, `type_key`, `type_label`,
+  `type_icon`, `reference`, `title`, `url`, `owner`, `due_date`, `is_overdue`,
+  `status_label`, `status_tone` and `progress` (0-100, or `null`).
 - **MCP tool** : `kanban_board` returns the same structure for external clients.
 
 ## Extending

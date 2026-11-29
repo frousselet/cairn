@@ -1,17 +1,29 @@
-{% load i18n %}
-<a href="{{ card.url }}" class="kanban-card{% if card.is_overdue %} is-overdue{% endif %}">
+{% load i18n accounts_tags %}
+{% comment %}
+One card of the Tasks board. `data-card` pairs it with its summary under the
+board (kanban.html) : a first click selects the card, the next one opens it.
+{% endcomment %}
+<a href="{{ card.url }}" class="kanban-card{% if card.is_overdue %} is-overdue{% endif %}" data-card="{{ col.key }}-{{ forloop.counter0 }}">
   <div class="kanban-card-head">
     <span class="kanban-card-type"><i class="bi {{ card.type_icon }}" aria-hidden="true"></i>{{ card.type_label }}</span>
-    <span class="kanban-card-ref">{{ card.reference }}</span>
+    {% if card.reference %}<span class="kanban-card-ref">{{ card.reference }}</span>{% endif %}
   </div>
-  <div class="kanban-card-title">{{ card.title }}</div>
+  <p class="kanban-card-title">{{ card.title }}</p>
   <div class="kanban-card-meta">
     <span class="badge-dot {{ card.badge_variant|default:'secondary' }}">{{ card.status_label }}</span>
-    {% if card.owner %}<span class="kanban-card-owner"><i class="bi bi-person" aria-hidden="true"></i>{{ card.owner }}</span>{% endif %}
+    {% if card.owner %}<span class="kanban-avatar" role="img" aria-label="{% blocktrans with name=card.owner %}Owner : {{ name }}{% endblocktrans %}">{{ card.owner|initials }}</span>{% endif %}
+  </div>
+  {% if card.progress is not None or card.due_date %}
+  <div class="kanban-card-foot">
+    {% if card.progress is not None %}
+    <span class="kanban-segments" role="img" aria-label="{% blocktrans with pct=card.progress %}Progress {{ pct }} %{% endblocktrans %}">{% for on in card.progress_segments %}<span{% if on %} class="is-on"{% endif %}></span>{% endfor %}</span>
+    {% endif %}
     {% if card.due_date %}
-      <span class="kanban-card-due{% if card.is_overdue %} is-overdue{% endif %}" {% if card.is_overdue %}title="{% trans 'Overdue' %}"{% endif %}>
-        <i class="bi bi-calendar-event" aria-hidden="true"></i><time datetime="{{ card.due_date|date:'Y-m-d' }}">{{ card.due_date|date:"SHORT_DATE_FORMAT" }}</time>
-      </span>
+    <span class="kanban-due{% if card.is_overdue %} is-overdue{% endif %}">
+      {% if card.is_overdue %}<i class="bi bi-exclamation-circle" aria-hidden="true"></i><span class="visually-hidden">{% trans "Overdue" %}</span>{% endif %}
+      <time datetime="{{ card.due_date|date:'Y-m-d' }}">{{ card.due_date|date:"SHORT_DATE_FORMAT" }}</time>
+    </span>
     {% endif %}
   </div>
+  {% endif %}
 </a>

@@ -23532,3 +23532,56 @@ msgstr "{value} %"
 
 msgid "These risks follow several risk criteria : the cells show their number only."
 msgstr "Ces risques relèvent de plusieurs critères de risque : les cases n'indiquent que leur nombre."
+
+msgid "Quick access"
+msgstr "Accès rapide"
+
+msgid "Open the menu"
+msgstr "Ouvrir le menu"
+
+msgctxt "navigation"
+msgid "Menu"
+msgstr "Menu"
+
+msgid "Summary of the selected card"
+msgstr "Aperçu de la carte sélectionnée"
+
+msgid "Select a card to see its summary here; select it again to open it."
+msgstr "Sélectionnez une carte pour en voir l'aperçu ici ; sélectionnez-la de nouveau pour l'ouvrir."
+
+msgid "No due date"
+msgstr "Sans échéance"
+
+msgid "Due today"
+msgstr "Échéance aujourd'hui"
+
+msgid "Overdue by"
+msgstr "En retard de"
+
+msgid "Due in"
+msgstr "Échéance dans"
+
+#, python-format
+msgid "%(counter)s day"
+msgid_plural "%(counter)s days"
+msgstr[0] "%(counter)s jour"
+msgstr[1] "%(counter)s jours"
+
+msgid "day"
+msgid_plural "days"
+msgstr[0] "jour"
+msgstr[1] "jours"
+
+msgid "Columns of the board"
+msgstr "Colonnes du tableau"
+
+msgid "Open the record"
+msgstr "Ouvrir la fiche"
+
+#, python-format
+msgid "Owner : %(name)s"
+msgstr "Propriétaire : %(name)s"
+
+#, python-format
+msgid "Progress %(pct)s %%"
+msgstr "Progression %(pct)s %%"

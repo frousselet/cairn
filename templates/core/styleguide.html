@@ -12,7 +12,7 @@
   .sg-row { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; padding: 1rem 0; }
   .sg-swatch { display: flex; flex-direction: column; gap: .25rem; min-width: 9rem; }
   .sg-swatch__box { width: 100%; height: 3rem; border-radius: var(--radius-md); border: 1px solid var(--border-light); }
-  .sg-swatch__label { font-size: .75rem; color: var(--text-muted); font-family: 'SFMono-Regular','Menlo','Consolas',monospace; }
+  .sg-swatch__label { font-size: .75rem; color: var(--text-muted); font-family: var(--font-mono); }
   .sg-divider { height: 1px; background: var(--border-light); margin: 1rem 0; }
   .sg-card-shell { padding: 1.25rem; background: var(--surface-muted); border-radius: var(--radius-md); border: 1px solid var(--border-light); }
 </style>
@@ -37,6 +37,9 @@
     <div class="sg-swatch"><div class="sg-swatch__box" style="background:var(--surface-muted)"></div><span class="sg-swatch__label">--surface-muted</span></div>
     <div class="sg-swatch"><div class="sg-swatch__box" style="background:var(--surface-subtle)"></div><span class="sg-swatch__label">--surface-subtle</span></div>
     <div class="sg-swatch"><div class="sg-swatch__box" style="background:var(--bg-page)"></div><span class="sg-swatch__label">--bg-page</span></div>
+    <div class="sg-swatch"><div class="sg-swatch__box" style="background:var(--surface-well)"></div><span class="sg-swatch__label">--surface-well</span></div>
+    <div class="sg-swatch"><div class="sg-swatch__box" style="background:var(--surface-panel)"></div><span class="sg-swatch__label">--surface-panel</span></div>
+    <div class="sg-swatch"><div class="sg-swatch__box" style="background:var(--bg-app)"></div><span class="sg-swatch__label">--bg-app</span></div>
   </div>
   <h2 class="sg-section__title">{% trans "Design tokens - semantic" %}</h2>
   <div class="sg-row">

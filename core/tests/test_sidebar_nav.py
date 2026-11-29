@@ -1,13 +1,13 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # SPDX-FileCopyrightText: 2026 François Rousselet
-"""Tests for the navigation : the sidebar, its fold state and its breadcrumbs.
+"""Tests for the navigation : the module rail, the panel and the breadcrumbs.
 
 The navigation is declared once (``core.navigation.MENU``). The sidebar is
-rendered from it, two levels deep : a section folds and unfolds its pages.
-Every section ships folded and the one holding the current page is opened
-client-side, so the open section is always derived from the URL : nothing is
-stored per user, and a section shipping with ``show`` would put the whole
-product tree back on screen at once.
+rendered from it, two levels deep : the rail holds one button per section,
+the panel lists the pages of one section. Every group of the panel ships
+hidden and the one holding the current page is shown client-side, so the
+panel is always derived from the URL : nothing is stored per user, and a group
+shipping visible would put a second section on screen at once.
 """
 
 import re
@@ -42,32 +42,52 @@ def _user_with(*codenames):
 
 
 class TestSidebarStructure:
-    def test_the_menu_has_two_levels_only(self):
-        """A section opens on its pages : no group inside a section."""
+    def test_the_panel_has_one_group_per_section_and_two_levels_only(self):
+        """A group lists the pages of its section : no group inside a group."""
         sidebar = _sidebar_html()
-        sections = re.findall(r'<div class="collapse" id="nav-([a-z]+)" data-bs-parent="\.sidebar-body">(.*?)</div>', sidebar, re.S)
-        assert [key for key, _body in sections] == [section.key for section in MENU]
-        for _key, body in sections:
-            assert "sidebar-collapse-btn" not in body
+        groups = re.findall(
+            r'<div class="sidebar-group" id="nav-([a-z]+)" role="group" aria-labelledby="nav-\1-title" hidden>(.*?)</div>',
+            sidebar, re.S,
+        )
+        assert [key for key, _body in groups] == [section.key for section in MENU]
+        for _key, body in groups:
+            assert 'class="sidebar-group"' not in body
             assert 'class="sidebar-link sidebar-sub"' in body
 
-    def test_every_section_ships_folded(self):
+    def test_every_group_ships_hidden(self):
         sidebar = _sidebar_html()
+        assert sidebar.count('class="sidebar-group"') == len(MENU)
+        assert sidebar.count('role="group"') == sidebar.count(" hidden>")
         for section in MENU:
-            assert (
-                f'data-bs-target="#nav-{section.key}" aria-controls="nav-{section.key}" aria-expanded="false"'
-                in sidebar
-            ), section.key
-        assert 'class="collapse show"' not in sidebar
+            assert f'aria-controls="nav-{section.key}" aria-expanded="false"' in sidebar, section.key
+
+    def test_the_rail_has_one_button_per_section_leading_to_its_first_page(self):
+        """Without a script, or in a new tab, a section button opens the section's first page."""
+        menu = visible_menu(UserFactory(is_superuser=True))
+        rail = _sidebar_html().split('<nav class="rail-nav"', 1)[1].split("</nav>", 1)[0]
+        buttons = re.findall(r'<a href="([^"]+)" class="rail-btn rail-section" data-section="([a-z]+)"', rail)
+        assert buttons == [(section["items"][0]["url"], section["key"]) for section in menu]
 
     def test_no_section_heading_is_left_above_the_sections(self):
         """The headings were the third level : a section is its own heading now."""
         assert 'class="sidebar-section"' not in _sidebar_html()
 
     def test_the_everyday_links_stay_outside_the_sections(self):
-        sidebar = _sidebar_html()
+        rail = _sidebar_html().split('<nav class="rail-nav"', 1)[1].split("</nav>", 1)[0]
+        panel = _sidebar_html().split('<nav class="sidebar-body"', 1)[1].split("</nav>", 1)[0]
         for url_name in ("home", "calendar", "kanban"):
-            assert f'href="{reverse(url_name)}" class="sidebar-link"' in sidebar
+            assert f'href="{reverse(url_name)}" class="sidebar-link rail-btn"' in rail
+            assert f'href="{reverse(url_name)}"' not in panel
+
+    def test_the_bottom_bar_of_a_phone_holds_the_everyday_entries_and_the_menu(self):
+        client = Client()
+        client.force_login(UserFactory(is_superuser=True))
+        html = client.get(reverse("home")).content.decode()
+        bar = html.split('<nav class="bottom-bar"', 1)[1].split("</nav>", 1)[0]
+        assert f'href="{reverse("home")}" class="bottom-bar__item"' in bar
+        assert f'href="{reverse("kanban")}" class="bottom-bar__item"' in bar
+        assert 'id="bottomSearchBtn"' in bar
+        assert 'class="mobile-menu-toggle" data-on-click="toggleSidebar"' in bar
 
     def test_no_two_entries_share_a_label(self):
         """"Documents" once named both the contracts and the policies. (A

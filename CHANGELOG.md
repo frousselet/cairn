@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The Tasks board shows the summary of a selected card under the board, and its cards (also over `GET /api/kanban-board/` and the `kanban_board` MCP tool) carry the progress of an action plan.
+
+### Changed
+
+- The Pierre visual identity : warm limestone neutrals (basalt in the dark theme), GitLab Mono for references, counters and dates, larger radii, and the navigation as a module rail beside the panel of the module, with a bottom bar on a phone.
+
 ## [0.37.0] - 2026-12-05
 
 ### Added

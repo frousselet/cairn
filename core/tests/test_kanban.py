@@ -118,3 +118,32 @@ def test_permission_gating_hides_unreadable_types():
     ComplianceActionPlanFactory(status=ActionPlanStatus.NEW)
     cols = build_kanban_columns(user)
     assert sum(c["count"] for c in cols) == 0
+
+
+def test_a_card_carries_the_progress_its_item_keeps(superuser):
+    """An action plan states its progress; an audit keeps none, so the board
+    states none for it (never a derived figure)."""
+    ComplianceActionPlanFactory(status=ActionPlanStatus.TO_IMPLEMENT, name="Half done", progress_percentage=50)
+    ComplianceAssessmentFactory(status=AssessmentStatus.IN_PROGRESS, name="An audit")
+    cards = {card["title"]: card for col in build_kanban_columns(superuser) for card in col["cards"]}
+    assert cards["Half done"]["progress"] == 50
+    assert cards["An audit"]["progress"] is None
+
+
+def test_the_json_feed_carries_the_progress(client):
+    ComplianceActionPlanFactory(status=ActionPlanStatus.TO_IMPLEMENT, progress_percentage=35)
+    cards = [card for col in client.get(reverse("kanban-board")).json()["columns"] for card in col["cards"]]
+    assert [card["progress"] for card in cards] == [35]
+
+
+def test_the_board_pairs_each_card_with_its_summary(client):
+    """A card's ``data-card`` names its summary under the board, which shows
+    its progress in five segments (35 % fills two) and links to the record."""
+    plan = ComplianceActionPlanFactory(status=ActionPlanStatus.TO_IMPLEMENT, progress_percentage=35)
+    html = client.get(reverse("kanban")).content.decode()
+    card = html.split('class="kanban-card', 1)[1].split("</a>", 1)[0]
+    key = card.split('data-card="', 1)[1].split('"', 1)[0]
+    summary = html.split(f'data-preview="{key}"', 1)[1].split('class="kanban-preview__item"', 1)[0]
+    assert summary.count('class="is-on"') == 2
+    assert reverse("compliance:action-plan-detail", kwargs={"pk": plan.pk}) in summary
+    assert 'aria-current="step"' in summary
