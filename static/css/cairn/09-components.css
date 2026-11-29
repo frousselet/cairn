@@ -360,12 +360,10 @@ a.page-header__crumb:hover { text-decoration: underline; }
 }
 /* Below 992px (a tablet, a phone) the pinned bar wrapped onto several lines,
  * under the fade drawn for a one-line bar : the content scrolling beneath
- * showed through its lower lines, and the menu button, fixed in the top left
- * corner, covered the start of the title. Pinned, the title holds one line
- * clear of the button, and the tint covers the whole bar, fading on its
- * bottom padding only. */
+ * showed through its lower lines. Pinned, the title holds one line, and the
+ * tint covers the whole bar, fading on its bottom padding only. (The menu
+ * button lives in the bottom bar : nothing covers the start of the title.) */
 @media (max-width: 991.98px) {
-  .page-header.is-compact .page-header__main { padding-left: 2.25rem; }
   .page-header.is-compact .page-header__title:not(:has(.page-header__logo)) {
     display: block;
     line-height: 2.375rem;
@@ -681,7 +679,7 @@ a.page-header__crumb:hover { text-decoration: underline; }
   gap: .85rem;
   padding: 1.05rem 1.1rem;
   border: 1px solid var(--border-light);
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   background: var(--surface-subtle);
 }
 .contact-card__head { display: flex; align-items: center; gap: .75rem; min-width: 0; }

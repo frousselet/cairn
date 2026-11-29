@@ -43,8 +43,10 @@
   border-radius: 100px;
   background: var(--surface-subtle);
   color: var(--text-secondary);
+  font-family: var(--font-mono);
   font-size: .6875rem;
-  font-weight: 700;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   letter-spacing: normal;
   text-transform: none;
 }

@@ -1175,20 +1175,45 @@ def do_section_card(parser, token):
     return SectionCardNode(args, kwargs, nodelist)
 
 
-@register.inclusion_tag("includes/sidebar_menu.html", takes_context=True)
-def sidebar_menu(context):
-    """``{% sidebar_menu %}`` : the sections of the sidebar the user may open.
+def _nav_sections(context):
+    """The sections the user may open, computed once per request.
 
-    Rendered from ``core.navigation.MENU``, the single declaration of the
-    navigation, which the breadcrumbs are derived from as well.
+    The rail and the panel both render them : the permission checks run once.
     """
     from core.navigation import visible_menu
 
     request = context.get("request")
     user = getattr(request, "user", None)
     if user is None or not user.is_authenticated:
-        return {"nav_sections": []}
-    return {"nav_sections": visible_menu(user, context)}
+        return []
+    cached = getattr(request, "_cairn_nav_sections", None)
+    if cached is None:
+        cached = visible_menu(user, context)
+        request._cairn_nav_sections = cached
+    return cached
+
+
+@register.inclusion_tag("includes/sidebar_menu.html", takes_context=True)
+def sidebar_menu(context):
+    """``{% sidebar_menu %}`` : the panel of the module, one group per section.
+
+    Rendered from ``core.navigation.MENU``, the single declaration of the
+    navigation, which the breadcrumbs are derived from as well. Every group
+    ships hidden : the script after the sidebar shows the one holding the
+    current page, or the one picked in the rail.
+    """
+    return {"nav_sections": _nav_sections(context)}
+
+
+@register.inclusion_tag("includes/sidebar_rail.html", takes_context=True)
+def sidebar_rail(context):
+    """``{% sidebar_rail %}`` : one button per section in the module rail.
+
+    Its link leads to the first page of the section (without a script, or
+    opened in a new tab); with the script, a click shows the section's pages
+    in the panel.
+    """
+    return {"nav_sections": _nav_sections(context)}
 
 
 @register.filter

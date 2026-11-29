@@ -301,8 +301,9 @@ DEPENDENCIES = (
                                "leaflet/images/marker-shadow.png",
                                "sha384-dB8ivfvPGb1MSIzX8oWTakCxmq+VwqP/QL1TX4jT4INR3pM5T4FgF3Gx4mN3NTMq"),
                )),
-    Dependency("GitLab Sans", "https://gitlab.com/gitlab-org/frontend/fonts",
-               "The interface typeface (OFL-1.1).",
+    Dependency("GitLab Sans and GitLab Mono", "https://gitlab.com/gitlab-org/frontend/fonts",
+               "The interface typeface, and the face of machine values : references, counters, dates, "
+               "shortcuts (OFL-1.1).",
                FRONTEND, pinned_version="1.3.1", assets=(
                    VendorAsset(f"{NPM}@gitlab/fonts@1.3.1/gitlab-sans/GitLabSans.woff2",
                                "gitlab-sans/GitLabSans.woff2",
@@ -310,6 +311,9 @@ DEPENDENCIES = (
                    VendorAsset(f"{NPM}@gitlab/fonts@1.3.1/gitlab-sans/GitLabSans-Italic.woff2",
                                "gitlab-sans/GitLabSans-Italic.woff2",
                                "sha384-gmv07pWyqKBHBZWr4+te+Ve5pHJprX/PMOmzVxJQZyxEgUcpKEVLjppqGUAFrGLz"),
+                   VendorAsset(f"{NPM}@gitlab/fonts@1.3.1/gitlab-mono/GitLabMono.woff2",
+                               "gitlab-mono/GitLabMono.woff2",
+                               "sha384-IuvJ6uGl5LFrUswz9FCGvuIJuL5ezyXMzebW0gmbAWkla/BOFZlY1TVOjDnXg5pD"),
                )),
 
     # ── Development and testing ────────────────────────────

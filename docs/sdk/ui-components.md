@@ -194,6 +194,8 @@ its own modal, in a table row for example, is `{% confirm_delete url=... name=..
 | `progress_bar` | tag | A percentage |
 | `confirm_delete` | tag | An inline delete button with its confirmation modal |
 | `bulk_actions_bar`, `filter_chip`, `kpi_card`, `sidebar_card`, `illustration` | tags | See their docstrings in `core/templatetags/ui.py` |
+| `sidebar_rail` / `sidebar_menu` | tags | The shell only (`base.html`) : the section buttons of the module rail and the groups of the panel, both from `core.navigation.MENU` |
+| `.text-mono` | utility class | A machine value (reference, counter, dense date, shortcut) in GitLab Mono with tabular figures |
 | [`back_url`](#back_url) | tag | A safe "back to where I came from" link |
 
 ### Slots
@@ -220,7 +222,7 @@ component stay with that component.
 ```
 
 `nav` builds the breadcrumb from the navigation (`MENU` in
-`core/navigation.py`, which the sidebar is rendered from as well) : section,
+`core/navigation.py`, which the module rail and the panel are rendered from as well) : section,
 then entry, and on a detail page the reference as the last crumb. When the
 entry has several views (the indicators, the dependencies), each of their list
 pages also gets a row of links to the other views under its header, limited to
@@ -613,16 +615,16 @@ and the file order is the cascade :
 | --- | --- |
 | `00-tokens.css` | Design tokens : palette, semantic colours, dark theme, button fills, module accents |
 | `01-base.css` | Element defaults and the typography ladder |
-| `02-shell.css` | Sidebar, main content area, vertical rhythm |
+| `02-shell.css` | The module rail, the panel of the module, the account and notification cards, main content area, vertical rhythm |
 | `03-elements.css` | Bootstrap elements restyled : cards, tables, buttons, badges, tabs, alerts, forms, progress, pagination |
 | `04-overlays.css` | Command palette and the assistant panel |
 | `05-content.css` | Hero, references, table links, avatars, filters, TomSelect, rich text, modals |
-| `06-responsive.css` | Mobile adjustments |
+| `06-responsive.css` | Mobile adjustments : the drawer and the bottom bar |
 | `07-forms.css` | The modal form engine |
 | `08-motion.css` | Page transitions, skeleton loader |
 | `09-components.css` | Page header, empty state, KPI, list and detail layouts, lifecycle bar and graph |
 | `10-framework.css` | The primitives on this page and the utilities |
 
 Only rules that need the template engine stay inline in `base.html` : the
-`@font-face` declarations (`{% static %}`) and the per-company accent override
+`@font-face` declarations of GitLab Sans and GitLab Mono (`{% static %}`) and the per-company accent override
 (company settings).

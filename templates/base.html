@@ -81,6 +81,15 @@
       font-display: swap;
       src: url('{% static "vendor/gitlab-sans/GitLabSans-Italic.woff2" %}') format('woff2');
     }
+    /* GitLab Mono (OFL-1.1, same package) - references, counters, dates and
+       keyboard shortcuts (--font-mono). Variable, weights 100 to 800. */
+    @font-face {
+      font-family: 'GitLab Mono';
+      font-style: normal;
+      font-weight: 100 800;
+      font-display: swap;
+      src: url('{% static "vendor/gitlab-mono/GitLabMono.woff2" %}') format('woff2');
+    }
   </style>
   {% comment %}The design system stylesheets, in cascade order. See docs/sdk/ui-components.md.{% endcomment %}
   <link href="{% static_v 'css/cairn/00-tokens.css' %}" rel="stylesheet">
@@ -277,151 +286,137 @@
   <style>
     :root { --imp-h: 38px; }
     .sidebar { top: calc(var(--sidebar-inset) + var(--imp-h)) !important; }
-    .sidebar-collapse-toggle { top: calc(50% + var(--imp-h) / 2) !important; }
     .main-content { padding-top: calc(2.5rem + var(--imp-h)) !important; }
     @media (max-width: 991.98px) {
       .sidebar { top: var(--imp-h) !important; }
-      .mobile-menu-toggle { top: calc(.75rem + var(--imp-h)) !important; }
-      .main-content { padding-top: calc(4.5rem + var(--imp-h)) !important; }
+      .main-content { padding-top: calc(1.25rem + var(--imp-h)) !important; }
     }
   </style>
   {% endif %}
   {% block layout %}
-  {# ── Sidebar ────────────────────────────────────────── #}
+  {# ── Sidebar : the module rail, then the panel of the module ── #}
   <a class="skip-link" href="#page-shell">{% trans "Skip to main content" %}</a>
   <div class="sidebar-backdrop" id="sidebarBackdrop" data-on-click="toggleSidebar"></div>
   <aside class="sidebar" id="sidebar" aria-label="{% trans 'Sidebar' %}">
-    <div class="sidebar-brand">
-      <a href="/">
-        <span class="sidebar-brand-icon">
-          {% if company.use_logo_as_app_brand and company.logo %}
-          {# Company logo used as the application brand (configured in company settings). #}
-          <img src="{{ company.logo_64|default:company.logo }}" alt="{{ company.name }}">
-          {% else %}
-          {% include "includes/cairn_mark.html" %}
-          {% endif %}
-        </span>
-        <span class="sidebar-link-text">{% if company.app_name %}{{ company.app_name }}{% else %}Cairn {% if APP_VERSION == "dev" %}<small class="sidebar-brand-dev">dev</small>{% endif %}{% endif %}</span>
-      </a>
-    </div>
+    <div class="sidebar-rail">
+      <div class="sidebar-brand">
+        <a href="/" data-tooltip="{% if company.app_name %}{{ company.app_name }}{% else %}Cairn{% endif %}">
+          <span class="sidebar-brand-icon">
+            {% if company.use_logo_as_app_brand and company.logo %}
+            {# Company logo used as the application brand (configured in company settings). #}
+            <img src="{{ company.logo_64|default:company.logo }}" alt="{{ company.name }}">
+            {% else %}
+            {% include "includes/cairn_mark.html" %}
+            {% endif %}
+          </span>
+          <span class="visually-hidden">{% if company.app_name %}{{ company.app_name }}{% else %}Cairn{% endif %}</span>
+        </a>
+        {% if APP_VERSION == "dev" and not company.app_name %}<small class="sidebar-brand-dev">dev</small>{% endif %}
+      </div>
 
-    <nav class="sidebar-body" aria-label="{% trans 'Main navigation' %}">
       {% if user.is_authenticated %}
-      <div class="sidebar-search">
-        <button type="button" class="sidebar-search-field" id="sidebarSearchBtn" title="{% trans 'Search' %} (Ctrl+K)" aria-label="{% trans 'Search' %}">
-          <span class="sidebar-link-text">{% trans "Search" %}</span>
-          <span class="search-kbd sidebar-search-kbd" id="sidebarSearchKbd" aria-hidden="true">Ctrl&nbsp;K</span>
-          <i class="bi bi-search"></i>
-          <span class="sidebar-tooltip">{% trans "Search" %}</span>
+      <button type="button" class="rail-btn" id="sidebarSearchBtn" aria-label="{% trans 'Search' %}" aria-keyshortcuts="Control+K" data-tooltip="{% trans 'Search' %}" data-tooltip-kbd="Ctrl K">
+        <i class="bi bi-search" aria-hidden="true"></i>
+      </button>
+      {% endif %}
+
+      <nav class="rail-nav" aria-label="{% trans 'Modules' %}">
+        <a href="{% url 'home' %}" class="sidebar-link rail-btn" aria-label="{% trans 'Dashboard' %}" data-tooltip="{% trans 'Dashboard' %}"><i class="bi bi-speedometer2" aria-hidden="true"></i></a>
+        <a href="{% url 'calendar' %}" class="sidebar-link rail-btn" aria-label="{% trans 'Calendar' %}" data-tooltip="{% trans 'Calendar' %}"><i class="bi bi-calendar3" aria-hidden="true"></i></a>
+        <a href="{% url 'kanban' %}" class="sidebar-link rail-btn" aria-label="{% trans 'Tasks' %}" data-tooltip="{% trans 'Tasks' %}"><i class="bi bi-kanban" aria-hidden="true"></i></a>
+        {# ── Sections : rendered from core.navigation.MENU ── #}
+        <span class="rail-sep" role="presentation"></span>
+        {% sidebar_rail %}
+      </nav>
+
+      {% if user.is_authenticated %}
+      <div class="rail-foot">
+        <button class="rail-btn sidebar-notif-btn" type="button" id="notifToggleBtn" aria-label="{% trans 'Notifications' %}" aria-controls="notifDropdown" aria-expanded="false" data-tooltip="{% trans 'Notifications' %}">
+          <i class="bi bi-bell" aria-hidden="true"></i>
+          <span class="notif-badge d-none" id="notifBadge" aria-hidden="true"></span>
+        </button>
+        <button class="sidebar-user" type="button" data-bs-toggle="collapse" data-bs-target="#sidebarUserMenu" aria-controls="sidebarUserMenu" aria-expanded="false" aria-label="{% trans 'User menu' %}" data-tooltip="{{ user.display_name }}">
+          <span class="sidebar-user-avatar">
+            {% if user.avatar %}
+            <img src="{{ user.avatar_64|default:user.avatar }}" alt="">
+            {% else %}
+            {{ user.display_name|initials }}
+            {% endif %}
+          </span>
+          <span class="sidebar-user-avatar-dot d-none" id="sidebarAvatarDot" aria-hidden="true"></span>
         </button>
       </div>
       {% endif %}
-      {# ── General ───────────────────────────────────────── #}
-      <a href="{% url 'home' %}" class="sidebar-link">
-        <i class="bi bi-speedometer2"></i> <span class="sidebar-link-text">{% trans "Dashboard" %}</span>
-        <span class="sidebar-tooltip">{% trans "Dashboard" %}</span>
-      </a>
-      <a href="{% url 'calendar' %}" class="sidebar-link">
-        <i class="bi bi-calendar3"></i> <span class="sidebar-link-text">{% trans "Calendar" %}</span>
-        <span class="sidebar-tooltip">{% trans "Calendar" %}</span>
-      </a>
-      <a href="{% url 'kanban' %}" class="sidebar-link">
-        <i class="bi bi-kanban"></i> <span class="sidebar-link-text">{% trans "Tasks" %}</span>
-        <span class="sidebar-tooltip">{% trans "Tasks" %}</span>
-      </a>
+    </div>
 
-      {# ── Sections : rendered from core.navigation.MENU ── #}
-      <div class="sidebar-divider" role="presentation"></div>
+    <nav class="sidebar-body" aria-label="{% trans 'Main navigation' %}">
       {% sidebar_menu %}
-
-      {% if user.is_authenticated %}
-      <div class="sidebar-footer">
-        <div class="sidebar-user-card">
-          <div class="collapse" id="sidebarUserMenu">
-            <a href="{% url 'accounts:profile' %}" class="sidebar-link">
-              <i class="bi bi-person"></i> <span class="sidebar-link-text">{% trans "Profile" %}</span>
-              <span class="sidebar-tooltip">{% trans "Profile" %}</span>
-            </a>
-            {% pending_acknowledgement_count as pending_ack_count %}
-            <a href="{% url 'documents:acknowledge-list' %}" class="sidebar-link">
-              <i class="bi bi-pen"></i> <span class="sidebar-link-text">{% trans "To acknowledge" %}{% if pending_ack_count %} <span class="section-card__count tabular-nums ms-1" role="img" aria-label="{% blocktrans count counter=pending_ack_count %}{{ counter }} document to acknowledge{% plural %}{{ counter }} documents to acknowledge{% endblocktrans %}">{{ pending_ack_count }}</span>{% endif %}</span>
-              <span class="sidebar-tooltip">{% trans "To acknowledge" %}</span>
-            </a>
-            {% pending_training_count as pending_training %}
-            <a href="{% url 'training:my-trainings' %}" class="sidebar-link">
-              <i class="bi bi-mortarboard"></i> <span class="sidebar-link-text">{% trans "My trainings" %}{% if pending_training %} <span class="section-card__count tabular-nums ms-1" role="img" aria-label="{% blocktrans count counter=pending_training %}{{ counter }} training to complete{% plural %}{{ counter }} trainings to complete{% endblocktrans %}">{{ pending_training }}</span>{% endif %}</span>
-              <span class="sidebar-tooltip">{% trans "My trainings" %}</span>
-            </a>
-            <a href="{% url 'glossary' %}" class="sidebar-link">
-              <i class="bi bi-book"></i> <span class="sidebar-link-text">{% trans "Glossary" %}</span>
-              <span class="sidebar-tooltip">{% trans "Glossary" %}</span>
-            </a>
-            <button type="button" class="sidebar-link" data-bs-toggle="modal" data-bs-target="#aboutModal">
-              <i class="bi bi-info-circle"></i> <span class="sidebar-link-text">{% trans "About" %}</span>
-              <span class="sidebar-tooltip">{% trans "About" %}</span>
-            </button>
-            <form method="post" action="{% url 'accounts:logout' %}" class="m-0" hx-boost="false">
-              {% csrf_token %}
-              <button type="submit" class="sidebar-link sidebar-link--danger">
-                <i class="bi bi-box-arrow-right"></i> <span class="sidebar-link-text">{% trans "Sign out" %}</span>
-                <span class="sidebar-tooltip">{% trans "Sign out" %}</span>
-              </button>
-            </form>
-          </div>
-          <div class="sidebar-notif-panel collapse" id="notifDropdown" role="region" aria-label="{% trans 'Notifications' %}">
-            <div class="sidebar-notif-head">
-              <span class="sidebar-notif-title">{% trans "Notifications" %}</span>
-              <button type="button" class="notif-mark-all" id="notifMarkAllBtn">{% trans "Mark all as read" %}</button>
-            </div>
-            <div class="notif-list" id="notifList">
-              <div class="notif-empty">{% trans "No notifications" %}</div>
-            </div>
-          </div>
-          <div class="sidebar-user-row">
-            <button class="sidebar-user" type="button" data-bs-toggle="collapse" data-bs-target="#sidebarUserMenu" aria-expanded="false" aria-label="{% trans 'User menu' %}">
-              <span class="sidebar-user-avatar">
-                {% if user.avatar %}
-                <img src="{{ user.avatar_64|default:user.avatar }}" alt="">
-                {% else %}
-                {{ user.display_name|initials }}
-                {% endif %}
-              </span>
-              <span class="sidebar-user-info">
-                <span class="sidebar-user-name">{{ user.display_name }}</span>
-                <span class="sidebar-user-email">{{ user.email }}</span>
-              </span>
-              <span class="sidebar-user-avatar-dot d-none" id="sidebarAvatarDot" aria-hidden="true"></span>
-            </button>
-            <button class="sidebar-notif-btn" type="button" id="notifToggleBtn" title="{% trans 'Notifications' %}" aria-label="{% trans 'Notifications' %}">
-              <i class="bi bi-bell"></i>
-              <span class="notif-badge d-none" id="notifBadge" aria-hidden="true"></span>
-            </button>
-          </div>
-        </div>
-      </div>
-      {% endif %}
     </nav>
 
+    {% if user.is_authenticated %}
+    {# ── Account menu and notifications : cards opened from the foot of the rail ── #}
+    <div class="sidebar-user-card">
+      <div class="rail-popover collapse" id="sidebarUserMenu">
+        <div class="rail-popover__head">
+          <span class="sidebar-user-name">{{ user.display_name }}</span>
+          <span class="sidebar-user-email">{{ user.email }}</span>
+        </div>
+        <a href="{% url 'accounts:profile' %}" class="sidebar-link">
+          <i class="bi bi-person" aria-hidden="true"></i> <span class="sidebar-link-text">{% trans "Profile" %}</span>
+        </a>
+        {% pending_acknowledgement_count as pending_ack_count %}
+        <a href="{% url 'documents:acknowledge-list' %}" class="sidebar-link">
+          <i class="bi bi-pen" aria-hidden="true"></i> <span class="sidebar-link-text">{% trans "To acknowledge" %}{% if pending_ack_count %} <span class="section-card__count tabular-nums ms-1" role="img" aria-label="{% blocktrans count counter=pending_ack_count %}{{ counter }} document to acknowledge{% plural %}{{ counter }} documents to acknowledge{% endblocktrans %}">{{ pending_ack_count }}</span>{% endif %}</span>
+        </a>
+        {% pending_training_count as pending_training %}
+        <a href="{% url 'training:my-trainings' %}" class="sidebar-link">
+          <i class="bi bi-mortarboard" aria-hidden="true"></i> <span class="sidebar-link-text">{% trans "My trainings" %}{% if pending_training %} <span class="section-card__count tabular-nums ms-1" role="img" aria-label="{% blocktrans count counter=pending_training %}{{ counter }} training to complete{% plural %}{{ counter }} trainings to complete{% endblocktrans %}">{{ pending_training }}</span>{% endif %}</span>
+        </a>
+        <a href="{% url 'glossary' %}" class="sidebar-link">
+          <i class="bi bi-book" aria-hidden="true"></i> <span class="sidebar-link-text">{% trans "Glossary" %}</span>
+        </a>
+        <button type="button" class="sidebar-link" data-bs-toggle="modal" data-bs-target="#aboutModal">
+          <i class="bi bi-info-circle" aria-hidden="true"></i> <span class="sidebar-link-text">{% trans "About" %}</span>
+        </button>
+        <form method="post" action="{% url 'accounts:logout' %}" class="m-0" hx-boost="false">
+          {% csrf_token %}
+          <button type="submit" class="sidebar-link sidebar-link--danger">
+            <i class="bi bi-box-arrow-right" aria-hidden="true"></i> <span class="sidebar-link-text">{% trans "Sign out" %}</span>
+          </button>
+        </form>
+      </div>
+      <div class="rail-popover sidebar-notif-panel collapse" id="notifDropdown" role="region" aria-label="{% trans 'Notifications' %}">
+        <div class="sidebar-notif-head">
+          <span class="sidebar-notif-title">{% trans "Notifications" %}</span>
+          <button type="button" class="notif-mark-all" id="notifMarkAllBtn">{% trans "Mark all as read" %}</button>
+        </div>
+        <div class="notif-list" id="notifList">
+          <div class="notif-empty">{% trans "No notifications" %}</div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
   </aside>
+  <div class="rail-tooltip" id="railTooltip" aria-hidden="true"></div>
   <script nonce="{% csp_nonce %}">
-  /* Sidebar fold state.
+  /* The panel of the module.
    *
-   * The menu is one accordion: every group ships folded and the group holding
-   * the current page is opened here, so the open group is always derived from
-   * the URL and there is nothing to remember between visits. Opening another
-   * group folds the previous one (data-bs-parent), so the sidebar never grows
-   * back to the whole product tree.
+   * The rail picks a module, the panel lists its pages. The panel shows the
+   * section holding the current page : derived from the URL, nothing is
+   * stored per user. A click on a section of the rail shows that section
+   * instead (its link leads to the section's first page without a script);
+   * a click on the section already shown folds the panel away, and the
+   * choice is remembered (localStorage 'sidebar-collapsed'). A page that
+   * belongs to no section (the dashboard, the calendar, the tasks) shows the
+   * rail alone.
    *
    * This runs right after the sidebar markup rather than with the rest of the
-   * page scripts, so the menu is never painted in the wrong state, and re-runs
-   * after every hx-boost swap so the highlight follows the user across the
-   * now-AJAX navigations. */
+   * page scripts, so the panel is never painted in the wrong state, and
+   * re-runs after every hx-boost swap so it follows the user across the
+   * AJAX navigations. */
   (function() {
-    function open(el) {
-      el.classList.add('show');
-      var btn = document.querySelector('[data-bs-target="#' + el.id + '"]');
-      if (btn) btn.setAttribute('aria-expanded', 'true');
-    }
+    var root = document.documentElement;
+    var shown = null;
 
     /* The current entry is the one whose URL is the longest prefix of the
      * page's : /risks/register/ stays current on /risks/register/<id>/, and
@@ -440,81 +435,150 @@
       return best;
     }
 
+    /* On a phone or a tablet the rail and the panel are a drawer : the
+     * panel is never folded away there. */
+    var drawer = window.matchMedia('(max-width: 991.98px)');
+    function collapsed() {
+      return root.classList.contains('sidebar-collapsed') && !drawer.matches;
+    }
+    function setCollapsed(value) {
+      root.classList.toggle('sidebar-collapsed', value);
+      try { localStorage.setItem('sidebar-collapsed', value ? '1' : ''); } catch(e) {}
+    }
+
+    /* Show the group of `key` (or none) and say so on the rail. */
+    function show(key) {
+      shown = key;
+      document.querySelectorAll('.sidebar-body .sidebar-group').forEach(function(group) {
+        group.hidden = group.id !== 'nav-' + key;
+      });
+      var open = !!key && !collapsed();
+      root.classList.toggle('panel-open', open);
+      document.querySelectorAll('.rail-section').forEach(function(btn) {
+        btn.setAttribute('aria-expanded', open && btn.getAttribute('data-section') === key ? 'true' : 'false');
+      });
+    }
+
     function syncActive() {
       var path = location.pathname;
-      var links = document.querySelectorAll('.sidebar .sidebar-link');
+      var links = document.querySelectorAll('.sidebar .sidebar-link[data-nav-paths], .rail-nav > .sidebar-link');
       var current = null, best = 0;
       links.forEach(function(link) {
         var n = matchLength(link, path);
         if (n > best) { best = n; current = link; }
       });
-      var activeCollapse = null;
       links.forEach(function(link) {
         if (link === current) {
           link.classList.add('active');
           link.setAttribute('aria-current', 'page');
-          activeCollapse = link.closest('.collapse');
         } else {
           link.classList.remove('active');
           link.removeAttribute('aria-current');
         }
       });
-      /* The section holding the current page keeps a mark of its own : it is
-       * what says where you are when the section is folded, or when the
-       * sidebar is reduced to its icons. */
-      document.querySelectorAll('.sidebar-body > .sidebar-collapse-btn').forEach(function(btn) {
-        var target = activeCollapse && ('#' + activeCollapse.id);
-        btn.classList.toggle('is-current-section', btn.getAttribute('data-bs-target') === target);
+      /* The bottom bar of a phone repeats the everyday entries. */
+      var currentHref = current && current.getAttribute('href');
+      document.querySelectorAll('.bottom-bar__item[href]').forEach(function(item) {
+        var on = item.getAttribute('href') === currentHref;
+        item.classList.toggle('active', on);
+        if (on) item.setAttribute('aria-current', 'page'); else item.removeAttribute('aria-current');
       });
-      return activeCollapse;
-    }
-
-    /* Bootstrap's accordion only reacts to its own toggles, so a group opened
-     * by hand stays open when a boosted navigation opens the active one. Fold
-     * the rest by hand to keep "one group at a time" true after every swap. */
-    function foldOthers(except) {
-      document.querySelectorAll('.sidebar-body .collapse[data-bs-parent]').forEach(function(el) {
-        if (el === except || !el.classList.contains('show')) return;
-        el.classList.remove('show');
-        var btn = document.querySelector('[data-bs-target="#' + el.id + '"]');
-        if (btn) btn.setAttribute('aria-expanded', 'false');
+      /* The section holding the current page keeps a mark of its own on the
+       * rail : it says where you are when the panel is folded away. */
+      var group = current && current.closest('.sidebar-group');
+      var key = group ? group.id.replace(/^nav-/, '') : null;
+      document.querySelectorAll('.rail-section').forEach(function(btn) {
+        btn.classList.toggle('is-current-section', btn.getAttribute('data-section') === key);
       });
+      show(key);
     }
 
-    var activeCollapse = syncActive();
-    if (activeCollapse) open(activeCollapse);
+    document.querySelectorAll('.rail-section').forEach(function(btn) {
+      /* Captured, so it runs before the boosted link's own handler. */
+      btn.addEventListener('click', function(e) {
+        /* A new tab, or a modified click, follows the link. */
+        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        var key = btn.getAttribute('data-section');
+        if (key === shown && !collapsed() && !drawer.matches) {
+          setCollapsed(true);
+          show(key);
+          return;
+        }
+        setCollapsed(false);
+        show(key);
+        var first = document.querySelector('#nav-' + key + ' .sidebar-link');
+        if (first && btn.getAttribute('aria-expanded') === 'true') first.focus({ preventScroll: true });
+      }, true);
+    });
 
-    /* After every boost swap, sync the highlight to the new URL and open the
-     * group containing the new active link.
-     *
-     * htmx:afterSettle covers forward boosted navigation.
-     * htmx:historyRestore covers Back/Forward (popstate-driven swap goes
-     * through loadHistoryFromServer, which does NOT fire the full request
-     * lifecycle, so afterSettle alone leaves the sidebar stuck on the
-     * previously-active link). */
-    function syncActiveAndExpand() {
-      var ac = syncActive();
-      if (!ac) return;
-      foldOthers(ac);
-      if (!ac.classList.contains('show')) open(ac);
+    /* A partial swap (a sorted table, a filter) keeps the page : only a new
+     * address brings the panel back to the section of the page. */
+    var syncedPath = location.pathname;
+    function syncOnNavigation() {
+      if (location.pathname === syncedPath) return;
+      syncedPath = location.pathname;
+      syncActive();
     }
-    document.body.addEventListener('htmx:afterSettle', syncActiveAndExpand);
-    document.body.addEventListener('htmx:historyRestore', syncActiveAndExpand);
+    syncActive();
+    document.body.addEventListener('htmx:afterSettle', syncOnNavigation);
+    document.body.addEventListener('htmx:historyRestore', syncOnNavigation);
+    /* Crossing the drawer breakpoint changes whether the panel may fold. */
+    drawer.addEventListener('change', function() { show(shown); });
+
+    /* The names of the rail's buttons, shown beside them on hover and on
+     * keyboard focus. One element for the whole rail, positioned on the
+     * page, so the rail's scrolling never clips it. The accessible name is
+     * the button's own label : the tooltip is decoration. */
+    var tip = document.getElementById('railTooltip');
+    function showTip(el) {
+      var label = el.getAttribute('data-tooltip');
+      if (!tip || !label) return;
+      tip.textContent = label;
+      var kbd = el.getAttribute('data-tooltip-kbd');
+      if (kbd) {
+        var k = document.createElement('kbd');
+        k.className = 'search-kbd';
+        k.textContent = kbd;
+        tip.appendChild(document.createTextNode(' '));
+        tip.appendChild(k);
+      }
+      var r = el.getBoundingClientRect();
+      tip.style.left = (r.right + 10) + 'px';
+      tip.style.top = (r.top + r.height / 2) + 'px';
+      tip.classList.add('show');
+    }
+    function hideTip() { if (tip) tip.classList.remove('show'); }
+    var rail = document.querySelector('.sidebar-rail');
+    if (rail) {
+      rail.addEventListener('mouseover', function(e) {
+        var el = e.target instanceof Element && e.target.closest('[data-tooltip]');
+        if (el) showTip(el); else hideTip();
+      });
+      rail.addEventListener('mouseleave', hideTip);
+      rail.addEventListener('focusin', function(e) {
+        var el = e.target instanceof Element && e.target.closest('[data-tooltip]');
+        if (el && el.matches(':focus-visible')) showTip(el);
+      });
+      rail.addEventListener('focusout', hideTip);
+      rail.addEventListener('click', hideTip);
+      document.addEventListener('keydown', function(e) { if (e.key === 'Escape') hideTip(); });
+      var nav = rail.querySelector('.rail-nav');
+      if (nav) nav.addEventListener('scroll', hideTip, { passive: true });
+    }
   })();
   </script>
-  <button class="sidebar-collapse-toggle" data-on-click="toggleSidebarCollapse" title="{% trans 'Toggle sidebar' %}">
-    <i class="bi bi-chevron-left"></i>
-  </button>
-  <div class="sidebar-flyout" id="sidebarFlyout"></div>
 
-  {# ── Mobile menu toggle ──────────────────────────────── #}
-  <button type="button" class="mobile-menu-toggle" data-on-click="toggleSidebar" aria-label="{% trans 'Toggle sidebar' %}" aria-controls="sidebar">
-    <div class="hamburger-icon">
-      <span></span>
-      <span></span>
-      <span></span>
-    </div>
-  </button>
+  {# ── Bottom bar of a phone or tablet : the rail's everyday entries ── #}
+  <nav class="bottom-bar" aria-label="{% trans 'Quick access' %}">
+    <a href="{% url 'home' %}" class="bottom-bar__item"><i class="bi bi-speedometer2" aria-hidden="true"></i><span>{% trans "Dashboard" %}</span></a>
+    <a href="{% url 'kanban' %}" class="bottom-bar__item"><i class="bi bi-kanban" aria-hidden="true"></i><span>{% trans "Tasks" %}</span></a>
+    {% if user.is_authenticated %}
+    <button type="button" class="bottom-bar__item" id="bottomSearchBtn"><i class="bi bi-search" aria-hidden="true"></i><span>{% trans "Search" %}</span></button>
+    {% endif %}
+    <button type="button" class="mobile-menu-toggle" data-on-click="toggleSidebar" aria-label="{% trans 'Open the menu' %}" aria-controls="sidebar" aria-expanded="false"><i class="bi bi-list" aria-hidden="true"></i><span aria-hidden="true">{% trans "Menu" context "navigation" %}</span></button>
+  </nav>
 
   {% if user.is_authenticated %}
   {# ── About modal ──────────────────────────────────────── #}
@@ -1433,18 +1497,19 @@
   </script>
   <script nonce="{% csp_nonce %}">
     window.cairnActions.toggleSidebar = toggleSidebar;
-    window.cairnActions.toggleSidebarCollapse = toggleSidebarCollapse;
+    /* ── The drawer of a phone or tablet : the rail and the panel ── */
     function toggleSidebar() {
-      document.getElementById('sidebar').classList.toggle('show');
-      document.getElementById('sidebarBackdrop').classList.toggle('show');
-      document.body.classList.toggle('sidebar-open');
+      var open = document.getElementById('sidebar').classList.toggle('show');
+      document.getElementById('sidebarBackdrop').classList.toggle('show', open);
+      document.body.classList.toggle('sidebar-open', open);
+      document.querySelectorAll('.mobile-menu-toggle').forEach(function(btn) {
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
     }
-    /* ── Sidebar collapse (desktop icon-only mode) ──── */
-    function toggleSidebarCollapse() {
-      closeSidebarFlyout();
-      var collapsed = document.documentElement.classList.toggle('sidebar-collapsed');
-      try { localStorage.setItem('sidebar-collapsed', collapsed ? '1' : ''); } catch(e) {}
-    }
+    /* A page reached from the drawer closes it. */
+    document.body.addEventListener('htmx:afterSettle', function() {
+      if (document.body.classList.contains('sidebar-open')) toggleSidebar();
+    });
     /* ── Sidebar user menu: close after clicking an item,
        and keep it mutually exclusive with the notifications panel ── */
     (function() {
@@ -1464,7 +1529,7 @@
       if (notifBtn) notifBtn.addEventListener('click', hideMenu);
       document.addEventListener('click', function(e) {
         if (!menu.classList.contains('show')) return;
-        if (e.target.closest('.sidebar-user-card')) return;
+        if (e.target.closest('.sidebar-user-card, .sidebar-user')) return;
         hideMenu();
       });
       document.addEventListener('keydown', function(e) {
@@ -1482,134 +1547,6 @@
           }
         });
       }
-    })();
-    /* ── Sidebar flyout for collapsed sub-menus ─────── */
-    (function() {
-      var flyout = document.getElementById('sidebarFlyout');
-      var activeBtn = null;
-      var hoverTimeout = null;
-
-      function isCollapsed() {
-        return document.documentElement.classList.contains('sidebar-collapsed')
-            && !window.matchMedia('(max-width: 991.98px)').matches;
-      }
-
-      window.closeSidebarFlyout = function() {
-        if (flyout) {
-          flyout.classList.remove('show');
-          flyout.innerHTML = '';
-        }
-        activeBtn = null;
-      };
-
-      function openFlyout(btn) {
-        if (!flyout || activeBtn === btn) return;
-        activeBtn = btn;
-        var collapseTarget = btn.getAttribute('data-bs-target');
-        var collapseEl = collapseTarget ? document.querySelector(collapseTarget) : null;
-        if (!collapseEl) return;
-
-        /* Build flyout content */
-        var titleSpan = btn.querySelector('.sidebar-link-text');
-        var title = titleSpan ? titleSpan.textContent.trim() : '';
-        flyout.replaceChildren();
-        var titleDiv = document.createElement('div');
-        titleDiv.className = 'flyout-title';
-        titleDiv.textContent = title;
-        flyout.appendChild(titleDiv);
-        var links = collapseEl.querySelectorAll('a');
-        var currentPath = location.pathname;
-        links.forEach(function(a) {
-          var link = document.createElement('a');
-          link.setAttribute('href', a.getAttribute('href'));
-          if (a.getAttribute('href') === currentPath) { link.className = 'active'; }
-          link.textContent = a.textContent.trim();
-          flyout.appendChild(link);
-        });
-
-        /* Position: right of the button, vertically aligned */
-        var sidebar = document.getElementById('sidebar');
-        var sidebarRect = sidebar.getBoundingClientRect();
-        var btnRect = btn.getBoundingClientRect();
-        flyout.style.left = (sidebarRect.right + 6) + 'px';
-        flyout.style.top = btnRect.top + 'px';
-
-        /* Show with animation */
-        flyout.classList.add('show');
-
-        /* Adjust if overflows bottom */
-        var flyoutRect = flyout.getBoundingClientRect();
-        if (flyoutRect.bottom > window.innerHeight - 8) {
-          flyout.style.top = Math.max(8, window.innerHeight - flyoutRect.height - 8) + 'px';
-        }
-      }
-
-      /* Intercept clicks on collapse buttons when sidebar is collapsed */
-      document.addEventListener('click', function(e) {
-        if (!(e.target instanceof Element)) return;
-        var btn = e.target.closest('.sidebar-collapse-btn');
-        if (btn && isCollapsed()) {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          return;
-        }
-        /* Close flyout if clicking outside */
-        if (flyout && !flyout.contains(e.target)) {
-          closeSidebarFlyout();
-        }
-      }, true);
-
-      /* Open flyout on hover */
-      document.addEventListener('mouseenter', function(e) {
-        if (!(e.target instanceof Element)) return;
-        var btn = e.target.closest('.sidebar-collapse-btn');
-        if (btn && isCollapsed()) {
-          clearTimeout(hoverTimeout);
-          openFlyout(btn);
-        }
-      }, true);
-
-      /* Check if mouse is inside the safe zone (button + gap + flyout) */
-      function isInSafeZone(mx, my) {
-        if (!activeBtn) return false;
-        var btnRect = activeBtn.getBoundingClientRect();
-        var flyRect = flyout.getBoundingClientRect();
-        /* Expand rects with generous padding */
-        var pad = 12;
-        var inBtn = mx >= btnRect.left - pad && mx <= btnRect.right + pad
-                 && my >= btnRect.top - pad && my <= btnRect.bottom + pad;
-        var inFly = flyout.classList.contains('show')
-                 && mx >= flyRect.left - pad && mx <= flyRect.right + pad
-                 && my >= flyRect.top - pad && my <= flyRect.bottom + pad;
-        /* Bridge zone: horizontal gap between button right and flyout left */
-        var bridgeLeft = btnRect.right - pad;
-        var bridgeRight = flyRect.left + pad;
-        var bridgeTop = Math.min(btnRect.top, flyRect.top) - pad;
-        var bridgeBottom = Math.max(btnRect.bottom, flyRect.bottom) + pad;
-        var inBridge = flyout.classList.contains('show')
-                    && mx >= bridgeLeft && mx <= bridgeRight
-                    && my >= bridgeTop && my <= bridgeBottom;
-        return inBtn || inFly || inBridge;
-      }
-
-      document.addEventListener('mousemove', function(e) {
-        if (!activeBtn || !flyout.classList.contains('show')) return;
-        if (isInSafeZone(e.clientX, e.clientY)) {
-          clearTimeout(hoverTimeout);
-        } else {
-          if (!hoverTimeout) {
-            hoverTimeout = setTimeout(function() {
-              hoverTimeout = null;
-              closeSidebarFlyout();
-            }, 300);
-          }
-        }
-      });
-
-      /* Close on Escape */
-      document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape') closeSidebarFlyout();
-      });
     })();
   </script>
   <script nonce="{% csp_nonce %}">
@@ -1697,6 +1634,7 @@
       return dropdown.classList.contains('show') || dropdown.classList.contains('collapsing');
     }
     function setPanel(show) {
+      toggle.setAttribute('aria-expanded', show ? 'true' : 'false');
       if (window.bootstrap && bootstrap.Collapse) {
         bootstrap.Collapse.getOrCreateInstance(dropdown, { toggle: false })[show ? 'show' : 'hide']();
       } else {
@@ -2982,15 +2920,14 @@
 
     var sidebarSearchBtn = document.getElementById('sidebarSearchBtn');
     if (sidebarSearchBtn) sidebarSearchBtn.addEventListener('click', openSearch);
+    var bottomSearchBtn = document.getElementById('bottomSearchBtn');
+    if (bottomSearchBtn) bottomSearchBtn.addEventListener('click', openSearch);
 
     /* Platform-aware shortcut hint: Cmd on macOS / iOS, Ctrl elsewhere */
-    var kbdHint = document.getElementById('sidebarSearchKbd');
-    if (kbdHint) {
-      var plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
-      if (/mac|iphone|ipad|ipod/i.test(plat)) {
-        kbdHint.textContent = '⌘K';
-        if (sidebarSearchBtn) sidebarSearchBtn.title = sidebarSearchBtn.title.replace('Ctrl+K', '⌘K');
-      }
+    var plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+    if (sidebarSearchBtn && /mac|iphone|ipad|ipod/i.test(plat)) {
+      sidebarSearchBtn.setAttribute('data-tooltip-kbd', '⌘K');
+      sidebarSearchBtn.setAttribute('aria-keyshortcuts', 'Meta+K');
     }
 
     /* Ctrl+K / Cmd+K shortcut */

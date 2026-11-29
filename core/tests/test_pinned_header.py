@@ -62,9 +62,11 @@ class TestThePinnedHeaderOnASmallScreen:
         assert ".page-header.is-compact { padding-top: .25rem; align-items: stretch; }" in phone
         assert ".page-header.is-compact .page-header__modified { display: none; }" in phone
 
-    def test_below_992px_the_pinned_title_holds_one_line_clear_of_the_menu_button(self):
+    def test_below_992px_the_pinned_title_holds_one_line(self):
+        """The menu button moved to the bottom bar : the title no longer keeps
+        room for a button in the top left corner."""
         pinned = _media((CSS / "09-components.css").read_text(), "max-width: 991.98px")
-        assert ".page-header.is-compact .page-header__main { padding-left: 2.25rem; }" in pinned
+        assert ".page-header__main { padding-left" not in pinned
         title = pinned.split(".page-header__title:not(:has(.page-header__logo)) {", 1)[1].split("}", 1)[0]
         for declaration in ("white-space: nowrap;", "overflow: hidden;", "text-overflow: ellipsis;"):
             assert declaration in title

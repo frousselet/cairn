@@ -7,7 +7,7 @@ document it answers the four questions an auditor asks : which version is in
 force, who approved it and when, when it is next reviewed, and who has
 acknowledged it.
 
-Open it from the **Compliance** section of the sidebar : *Documents* is the
+Open it from the **Compliance** area of the module rail : *Documents* is the
 register, *Acknowledgement campaigns* is who was asked to read what. Both
 entries appear only if your group can read them.
 
@@ -161,8 +161,8 @@ excused ones.
 
 ![The documents to acknowledge](../screenshots/to-acknowledge.png)
 
-Every user, whatever their permissions, finds **To acknowledge** in the user
-menu at the bottom of the sidebar, with the number of documents waiting for
+Every user, whatever their permissions, finds **To acknowledge** in the account
+menu at the foot of the module rail, with the number of documents waiting for
 them. The page lists what is waiting, soonest due first, and what you
 acknowledged before.
 

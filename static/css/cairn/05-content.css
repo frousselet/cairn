@@ -53,18 +53,18 @@
 
 /* ── Reference codes ──────────────────────────────── */
 /*
- * Reference IDs (RISK-1, ASST-42, ...) used to be a faint mono
- * italic that vanished into the page. They are the audit-grade
- * primary key the user actually quotes, so they deserve to look
- * like one. Pill: subtle surface, uppercase mono, tight tracking.
+ * Reference IDs (RISK-1, ASST-42, ...) are the audit-grade primary key the
+ * user actually quotes, so they look like one : a pill in GitLab Mono, the
+ * face of every machine value. The mono face spaces its letters itself : no
+ * added tracking.
  */
 .ref {
   display: inline-flex;
   align-items: center;
-  font-family: 'SFMono-Regular', 'Menlo', 'Consolas', 'Liberation Mono', monospace;
-  font-size: .6875rem;
-  font-weight: 600;
-  letter-spacing: .04em;
+  font-family: var(--font-mono);
+  font-size: .75rem;
+  font-weight: 500;
+  letter-spacing: 0;
   text-transform: uppercase;
   color: var(--text-secondary);
   background: var(--surface-muted);
@@ -740,7 +740,7 @@ a.avatar-stack-item:hover { transform: translateY(-2px); position: relative; z-i
   background: var(--surface-raised);
   border: 1px solid var(--border-light);
   color: var(--text-primary);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-2xl);
   box-shadow: var(--shadow-md);
 }
 /* Hairlines fading at both ends, like the sidebar demarcation */

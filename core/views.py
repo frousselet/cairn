@@ -1020,10 +1020,33 @@ class KanbanBoardView(LoginRequiredMixin, TemplateView):
     template_name = "kanban.html"
 
     def get_context_data(self, **kwargs):
-        from core.kanban import build_kanban_columns
+        from django.utils import timezone
+
+        from core.kanban import COLUMN_ORDER, DONE, build_kanban_columns
 
         ctx = super().get_context_data(**kwargs)
-        ctx["columns"] = build_kanban_columns(self.request.user)
+        columns = build_kanban_columns(self.request.user)
+        # The preview under the board places a card on the board's own steps
+        # (To do, Doing, Done) and counts the days to its due date.
+        today = timezone.localdate()
+        steps = [{"key": col["key"], "label": col["label"]} for col in columns]
+        for col in columns:
+            position = COLUMN_ORDER.index(col["key"])
+            for card in col["cards"]:
+                card["days_to_due"] = (card["due_date"] - today).days if card["due_date"] else None
+                if card["progress"] is not None:
+                    # Five segments of 20 %, rounded half up (35 % fills two).
+                    filled = int(card["progress"] / 20 + 0.5)
+                    card["progress_segments"] = [index < filled for index in range(5)]
+                card["steps"] = [
+                    {
+                        **step,
+                        "state": "done" if index < position or (index == position and col["key"] == DONE)
+                        else "current" if index == position else "ahead",
+                    }
+                    for index, step in enumerate(steps)
+                ]
+        ctx["columns"] = columns
         return ctx
 
 
