@@ -198,6 +198,68 @@ def documents_due_for_review(review, user):
 
 # ─── Detail with stepper and all sections ─────────────────────────────
 
+def training_for_review(review, user):
+    """RG-TRN-20 : the *Training and awareness* card of a management review.
+
+    Campaigns closed in the review period with their completion rate, the
+    coverage of the active competencies and the people with an expired
+    competency, read live. ``None`` when the reader may read neither the
+    campaigns nor the competencies, so the card is not rendered. The review's
+    scopes narrow the records when it has any (a record filed under no scope
+    is organisation-wide and stays in); the reader's perimeter always applies.
+    """
+    can_campaigns = user.is_superuser or user.has_perm("training.campaign.read")
+    can_competencies = user.is_superuser or user.has_perm("training.competency.read")
+    if not (can_campaigns or can_competencies):
+        return None
+    from django.db.models import Q
+
+    from core.lifecycle import reportable
+    from core.scoping import filter_queryset_by_scopes
+    from training.constants import CAMPAIGN_ARCHIVED, CAMPAIGN_CLOSED, CompetencyStatus
+    from training.matrix import build_matrix
+    from training.models import Competency, TrainingCampaign
+
+    review_scope_ids = set()
+    for scope in review.scopes.all():
+        review_scope_ids.add(scope.pk)
+        review_scope_ids.update(child.pk for child in scope.get_descendants())
+    allowed = None if user.is_superuser else user.get_allowed_scope_ids()
+
+    def narrow(qs):
+        if review_scope_ids:
+            qs = qs.filter(Q(scopes__in=review_scope_ids) | Q(scopes__isnull=True)).distinct()
+        if allowed is not None:
+            qs = filter_queryset_by_scopes(qs, allowed)
+        return qs
+
+    data = {"campaigns": None, "coverage": None, "expired_people": None}
+    if can_campaigns:
+        closed = TrainingCampaign.objects.filter(
+            workflow_state__in=(CAMPAIGN_CLOSED, CAMPAIGN_ARCHIVED), closed_at__isnull=False,
+        ).select_related("course")
+        if review.period_start:
+            closed = closed.filter(closed_at__date__gte=review.period_start)
+        if review.period_end:
+            closed = closed.filter(closed_at__date__lte=review.period_end)
+        data["campaigns"] = [
+            {"campaign": campaign, "rate": campaign.completion_rate, "counts": campaign.counts}
+            for campaign in narrow(closed).order_by("closed_at", "reference")
+        ]
+    if can_competencies:
+        competencies = list(narrow(reportable(Competency.objects.all())).prefetch_related(
+            "required_for_roles", "required_for_groups", "satisfied_by",
+        ))
+        rows = build_matrix(competencies)
+        cells = [cell for row in rows for cell in row.cells.values()]
+        data["coverage"] = round(100 * sum(1 for c in cells if c.covered) / len(cells)) if cells else None
+        data["expired_people"] = [
+            row.user for row in rows
+            if any(cell.status == CompetencyStatus.EXPIRED for cell in row.cells.values())
+        ]
+    return data
+
+
 class ManagementReviewDetailView(
     LoginRequiredMixin, PermissionRequiredMixin, HistoryUrlMixin, LifecycleStepperMixin,
     CompleteOnRecordMixin, DetailView,
@@ -248,6 +310,7 @@ class ManagementReviewDetailView(
             review.isms_changes.select_related("owner").prefetch_related("affected_documents").all()
         )
         ctx["documents_due_for_review"] = documents_due_for_review(review, user)
+        ctx["training"] = training_for_review(review, user)
         ctx["comments"] = list(
             review.comments.select_related("author").order_by("-created_at")[:50]
         )

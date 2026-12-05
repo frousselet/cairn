@@ -14,6 +14,7 @@ types:
 - The current user's pending acknowledgements (``documents.PolicyAcknowledgement``)
 - The current user's control tests due and test runs, in progress or to
   review (``controls.ControlTest``, ``controls.ControlTestRun``)
+- The current user's trainings to complete (``training.TrainingEnrolment``)
 
 The board is intentionally read-only (no drag-and-drop) and omits the terminal
 "removed from tracking" states (cancelled / archived): a card disappears from the
@@ -62,6 +63,7 @@ ENTITY_PERMS = {
     "acknowledgement": None,
     "control_test": "controls.test.read",
     "control_test_run": "controls.test.read",
+    "training": None,
 }
 
 # Bootstrap Icons identifying each type (brand: neutral type marker, icon only,
@@ -75,6 +77,7 @@ TYPE_ICONS = {
     "acknowledgement": "bi-pen",
     "control_test": "bi-clipboard-pulse",
     "control_test_run": "bi-clipboard-check",
+    "training": "bi-mortarboard",
 }
 
 TYPE_LABELS = {
@@ -86,6 +89,7 @@ TYPE_LABELS = {
     "acknowledgement": pgettext_lazy("kanban", "Acknowledgement"),
     "control_test": pgettext_lazy("kanban", "Control test"),
     "control_test_run": pgettext_lazy("kanban", "Test run"),
+    "training": pgettext_lazy("kanban", "Training"),
 }
 
 # Lifecycle ``Step.tone`` -> Bootstrap badge context, for the entities whose
@@ -452,6 +456,41 @@ def _build_acknowledgements(scope_ids, user=None):
     return cards
 
 
+def _build_trainings(scope_ids, user=None):
+    """The current user's trainings to complete, in To do.
+
+    Personal by construction, as the acknowledgements : the card is the
+    user's own enrolment, shown whatever their scopes and permissions
+    (RG-TRN-16, RG-TRN-18). Only the enrolments of a running campaign are
+    actionable. The card opens *My trainings*, where the person self-attests
+    when the course allows it.
+    """
+    if user is None or not user.is_authenticated:
+        return []
+    from training.constants import CAMPAIGN_RUNNING, EnrolmentStatus
+
+    rows = user.training_enrolments.filter(
+        status=EnrolmentStatus.PENDING, campaign__workflow_state=CAMPAIGN_RUNNING,
+    ).select_related("campaign__course", "campaign__trainer")
+    labels = dict(EnrolmentStatus.choices)
+    url = reverse("training:my-trainings")
+    cards = []
+    for row in rows:
+        campaign = row.campaign
+        cards.append(_make_card(
+            column=TODO,
+            type_key="training",
+            reference=campaign.reference,
+            title=campaign.course.title,
+            url=url,
+            owner=campaign.trainer.display_name if campaign.trainer_id else "",
+            due_date=campaign.due_date,
+            status_label=labels[EnrolmentStatus.PENDING],
+            status_tone="warning",
+        ))
+    return cards
+
+
 def _build_control_tests(scope_ids, user=None):
     """The current user's control tests due within ``TEST_DUE_REMINDER_DAYS``
     (overdue ones included), in To do.
@@ -534,7 +573,7 @@ def _build_control_test_runs(scope_ids, user=None):
 
 
 # Builders whose cards depend on the user themselves, not only on their scopes.
-_PERSONAL_BUILDERS = {"acknowledgement", "control_test", "control_test_run"}
+_PERSONAL_BUILDERS = {"acknowledgement", "control_test", "control_test_run", "training"}
 
 _BUILDERS = {
     "action_plan": _build_action_plans,
@@ -545,6 +584,7 @@ _BUILDERS = {
     "acknowledgement": _build_acknowledgements,
     "control_test": _build_control_tests,
     "control_test_run": _build_control_test_runs,
+    "training": _build_trainings,
 }
 
 

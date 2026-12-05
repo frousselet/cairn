@@ -61,6 +61,7 @@ def _get_dashboard_models():
         PolicyAcknowledgement,
         PolicyVersion,
     )
+    from training.models import Competency, TrainingCampaign, TrainingCourse, TrainingEnrolment
     from risks.models import (
         Risk,
         RiskAcceptance,
@@ -88,6 +89,8 @@ def _get_dashboard_models():
         Policy, PolicyVersion, AcknowledgementCampaign, PolicyAcknowledgement,
         # Controls (the dashboard widget and the kanban tests and runs)
         Control, ControlTest, ControlTestRun,
+        # Training (the dashboard widget and the kanban trainings)
+        TrainingCourse, Competency, TrainingCampaign, TrainingEnrolment,
     }
     return _DASHBOARD_MODELS
 

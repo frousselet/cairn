@@ -235,6 +235,8 @@ class PredefinedIndicatorSource(models.TextChoices):
     ACKNOWLEDGEMENT_RATE = "acknowledgement_rate", _("Document acknowledgement rate")
     CONTROL_EFFECTIVENESS_RATE = "control_effectiveness_rate", _("Control effectiveness rate")
     CONTROL_TESTS_OVERDUE = "control_tests_overdue", _("Control tests overdue")
+    TRAINING_COMPLETION_RATE = "training_completion_rate", _("Training completion rate")
+    COMPETENCY_COVERAGE = "competency_coverage", _("Competency coverage")
 
 
 # Mapping: predefined source -> (format, unit)
@@ -249,6 +251,8 @@ PREDEFINED_SOURCE_FORMAT = {
     PredefinedIndicatorSource.ACKNOWLEDGEMENT_RATE: ("number", "%"),
     PredefinedIndicatorSource.CONTROL_EFFECTIVENESS_RATE: ("number", "%"),
     PredefinedIndicatorSource.CONTROL_TESTS_OVERDUE: ("number", ""),
+    PredefinedIndicatorSource.TRAINING_COMPLETION_RATE: ("number", "%"),
+    PredefinedIndicatorSource.COMPETENCY_COVERAGE: ("number", "%"),
 }
 
 

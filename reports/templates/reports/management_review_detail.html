@@ -214,6 +214,48 @@ alone; the participants are listed on their own form.
   {% endsection_card %}
   {% endif %}
 
+  {% comment %}Training and awareness (module 9, RG-TRN-20) : clause 7.2 / 7.3 evidence, read live.{% endcomment %}
+  {% if training is not None %}
+  {% section_card _("Training and awareness") icon="mortarboard" %}
+    {% if training.expired_people is not None %}
+    {% meta_list cols=2 %}
+      {% meta_item _("Competency coverage") %}{% if training.coverage is not None %}<span class="tabular-nums">{{ training.coverage }} %</span>{% else %}{% dash %}{% endif %}{% endmeta_item %}
+      {% meta_item _("People with an expired competency") %}{% if training.expired_people %}{% for person in training.expired_people %}{{ person.display_name }}{% if not forloop.last %}, {% endif %}{% endfor %}{% else %}{% trans "None" %}{% endif %}{% endmeta_item %}
+    {% endmeta_list %}
+    {% endif %}
+    {% if training.campaigns is not None %}
+    {% if training.campaigns %}
+    <div class="table-responsive mt-3">
+      <table class="table table-hover mb-0">
+        <caption class="visually-hidden">{% trans "Training campaigns closed in the period" %}</caption>
+        <thead><tr>
+          <th>{% trans "Ref." %}</th><th>{% trans "Name" %}</th>
+          <th>{% trans "Closed on" %}</th><th>{% trans "Completion rate" %}</th>
+        </tr></thead>
+        <tbody>
+        {% for row in training.campaigns %}
+        <tr>
+          <td><a href="{% url 'training:campaign-detail' row.campaign.pk %}" class="ref">{{ row.campaign.reference }}</a></td>
+          <td>
+            <span class="cell-stack">
+              <a href="{% url 'training:campaign-detail' row.campaign.pk %}" class="cell-link">{{ row.campaign.name }}</a>
+              <span class="cell-sub">{{ row.campaign.course.title }}</span>
+            </span>
+          </td>
+          <td class="tabular-nums text-nowrap">{{ row.campaign.closed_at|date:"SHORT_DATE_FORMAT" }}</td>
+          <td class="tabular-nums text-nowrap">{{ row.rate }} %</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    {% empty_state message=_("No training campaign was closed in this period.") compact=True %}
+    {% endif %}
+    {% endif %}
+  {% endsection_card %}
+  {% endif %}
+
   {# Executive summary #}
   {% section_card _("Executive summary") icon="file-text" %}
     {% slot actions %}{% section_edit edit_url "summary" _("Executive summary") %}{% endslot %}

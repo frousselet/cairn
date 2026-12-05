@@ -127,6 +127,15 @@ def _forms():
         PolicyVersionForm,
         RecordReviewForm,
     )
+    from training.forms import (
+        CompetencyCreateForm,
+        CompetencyForm,
+        TrainingCampaignCreateForm,
+        TrainingCampaignForm,
+        TrainingCourseCreateForm,
+        TrainingCourseForm,
+    )
+    from training.forms import ExcuseForm as EnrolmentExcuseForm
     from reports.forms import (
         IsmsChangeCreateForm,
         IsmsChangeForm,
@@ -318,6 +327,15 @@ def _forms():
         (CampaignCreateForm, True),
         (AcknowledgementCampaignForm, False),
         (ExcuseForm, True),
+        # The training module : a course, a competency and a campaign, and the
+        # excuse of an enrolment (training/tests/test_views.py).
+        (TrainingCourseCreateForm, True),
+        (TrainingCourseForm, False),
+        (CompetencyCreateForm, True),
+        (CompetencyForm, False),
+        (TrainingCampaignCreateForm, True),
+        (TrainingCampaignForm, False),
+        (EnrolmentExcuseForm, True),
         # The incidents module (incidents/tests/test_incident_completion.py).
         (IncidentCreateForm, True),
         (IncidentForm, False),
@@ -432,6 +450,18 @@ def _pages():
         SwotDetailView,
     )
     from reports.management_review_views import ManagementReviewCreateView, ManagementReviewDetailView
+    from training.views import (
+        CampaignCreateView as TrainingCampaignCreateView,
+    )
+    from training.views import (
+        CampaignDetailView as TrainingCampaignDetailView,
+    )
+    from training.views import (
+        CompetencyCreateView,
+        CompetencyDetailView,
+        CourseCreateView,
+        CourseDetailView,
+    )
     from risks.views import (
         ISO27005RiskCreateView,
         ISO27005RiskDetailView,
@@ -527,6 +557,12 @@ def _pages():
         (ManagementReviewCreateView, ManagementReviewDetailView,
          "reports/templates/reports/management_review_detail.html",
          "reports/templates/reports/management_review_table_body.html"),
+        (CourseCreateView, CourseDetailView, "training/templates/training/course_detail.html",
+         "training/templates/training/course_table_body.html"),
+        (CompetencyCreateView, CompetencyDetailView, "training/templates/training/competency_detail.html",
+         "training/templates/training/competency_table_body.html"),
+        (TrainingCampaignCreateView, TrainingCampaignDetailView, "training/templates/training/campaign_detail.html",
+         "training/templates/training/campaign_table_body.html"),
     ]
 
 
@@ -787,6 +823,13 @@ def _something_to_choose_from():
 
     if not Stakeholder.objects.exists():
         StakeholderFactory()
+    # A training campaign delivers an active course.
+    from training.constants import CATALOGUE_ACTIVE
+    from training.models import TrainingCourse
+    from training.tests.factories import TrainingCourseFactory, activate
+
+    if not TrainingCourse.objects.filter(workflow_state=CATALOGUE_ACTIVE).exists():
+        activate(TrainingCourseFactory())
 
 
 def _page_ids():

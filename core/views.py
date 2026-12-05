@@ -70,6 +70,7 @@ from risks.models import (
     Threat,
     Vulnerability,
 )
+from training.models import Competency, TrainingCampaign, TrainingCourse
 from risks.views import (
     build_default_risk_matrix,
     build_risk_matrix,
@@ -421,6 +422,9 @@ class GeneralDashboardView(LoginRequiredMixin, TemplateView):
         # ── Controls (module 8) ──────────────────────────
         ctx.update(controls_dashboard_context(user, today))
 
+        # ── Training (module 9) ──────────────────────────
+        ctx.update(training_dashboard_context(user, today))
+
         # ── Today's actions ───────────────────────────
         # Presented as a prioritized to-do list rather than alarms: each
         # entry carries an action verb, a count and a link to the page
@@ -619,6 +623,8 @@ class GeneralDashboardView(LoginRequiredMixin, TemplateView):
                 or ctx["controls_overdue_test_count"]
                 or ctx["controls_runs_awaiting_finding_count"]
             ),
+            # Shown while a campaign runs or an active competency is required of someone.
+            "training": bool(ctx["training_running_campaigns"] or ctx["training_required_people"]),
             "risk_treatment_flow": bool(ctx.get("risk_treatment_flow")),
             "risk_matrix_current": bool(ctx.get("matrix_current")),
             "risk_matrix_residual": bool(ctx.get("matrix_residual")),
@@ -1127,7 +1133,7 @@ ALL_CATEGORIES = [
     "treatment_plan", "scope", "objective", "framework", "swot",
     "acceptance", "supplier_review",
     "notification_deadline", "post_incident_review", "evidence_retention",
-    "documents", "controls",
+    "documents", "controls", "training",
 ]
 
 # Category label, shared by the upcoming-deadlines list and the iCal feed so a
@@ -1148,6 +1154,7 @@ CATEGORY_LABELS = {
     "evidence_retention": gettext_lazy("Evidence retention"),
     "documents": gettext_lazy("Documents"),
     "controls": gettext_lazy("Controls"),
+    "training": gettext_lazy("Training"),
 }
 
 
@@ -1462,7 +1469,80 @@ def get_calendar_events(user, start=None, end=None, categories=None):
             "next_due_date", "controls", "#65a30d", "controls:controltest-detail",
             _("Control test: "), deadline=True, kind=_("Due date"), responsible="tester")
 
+    # ── Training (module 9) ──────────────────────────────
+    # The due date of the campaigns that count in reports (running ones are
+    # live, closed ones are done) and the start of their sessions, for the
+    # readers of campaigns, within their scopes.
+    if "training" in categories and (user.is_superuser or user.has_perm("training.campaign.read")):
+        from training.constants import CAMPAIGN_RUNNING as TRAINING_RUNNING
+        from training.models import TrainingCampaign
+
+        campaigns = _filter_scoped(TrainingCampaign.objects.select_related("course"), user)
+        add(campaigns, "due_date", "training", "#0f766e", "training:campaign-detail",
+            _("Training: "), deadline=True,
+            done=lambda o: o.workflow_state != TRAINING_RUNNING,
+            kind=_("Due date"), responsible="trainer")
+        add(campaigns.filter(session_date__isnull=False), "session_date", "training", "#0f766e",
+            "training:campaign-detail", _("Training session: "),
+            done=lambda o: o.workflow_state != TRAINING_RUNNING,
+            kind=_("Session"), responsible="trainer")
+
     return events
+
+
+def training_dashboard_context(user, today):
+    """Context of the *Training* dashboard widget (module 9, README §8).
+
+    Running campaigns with their completion rate (``training.campaign.read``),
+    and the coverage of the active competencies with the number of people
+    whose competency has expired (``training.competency.read``). Each block is
+    scope-filtered; the statuses are derived (RG-TRN-14), never stored.
+    """
+    from core.lifecycle import reportable
+    from training.constants import CAMPAIGN_RUNNING, CompetencyStatus, EnrolmentStatus
+    from training.matrix import build_matrix
+    from training.models import Competency, TrainingCampaign
+
+    ctx = {
+        "training_running_campaigns": [],
+        "training_running_campaign_count": 0,
+        "training_coverage": None,
+        "training_required_people": 0,
+        "training_expired_count": 0,
+        "training_missing_count": 0,
+    }
+    if user.is_superuser or user.has_perm("training.campaign.read"):
+        running = _filter_scoped(
+            TrainingCampaign.objects.filter(workflow_state=CAMPAIGN_RUNNING).select_related("course"),
+            user,
+        ).order_by("due_date", "reference")
+        ctx["training_running_campaign_count"] = running.count()
+        rows = []
+        for campaign in running[:5]:
+            counts = campaign.counts
+            rows.append({
+                "campaign": campaign,
+                "rate": campaign.completion_rate,
+                "completed": counts[EnrolmentStatus.COMPLETED],
+                "pending": counts[EnrolmentStatus.PENDING],
+                "is_overdue": campaign.is_overdue,
+            })
+        ctx["training_running_campaigns"] = rows
+    if user.is_superuser or user.has_perm("training.competency.read"):
+        competencies = list(
+            _filter_scoped(reportable(Competency.objects.all()), user)
+            .prefetch_related("required_for_roles", "required_for_groups", "satisfied_by")
+            .distinct()
+        )
+        rows = build_matrix(competencies, today=today)
+        cells = [cell for row in rows for cell in row.cells.values()]
+        if cells:
+            covered = sum(1 for cell in cells if cell.covered)
+            ctx["training_coverage"] = round(100 * covered / len(cells))
+            ctx["training_required_people"] = len(rows)
+            ctx["training_expired_count"] = sum(1 for cell in cells if cell.status == CompetencyStatus.EXPIRED)
+            ctx["training_missing_count"] = sum(1 for cell in cells if cell.status == CompetencyStatus.MISSING)
+    return ctx
 
 
 def documents_dashboard_context(user, today):
@@ -2383,6 +2463,33 @@ class GlobalSearchView(LoginRequiredMixin, View):
                 "url": "controls:controltest-detail",
                 "icon": "bi-clipboard-pulse",
                 "perm": "controls.test.read",
+            },
+            # Module 9. A course by its reference, title or provider; a
+            # competency by its reference or name; a campaign by its
+            # reference, name or course. Gated on each read permission.
+            {
+                "label": _("Training courses"),
+                "model": TrainingCourse,
+                "fields": ["reference", "title", "description", "provider"],
+                "url": "training:course-detail",
+                "icon": "bi-mortarboard",
+                "perm": "training.course.read",
+            },
+            {
+                "label": _("Competencies"),
+                "model": Competency,
+                "fields": ["reference", "name", "description"],
+                "url": "training:competency-detail",
+                "icon": "bi-person-badge",
+                "perm": "training.competency.read",
+            },
+            {
+                "label": _("Training campaigns"),
+                "model": TrainingCampaign,
+                "fields": ["reference", "name", "course__title"],
+                "url": "training:campaign-detail",
+                "icon": "bi-people",
+                "perm": "training.campaign.read",
             },
         ]
 

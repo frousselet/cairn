@@ -3706,6 +3706,7 @@ def _register_context_tools(server):
                                "objective_progress", "risk_treatment_rate",
                                "approved_scopes_rate", "mandatory_roles_coverage",
                                "policies_overdue_review", "acknowledgement_rate",
+                               "training_completion_rate", "competency_coverage",
                            ],
                        },
                    })
