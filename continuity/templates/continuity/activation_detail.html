@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% load i18n ui help_tags workflow_tags accounts_tags %}
+
+{% comment %}
+One activation of a continuity plan (RG-BCM-16 to RG-BCM-19) : why it was
+declared, the recovery steps with the time each was reached, and the
+write-once log, newest first. Lines are appended while it is active, by a
+holder of continuity.activation.update; *Stand down* is a transition of the
+lifecycle bar that stamps who, when and the achieved recovery time.
+{% endcomment %}
+
+{% block title %}{{ activation.reference }} - Cairn{% endblock %}
+
+{% block content %}
+{% has_perm "continuity.activation.update" as can_log %}
+{% url 'continuity:plan-detail' plan.pk as plan_url %}
+{% page_header plan.name reference=activation.reference nav="continuity:activation-list" parent_label=plan.reference parent_url=plan_url accent="continuity" %}
+  {% include "includes/history_trigger.html" %}
+  {% if can_log and is_active %}
+  <a href="{% url 'continuity:activation-log' activation.pk %}" class="btn btn-primary" hx-get="{% url 'continuity:activation-log' activation.pk %}" hx-target="#drawer-form-content" hx-swap="innerHTML"><i class="bi bi-journal-plus me-1" aria-hidden="true"></i>{% trans "Add to the log" %}</a>
+  {% endif %}
+{% endpage_header %}
+{% include "includes/history_panel.html" %}
+{% help_modal "continuity.activation_detail" %}
+
+{% include "includes/lifecycle_stepper.html" %}
+
+{% detail_layout %}
+  {% slot rail %}
+    {% kpi_tile _("Lifecycle stage") activation.lifecycle_label icon="signpost-split" %}
+    {% blocktrans asvar elapsed with minutes=activation.elapsed_minutes %}{{ minutes }} min{% endblocktrans %}
+    {% if is_active %}
+    {% kpi_tile _("Elapsed since activation") elapsed icon="hourglass-split" tone="danger" %}
+    {% else %}
+    {% kpi_tile _("Duration") elapsed icon="hourglass-bottom" tone="neutral" %}
+    {% endif %}
+    {% if activation.achieved_recovery_minutes is not None %}
+    {% blocktrans asvar achieved with minutes=activation.achieved_recovery_minutes %}{{ minutes }} min{% endblocktrans %}
+    {% kpi_tile _("Achieved recovery time") achieved icon="stopwatch" tone="neutral" size="sm" %}
+    {% else %}
+    {% kpi_tile _("Achieved recovery time") None icon="stopwatch" tone="neutral" %}
+    {% endif %}
+    {% kpi_tile _("Activated at") activation.activated_at icon="calendar-event" tone="neutral" size="sm" %}
+  {% endslot %}
+
+  {% section_card _("Activation") icon="exclamation-octagon" %}
+    {% meta_list cols=2 %}
+      {% meta_item _("Continuity plan") %}{% ref_link plan url=plan_url %}{% endmeta_item %}
+      {% meta_item _("Incident") %}{% if activation.incident %}{% url 'incidents:incident-detail' activation.incident.pk as incident_url %}{% ref_link activation.incident url=incident_url %}{% endif %}{% endmeta_item %}
+      {% meta_item _("Activated by") activation.activated_by.display_name %}
+      {% meta_item _("Activated at") activation.activated_at %}
+      {% meta_item _("Stood down by") activation.stood_down_by.display_name %}
+      {% meta_item _("Stood down at") activation.stood_down_at %}
+      {% meta_item _("Reason") wide=True %}{{ activation.reason|rich }}{% endmeta_item %}
+    {% endmeta_list %}
+  {% endsection_card %}
+
+  {% section_card _("Recovery steps") icon="list-ol" count=steps|length flush=True id="steps" %}
+    {% if steps %}
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead><tr><th>{% trans "Step" context "recovery step" %}</th><th>{% trans "Owner role" %}</th><th class="text-end">{% trans "Target time" %}</th><th>{% trans "Reached at" %}</th></tr></thead>
+        <tbody>
+          {% for step in steps %}
+          <tr>
+            <td>{{ step.title }}</td>
+            <td>{{ step.owner_role.name }}</td>
+            <td class="text-end tabular-nums text-nowrap">{% blocktrans with minutes=step.target_minutes %}{{ minutes }} min{% endblocktrans %}</td>
+            <td class="text-nowrap">
+              {% if step.reached_entry %}{% badge variant="success" icon="check-circle" label=step.reached_entry.logged_at|date:"SHORT_DATETIME_FORMAT" %}
+              {% elif can_log and is_active %}
+              {% url 'continuity:activation-log' activation.pk as log_url %}
+              <a href="{{ log_url }}?step={{ step.pk }}" class="btn btn-sm btn-outline-success" hx-get="{{ log_url }}?step={{ step.pk }}" hx-target="#drawer-form-content" hx-swap="innerHTML"><i class="bi bi-check2 me-1" aria-hidden="true"></i>{% trans "Reached" %}</a>
+              {% else %}{% dash %}{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="card-body">{% empty_state compact=True message=_("The plan has no recovery step.") %}</div>
+    {% endif %}
+  {% endsection_card %}
+
+  {% section_card _("Activation log") icon="journal-text" count=log|length id="log" %}
+    {% if log %}
+    <ol class="list-unstyled mb-0">
+      {% for entry in log %}
+      <li class="mb-3">
+        <div class="text-meta">{{ entry.logged_at|date:"SHORT_DATETIME_FORMAT" }} · {{ entry.get_kind_display }}{% if entry.author %} · {{ entry.author.display_name }}{% endif %}</div>
+        <div>{{ entry.text|rich }}</div>
+      </li>
+      {% endfor %}
+    </ol>
+    {% else %}
+    {% empty_state compact=True message=_("The log is empty.") %}
+    {% endif %}
+  {% endsection_card %}
+
+  {% record_card activation %}
+{% enddetail_layout %}
+{% endblock %}

@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% load i18n ui help_tags workflow_tags accounts_tags %}
+
+{% comment %}
+One business impact analysis (ISO 22301 clause 8.2.2) : who runs it, the time
+windows of its grid, and one entry per assessed activity or essential asset
+with its recovery objectives and its impact grid. Entries are edited while the
+analysis is a draft (RG-BCM-04); validating it writes the figures of the
+essential assets and supersedes the previous analysis of the same scopes
+(RG-BCM-05, RG-BCM-06). What it still needs is listed first.
+{% endcomment %}
+
+{% block title %}{{ analysis.name }} - Cairn{% endblock %}
+
+{% block content %}
+{% has_perm "continuity.bia.delete" as can_delete %}
+{% has_perm "continuity.bia.update" as can_update %}
+{% page_header analysis.name reference=analysis.reference nav="continuity:analysis-list" accent="continuity" %}
+  {% include "includes/history_trigger.html" %}
+  {% if can_delete and analysis.is_deletable %}
+  <a href="{% url 'continuity:analysis-delete' analysis.pk %}" class="btn btn-danger" hx-get="{% url 'continuity:analysis-delete' analysis.pk %}" hx-target="#drawer-form-content" hx-swap="innerHTML"><i class="bi bi-trash me-1" aria-hidden="true"></i>{% trans "Delete" %}</a>
+  {% endif %}
+  {% if can_edit %}<a href="{{ edit_url }}" class="btn btn-primary" hx-get="{{ edit_url }}" hx-target="#drawer-form-content" hx-swap="innerHTML"><i class="bi bi-pencil me-1" aria-hidden="true"></i>{% trans "Edit" %}</a>{% endif %}
+{% endpage_header %}
+{% include "includes/history_panel.html" %}
+{% help_modal "continuity.analysis_detail" %}
+
+{% include "includes/lifecycle_stepper.html" %}
+
+{% if analysis.superseded_by %}
+{% url 'continuity:analysis-detail' analysis.superseded_by.pk as superseded_url %}
+<div class="alert alert-info" role="status"><i class="bi bi-archive me-2" aria-hidden="true"></i>{% trans "This analysis was superseded by" %} <a href="{{ superseded_url }}">{{ analysis.superseded_by.reference }}</a>.</div>
+{% elif analysis.is_review_overdue %}
+<div class="alert alert-warning"><i class="bi bi-calendar-x me-2" aria-hidden="true"></i>{% blocktrans with date=analysis.next_review_date|date %}This analysis was due for review on {{ date }}.{% endblocktrans %}</div>
+{% endif %}
+
+{% detail_layout %}
+  {% slot rail %}
+    {% kpi_tile _("Lifecycle stage") analysis.lifecycle_label icon="signpost-split" %}
+    {% kpi_tile _("Entries") entries|length icon="list-ul" tone="neutral" %}
+    {% kpi_tile _("Critical entries") critical_count icon="exclamation-triangle" tone="danger" %}
+    {% kpi_tile _("Next review") analysis.next_review_date icon="calendar-event" tone="neutral" size="sm" %}
+  {% endslot %}
+
+  {% completeness_card completeness edit_url=edit_url %}
+
+  {% section_card _("Identity") icon="clipboard-pulse" %}
+    {% slot actions %}{% section_edit edit_url "identity" _("Identity") %}{% endslot %}
+    {% meta_list cols=2 %}
+      {% meta_item _("Owner") %}{% if analysis.owner %}{% user_badge analysis.owner size=28 link=True block=True %}{% endif %}{% endmeta_item %}
+      {% meta_item _("Scopes") %}{% for s in analysis.scopes.all %}{{ s.name }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endmeta_item %}
+      {% meta_item _("Validated by") analysis.validated_by.display_name %}
+      {% meta_item _("Validated at") analysis.validated_at %}
+      {% meta_item _("Tags") wide=True hide_empty=True %}{% tag_list analysis.tags.all %}{% endmeta_item %}
+    {% endmeta_list %}
+  {% endsection_card %}
+
+  {% section_card _("Description") icon="text-left" %}
+    {% slot actions %}{% section_edit edit_url "description" _("Description") %}{% endslot %}
+    {% meta_list %}
+      {% meta_item _("Description") wide=True %}{% if analysis.description %}<div class="ov-rich">{{ analysis.description|rich }}</div>{% endif %}{% endmeta_item %}
+    {% endmeta_list %}
+  {% endsection_card %}
+
+  {% section_card _("Method") icon="sliders" %}
+    {% slot actions %}{% section_edit edit_url "method" _("Method") %}{% endslot %}
+    {% meta_list cols=2 %}
+      {% meta_item _("Time windows") %}{{ windows|join:", " }}{% endmeta_item %}
+      {% blocktrans asvar frequency count counter=analysis.review_frequency_months %}Every month{% plural %}Every {{ counter }} months{% endblocktrans %}
+      {% meta_item _("Review frequency") frequency %}
+    {% endmeta_list %}
+  {% endsection_card %}
+
+  {% section_card _("Entries") icon="list-ul" count=entries|length flush=True id="entries" %}
+    {% slot actions %}
+    {% if can_update and is_draft %}
+    <a href="{% url 'continuity:entry-create' analysis.pk %}" class="btn btn-sm btn-secondary" hx-get="{% url 'continuity:entry-create' analysis.pk %}" hx-target="#drawer-form-content" hx-swap="innerHTML"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>{% trans "Add an entry" %}</a>
+    {% endif %}
+    {% endslot %}
+    {% if entries %}
+    <div class="table-responsive" tabindex="0" role="region" aria-label="{% trans 'Entries' %}">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>{% trans "Activity or essential asset" %}</th>
+            <th class="text-end">{% trans "Maximum tolerable downtime (MTD)" %}</th>
+            <th class="text-end">{% trans "Recovery time objective (RTO)" %}</th>
+            <th class="text-end">{% trans "Recovery point objective (RPO)" %}</th>
+            <th>{% trans "Worst impact" %}</th>
+            {% if can_update and is_draft %}<th class="text-end">{% trans "Actions" %}</th>{% endif %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for entry in entries %}
+          <tr id="entry-{{ entry.pk }}">
+            <td>
+              <span class="cell-stack">
+                {% if entry.activity %}{% url 'context:activity-detail' entry.activity.pk as target_url %}{% else %}{% url 'assets:essential-asset-detail' entry.essential_asset.pk as target_url %}{% endif %}
+                {% ref_link entry.target url=target_url %}
+                <span class="cell-sub">{% if entry.activity %}{% trans "Activity" %}{% else %}{% trans "Essential asset" %}{% endif %}{% if entry.is_critical %} · {% trans "Critical" %}{% endif %}{% if entry.suggested_mtd_hours is not None %} · {% blocktrans with hours=entry.suggested_mtd_hours %}Suggested maximum tolerable downtime : {{ hours }} h{% endblocktrans %}{% endif %}</span>
+              </span>
+            </td>
+            <td class="text-end tabular-nums">{% if entry.mtd_hours is not None %}{{ entry.mtd_hours|floatformat:"-2" }} h{% else %}{% dash %}{% endif %}</td>
+            <td class="text-end tabular-nums">{% if entry.rto_hours is not None %}{{ entry.rto_hours|floatformat:"-2" }} h{% else %}{% dash %}{% endif %}</td>
+            <td class="text-end tabular-nums">{% if entry.rpo_hours is not None %}{{ entry.rpo_hours|floatformat:"-2" }} h{% else %}{% dash %}{% endif %}</td>
+            <td>{% if entry.worst_impact %}{% badge entry.worst_impact|stringformat:"d" type="ebios_scale" %}{% else %}<span class="text-meta">{% trans "Not assessed" %}</span>{% endif %}</td>
+            {% if can_update and is_draft %}
+            <td class="text-end">
+              <div class="d-inline-flex gap-1">
+                <a href="{% url 'continuity:entry-impacts' entry.pk %}" class="btn btn-sm btn-outline-secondary" hx-get="{% url 'continuity:entry-impacts' entry.pk %}" hx-target="#drawer-form-content" hx-swap="innerHTML" title="{% trans 'Score the impacts' %}" aria-label="{% trans 'Score the impacts' %}"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i></a>
+                <a href="{% url 'continuity:entry-update' entry.pk %}" class="btn btn-sm btn-outline-primary" hx-get="{% url 'continuity:entry-update' entry.pk %}" hx-target="#drawer-form-content" hx-swap="innerHTML" title="{% trans 'Edit' %}" aria-label="{% trans 'Edit' %}"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                <a href="{% url 'continuity:entry-delete' entry.pk %}" class="btn btn-sm btn-outline-danger" hx-get="{% url 'continuity:entry-delete' entry.pk %}" hx-target="#drawer-form-content" hx-swap="innerHTML" title="{% trans 'Delete' %}" aria-label="{% trans 'Delete' %}"><i class="bi bi-trash" aria-hidden="true"></i></a>
+              </div>
+            </td>
+            {% endif %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="card-body">{% empty_state compact=True message=_("No entry yet. Add the activities and the essential assets the organisation cannot do without, with how long each can stop.") %}</div>
+    {% endif %}
+  {% endsection_card %}
+
+  {% if entries %}
+  {% section_card _("Impact grid") icon="grid-3x3" %}
+    {% for entry in entries %}
+    {% subhead entry.target %}
+    {% blocktrans asvar grid_label with target=entry.target %}Impacts of a disruption of {{ target }}{% endblocktrans %}
+    <div class="table-responsive mb-3" tabindex="0" role="region" aria-label="{{ grid_label }}">
+      <table class="table table-sm mb-0">
+        <caption class="visually-hidden">{{ grid_label }}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{% trans "Category" %}</th>
+            {% for w in windows %}<th scope="col" class="text-center">{{ w }}</th>{% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in entry.grid %}
+          <tr>
+            <th scope="row" class="fw-normal">{{ row.label }}</th>
+            {% for score in row.scores %}
+            <td class="text-center">{% if score %}{% badge score|stringformat:"d" type="ebios_scale" %}{% else %}<span class="text-meta" title="{% trans 'Not assessed' %}">·</span>{% endif %}</td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endfor %}
+  {% endsection_card %}
+  {% endif %}
+
+  {% record_card analysis %}
+{% enddetail_layout %}
+{% endblock %}

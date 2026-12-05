@@ -296,6 +296,33 @@ TERMS = (
         _("What proves that something was done : a report, a screenshot, an export, a signed document."),
         pgettext_lazy("glossary : other names", "proof, record"), "",
     ),
+    # ── Business continuity ─────────────────────────────────────────────────
+    Term(
+        "business_impact_analysis", _("Business impact analysis"),
+        _("For each critical activity or essential asset, how much a disruption hurts as it lasts, and how fast it must come back : its maximum tolerable downtime, its recovery time objective and its recovery point objective."),
+        pgettext_lazy("glossary : other names", "BIA, impact assessment"), "continuity:analysis-list",
+    ),
+    Term(
+        "continuity_plan", _("Continuity plan"),
+        _("How the organisation keeps going or comes back after a disruption : what it covers, when to activate it, and the recovery steps, each owned by a role and timed from the activation."),
+        pgettext_lazy("glossary : other names", "business continuity plan, disaster recovery plan, contingency plan"),
+        "continuity:plan-list",
+    ),
+    Term(
+        "recovery_step", _("Recovery step"),
+        _("One action of a continuity plan, carried out by a role within a target time from the activation : start the standby servers within two hours, for example."),
+        pgettext_lazy("glossary : other names", "runbook step"), "",
+    ),
+    Term(
+        "continuity_exercise", _("Continuity exercise"),
+        _("A test of a continuity plan, from a tabletop discussion to a real interruption, that records how long recovery took and what to change."),
+        pgettext_lazy("glossary : other names", "continuity test, drill"), "continuity:exercise-list",
+    ),
+    Term(
+        "plan_activation", _("Plan activation"),
+        _("A real use of a continuity plan : why it was activated, every step reached with its time in the activation log, and when it was stood down."),
+        pgettext_lazy("glossary : other names", "plan invocation, crisis activation"), "continuity:activation-list",
+    ),
     # ── Incidents ───────────────────────────────────────────────────────────
     Term(
         "incident", pgettext_lazy("incident", "Security incident"),
@@ -370,6 +397,10 @@ ACRONYMS = (
     Acronym(
         "rpo", pgettext_lazy("glossary : acronym", "RPO"), _("recovery point objective"),
         _("How much recent data you accept to lose : an RPO of four hours means a backup at least every four hours."),
+    ),
+    Acronym(
+        "bia", pgettext_lazy("glossary : acronym", "BIA"), _("business impact analysis"),
+        _("The study that says how much a disruption of each activity hurts as it lasts, and how fast it must come back."),
     ),
     Acronym(
         "spof", pgettext_lazy("glossary : acronym", "SPOF"), _("single point of failure"),

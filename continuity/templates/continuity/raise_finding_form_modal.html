@@ -1,0 +1,8 @@
+{% extends "includes/modal_form.html" %}
+{% load i18n %}
+{% comment %}RG-BCM-15 : raise a finding from a validated partial or failed exercise. Fields from RaiseFindingForm.{% endcomment %}
+{% block modal_title_icon %}<span class="drawer-title-icon"><i class="bi bi-exclamation-diamond"></i></span>{% endblock %}
+{% block modal_form_fields %}
+<p class="text-meta">{% blocktrans with ref=exercise.reference %}The finding is created in the nonconformity register from exercise {{ ref }} : its lessons learned become the description, and the requirements of the plan its related requirements.{% endblocktrans %}</p>
+{{ block.super }}
+{% endblock %}

@@ -5980,6 +5980,264 @@ with transaction.atomic():
         ind.scopes.set([scope_group])
         ind.record_measurement(ind.compute_internal_value(), recorded_by=elise)
 
+    # ============================================================ continuity
+    # Module 10 : two business impact analyses (last year's, superseded by this
+    # year's), a draft one for the OT perimeter, two active plans (one whose
+    # steps miss the recovery time objective, one whose exercise is overdue),
+    # a draft plan, a partial exercise with its finding, a planned exercise and
+    # an activation on the portal incident, stood down with its log.
+    _phase("Business continuity : impact analyses, plans, exercises, activations...")
+    from continuity.constants import (
+        BIA_IN_REVIEW,
+        BIA_SUPERSEDED,
+        BIA_VALIDATED,
+        EXERCISE_CONDUCTED,
+        EXERCISE_VALIDATED,
+        PLAN_ACTIVE,
+        PLAN_IN_REVIEW,
+        ExerciseOutcome,
+        ExerciseType,
+        PlanType,
+    )
+    from continuity.models import (
+        ActivationLogEntry,
+        BiaEntry,
+        BusinessImpactAnalysis,
+        ContinuityExercise,
+        ContinuityPlan,
+        PlanActivation,
+        RecoveryStep,
+    )
+    from continuity.services import activate_plan, add_log_entry, stand_down
+    from documents.models.policy import add_months
+
+    def mk_analysis(name, owner, scopes, description, entries):
+        analysis = BusinessImpactAnalysis.objects.create(
+            name=name, owner=owner, description=description, created_by=owner,
+        )
+        analysis.scopes.set(scopes)
+        for order, spec in enumerate(entries):
+            spec = dict(spec)
+            links = {key: spec.pop(key, []) for key in ("support_assets", "suppliers", "sites")}
+            entry = BiaEntry(analysis=analysis, order=order, **spec)
+            entry.full_clean()
+            entry.save()
+            for key, values in links.items():
+                getattr(entry, key).set(values)
+        return analysis
+
+    def validate_analysis(analysis, when):
+        analysis.transition_to(BIA_IN_REVIEW, david, enforce_permission=False)
+        replay_event(analysis, BIA_IN_REVIEW, when - timedelta(days=6))
+        analysis.transition_to(BIA_VALIDATED, elise, enforce_permission=False)
+        replay_event(analysis, BIA_VALIDATED, when)
+        BusinessImpactAnalysis.objects.filter(pk=analysis.pk).update(validated_at=when)
+
+    # Scores per window (4 h, 24 h, 72 h, 1 week, 1 month), never decreasing.
+    bia_2025 = mk_analysis(
+        "Group business impact analysis 2025", david, [scope_group],
+        "<p>First group-wide analysis, run with the activity owners in the autumn workshops.</p>",
+        [
+            dict(activity=act_generation, impacts={"financial": [2, 3, 4, 4, 4], "operational": [3, 4, 4, 4, 4]},
+                 mtd_hours=Decimal("4"), rto_hours=Decimal("4"), rpo_hours=Decimal("1")),
+            dict(activity=act_billing, impacts={"financial": [1, 1, 2, 3, 4], "reputational": [1, 2, 2, 3, 3]},
+                 mtd_hours=Decimal("168"), rto_hours=Decimal("72"), rpo_hours=Decimal("24")),
+        ],
+    )
+    validate_analysis(bia_2025, at(days_ago(400)))
+
+    bia_2026 = mk_analysis(
+        "Group business impact analysis 2026", david, [scope_group],
+        "<p>Yearly review of the 2025 analysis, extended to trading and to the customer data.</p>",
+        [
+            dict(activity=act_generation,
+                 impacts={"financial": [2, 3, 4, 4, 4], "operational": [3, 4, 4, 4, 4],
+                          "legal": [1, 2, 3, 3, 3], "safety": [1, 2, 3, 3, 3]},
+                 mtd_hours=Decimal("4"), rto_hours=Decimal("2"), rpo_hours=Decimal("1"),
+                 minimum_service_level="Hydro output under manual control from the station.",
+                 peak_periods="Winter evenings, when the grid operator calls on the reserve.",
+                 support_assets=[sa_scada, sa_historian, sa_plc], suppliers=[sup_turbintech],
+                 sites=[site_hydro, site_wind]),
+            dict(activity=act_trading,
+                 impacts={"financial": [2, 3, 4, 4, 4], "legal": [1, 2, 2, 3, 3]},
+                 mtd_hours=Decimal("24"), rto_hours=Decimal("8"), rpo_hours=Decimal("1"),
+                 minimum_service_level="Day-ahead nominations sent before the 11:00 gate closure.",
+                 support_assets=[sa_erp], suppliers=[sup_cloudnord], sites=[site_hq]),
+            dict(activity=act_billing,
+                 impacts={"financial": [1, 1, 2, 3, 4], "reputational": [1, 2, 3, 3, 3]},
+                 mtd_hours=Decimal("72"), rto_hours=Decimal("48"), rpo_hours=Decimal("24"),
+                 minimum_service_level="Invoices for the business customers, the others deferred.",
+                 peak_periods="Quarterly invoicing run, first week of the quarter.",
+                 support_assets=[sa_erp, sa_portal], suppliers=[sup_paycore], sites=[site_hq]),
+            dict(essential_asset=ea_custdata,
+                 impacts={"legal": [2, 2, 3, 3, 4], "reputational": [1, 2, 3, 4, 4]},
+                 mtd_hours=Decimal("72"), rto_hours=Decimal("24"), rpo_hours=Decimal("4"),
+                 support_assets=[sa_portal, sa_backup], suppliers=[sup_cloudnord], sites=[site_dc]),
+        ],
+    )
+    validate_analysis(bia_2026, at(days_ago(120)))
+    bia_2025.refresh_from_db()
+    assert bia_2025.workflow_state == BIA_SUPERSEDED and bia_2025.superseded_by_id == bia_2026.pk
+    replay_event(bia_2025, BIA_SUPERSEDED, at(days_ago(120)))
+
+    bia_ot = mk_analysis(
+        "OT perimeter impact analysis", thomas, [scope_ot],
+        "<p>Started with the plant managers; the recovery objectives of maintenance are still to agree.</p>",
+        [
+            dict(activity=act_maintenance, impacts={"operational": [1, 2, 3, 3, 4], "safety": [1, 1, 2, 3, 3]},
+                 mtd_hours=Decimal("72"), sites=[site_wind, site_hydro]),
+        ],
+    )
+
+    def mk_plan(name, plan_type, owner, *, strategy="", criteria="", frequency=12, coverage=None, steps=()):
+        plan = ContinuityPlan.objects.create(
+            name=name, plan_type=plan_type, owner=owner, strategy=strategy, activation_criteria=criteria,
+            exercise_frequency_months=frequency, created_by=owner,
+        )
+        plan.scopes.set([scope_group])
+        for key, values in (coverage or {}).items():
+            getattr(plan, key).set(values)
+        for order, (title, role, minutes, description) in enumerate(steps):
+            RecoveryStep.objects.create(
+                plan=plan, order=order, title=title, owner_role=role, target_minutes=minutes,
+                description=description,
+            )
+        return plan
+
+    def approve_plan(plan, when):
+        plan.transition_to(PLAN_IN_REVIEW, plan.owner, enforce_permission=False)
+        replay_event(plan, PLAN_IN_REVIEW, when - timedelta(days=5))
+        plan.transition_to(PLAN_ACTIVE, elise, enforce_permission=False)
+        replay_event(plan, PLAN_ACTIVE, when)
+        # Never exercised : the first exercise is due one period after approval.
+        ContinuityPlan.objects.filter(pk=plan.pk).update(
+            approved_at=when, next_exercise_due=add_months(when.date(), plan.exercise_frequency_months),
+        )
+        plan.refresh_from_db()
+
+    # The SCADA plan brings generation back in three hours, one more than the
+    # two-hour objective of the 2026 analysis : its page and the dashboard say so.
+    plan_scada = mk_plan(
+        "SCADA disaster recovery plan", PlanType.DISASTER_RECOVERY, david,
+        strategy="<p>Supervision moves to the backup control room of the hydro station; the SCADA "
+                 "servers are rebuilt from the immutable backup of the night.</p>",
+        criteria="<p>Supervision lost on more than one plant for over thirty minutes, or a "
+                 "destructive attack confirmed on the SCADA network.</p>",
+        coverage={
+            "activities": [act_generation], "essential_assets": [ea_control, ea_telemetry],
+            "support_assets": [sa_scada, sa_historian, sa_plc], "sites": [site_hydro, site_wind],
+            "requirements": [iso_reqs["A.5.29"], iso_reqs["A.5.30"]],
+        },
+        steps=[
+            ("Convene the crisis cell", role_bcm, 15, "Call the on-call director and open the crisis bridge."),
+            ("Switch supervision to the backup control room", role_irl, 60,
+             "Hand the plants over to the hydro station operators."),
+            ("Restore the SCADA servers from the immutable backup", role_irl, 150,
+             "Rebuild from the last verified backup, then reconnect the plants one by one."),
+            ("Confirm telemetry back to normal", role_bcm, 180,
+             "Check the historian receives every plant before standing the crisis cell down."),
+        ],
+    )
+    approve_plan(plan_scada, at(days_ago(260)))
+
+    ex_scada = ContinuityExercise.objects.create(
+        plan=plan_scada, name="Restore of the SCADA servers on the test bench",
+        exercise_type=ExerciseType.TECHNICAL_RECOVERY, scheduled_on=days_ago(200), facilitator=marc,
+        scenario="<p>Destructive malware on the supervision servers; the night backup is the only copy left.</p>",
+        objectives="<p>Restore the SCADA servers within the 150 minutes of step 3.</p>",
+        created_by=david,
+    )
+    ex_scada.participants.set([david, thomas, julien])
+    ex_scada.conducted_on = days_ago(200)
+    ex_scada.outcome = ExerciseOutcome.PARTIAL
+    ex_scada.achieved_recovery_minutes = 210
+    ex_scada.lessons_learned = (
+        "<p>The restore took 210 minutes : the backup catalogue had to be rebuilt by hand and two "
+        "PLC drivers were missing from the image.</p>"
+    )
+    ex_scada.save()
+    ex_scada.transition_to(EXERCISE_CONDUCTED, marc, enforce_permission=False)
+    replay_event(ex_scada, EXERCISE_CONDUCTED, at(days_ago(199)))
+    ex_scada.transition_to(EXERCISE_VALIDATED, elise, enforce_permission=False)
+    replay_event(ex_scada, EXERCISE_VALIDATED, at(days_ago(195)))
+    ContinuityExercise.objects.filter(pk=ex_scada.pk).update(validated_at=at(days_ago(195)))
+    finding_scada = ex_scada.raise_finding(
+        elise, "minor_nc", recommendation="Keep the backup catalogue and the PLC drivers inside the immutable backup.",
+    )
+    plan_scada.refresh_from_db()
+    assert plan_scada.rto_not_met and plan_scada.last_exercised_on == days_ago(200)
+
+    ex_failover = ContinuityExercise.objects.create(
+        plan=plan_scada, name="Failover to the backup control room",
+        exercise_type=ExerciseType.SIMULATION, scheduled_on=days_ahead(45), facilitator=david,
+        scenario="<p>Loss of the Lyon supervision room during the winter peak.</p>",
+        objectives="<p>Hand every plant over to the hydro station within an hour.</p>",
+        created_by=david,
+    )
+    ex_failover.participants.set([thomas, marc])
+
+    # The billing plan was approved over a year ago and never exercised.
+    plan_billing = mk_plan(
+        "Customer billing continuity plan", PlanType.BUSINESS_CONTINUITY, ines,
+        strategy="<p>Business customers are invoiced from the ERP export; the others wait for the portal.</p>",
+        criteria="<p>Portal or invoicing run unavailable for more than one working day.</p>",
+        coverage={
+            "activities": [act_billing], "essential_assets": [ea_billing, ea_custdata],
+            "support_assets": [sa_erp, sa_portal], "sites": [site_hq],
+            "requirements": [iso_reqs["A.5.29"]],
+        },
+        steps=[
+            ("Take the customer portal offline", role_irl, 30, "Put the maintenance page up and warn the call centre."),
+            ("Invoice the business customers from the ERP export", role_bcm, 480,
+             "Run the export, check it with finance, send the invoices by email."),
+        ],
+    )
+    approve_plan(plan_billing, at(days_ago(385)))
+    assert plan_billing.is_exercise_overdue
+
+    plan_crisis = mk_plan(
+        "Group crisis management plan", PlanType.CRISIS_MANAGEMENT, elise,
+        strategy="<p>Who decides, who speaks, and where the crisis cell meets.</p>",
+    )
+
+    # The portal incident activated the billing plan for a day.
+    activation = activate_plan(
+        plan_billing, ines,
+        "Portal taken offline while the invoice endpoint is fixed : billing runs from the ERP.",
+        incident=inc_portal,
+    )
+    billing_steps = list(plan_billing.steps.order_by("order"))
+    act_start = inc1_awareness + timedelta(hours=1)
+    log_offline = add_log_entry(activation, marc, "", step=billing_steps[0])
+    log_note = add_log_entry(activation, ines, "Finance agreed to send the business invoices by email today.")
+    log_export = add_log_entry(activation, ines, "", step=billing_steps[1])
+    PlanActivation.objects.filter(pk=activation.pk).update(activated_at=act_start)
+    ActivationLogEntry.objects.filter(activation=activation, kind="activated").update(logged_at=act_start)
+    for entry, minutes in ((log_offline, 25), (log_note, 90), (log_export, 420)):
+        ActivationLogEntry.objects.filter(pk=entry.pk).update(logged_at=act_start + timedelta(minutes=minutes))
+    activation.refresh_from_db()
+    stand_down(activation, ines, "Portal fixed and back online; the deferred invoices are sent.")
+    stood_down = act_start + timedelta(hours=26)
+    PlanActivation.objects.filter(pk=activation.pk).update(stood_down_at=stood_down)
+    ActivationLogEntry.objects.filter(activation=activation, kind="stood_down").update(logged_at=stood_down)
+    replay_event(activation, "active", act_start)
+    replay_event(activation, "stood_down", stood_down)
+    activation.refresh_from_db()
+    assert activation.achieved_recovery_minutes == 420
+
+    for name, source in [
+        ("Continuity plans exercised on time", "plans_exercised_on_time"),
+        ("Critical activities covered by a plan", "critical_activities_covered"),
+    ]:
+        ind = Indicator.objects.create(
+            name=name, indicator_type="organizational", collection_method="internal",
+            format="number", unit="%", is_internal=True, internal_source=source,
+            review_frequency="quarterly", first_review_date=TODAY + timedelta(days=30),
+            status="active", owner=david, **approved(elise),
+        )
+        ind.scopes.set([scope_group])
+        ind.record_measurement(ind.compute_internal_value(), recorded_by=david)
+
     # ============================================================ bulk volume
     # Generate 50+ items per category (where it makes sense) on top of the
     # curated narrative, wiring foreign keys to the objects created above so the
@@ -6691,5 +6949,10 @@ print(
     f"{TrustCenterMeasure.objects.count()} measures, "
     f"{TrustCenterDocument.objects.count()} documents, "
     f"{DocumentRequest.objects.count()} request"
+)
+print(
+    f"  Continuity: {BusinessImpactAnalysis.objects.count()} impact analyses, "
+    f"{ContinuityPlan.objects.count()} plans, {ContinuityExercise.objects.count()} exercises, "
+    f"{PlanActivation.objects.count()} activations"
 )
 print("Login: elise.moreau@voltara.example / " + PASSWORD)

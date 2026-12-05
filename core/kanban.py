@@ -64,6 +64,8 @@ ENTITY_PERMS = {
     "control_test": "controls.test.read",
     "control_test_run": "controls.test.read",
     "training": None,
+    "continuity_exercise": "continuity.exercise.read",
+    "recovery_step": "continuity.activation.read",
 }
 
 # Bootstrap Icons identifying each type (brand: neutral type marker, icon only,
@@ -78,6 +80,8 @@ TYPE_ICONS = {
     "control_test": "bi-clipboard-pulse",
     "control_test_run": "bi-clipboard-check",
     "training": "bi-mortarboard",
+    "continuity_exercise": "bi-stopwatch",
+    "recovery_step": "bi-life-preserver",
 }
 
 TYPE_LABELS = {
@@ -90,6 +94,8 @@ TYPE_LABELS = {
     "control_test": pgettext_lazy("kanban", "Control test"),
     "control_test_run": pgettext_lazy("kanban", "Test run"),
     "training": pgettext_lazy("kanban", "Training"),
+    "continuity_exercise": pgettext_lazy("kanban", "Continuity exercise"),
+    "recovery_step": pgettext_lazy("kanban", "Recovery step"),
 }
 
 # Lifecycle ``Step.tone`` -> Bootstrap badge context, for the entities whose
@@ -572,8 +578,73 @@ def _build_control_test_runs(scope_ids, user=None):
     return cards
 
 
+def _build_continuity_exercises(scope_ids, user=None):
+    """The planned exercises the current user facilitates, in To do, due on
+    their scheduled date (README §8)."""
+    if user is None or not user.is_authenticated:
+        return []
+    from continuity.constants import EXERCISE_PLANNED
+    from continuity.models import ContinuityExercise
+
+    exercises = _scope_filter(
+        ContinuityExercise.objects.filter(workflow_state=EXERCISE_PLANNED, facilitator=user).select_related("plan"),
+        scope_ids,
+    )
+    label = pgettext_lazy("kanban", "Exercise planned")
+    return [
+        _make_card(
+            column=TODO,
+            type_key="continuity_exercise",
+            reference=exercise.reference,
+            title=exercise.name,
+            url=reverse("continuity:exercise-detail", kwargs={"pk": exercise.pk}),
+            owner=user.display_name,
+            due_date=exercise.scheduled_on,
+            status_label=label,
+            status_tone="info",
+        )
+        for exercise in exercises
+    ]
+
+
+def _build_recovery_steps(scope_ids, user=None):
+    """The steps of the active activations that a role of the current user
+    carries out and that are not reached yet, in Doing (README §8)."""
+    if user is None or not user.is_authenticated:
+        return []
+    from continuity.constants import ACTIVATION_ACTIVE, LogEntryKind
+    from continuity.models import PlanActivation
+
+    activations = _scope_filter(
+        PlanActivation.objects.filter(
+            workflow_state=ACTIVATION_ACTIVE, plan__steps__owner_role__assigned_users=user,
+        ).distinct().select_related("plan"),
+        scope_ids,
+    )
+    label = pgettext_lazy("kanban", "Step to carry out")
+    cards = []
+    for activation in activations:
+        reached = set(activation.log_entries.filter(kind=LogEntryKind.STEP_REACHED).values_list("step_id", flat=True))
+        steps = activation.plan.steps.filter(owner_role__assigned_users=user).exclude(pk__in=reached).order_by("order")
+        for step in steps:
+            cards.append(_make_card(
+                column=DOING,
+                type_key="recovery_step",
+                reference=activation.reference,
+                title=f"{step.title} ({activation.plan.name})",
+                url=reverse("continuity:activation-detail", kwargs={"pk": activation.pk}),
+                owner=user.display_name,
+                due_date=None,
+                status_label=label,
+                status_tone="danger",
+            ))
+    return cards
+
+
 # Builders whose cards depend on the user themselves, not only on their scopes.
-_PERSONAL_BUILDERS = {"acknowledgement", "control_test", "control_test_run", "training"}
+_PERSONAL_BUILDERS = {
+    "acknowledgement", "control_test", "control_test_run", "training", "continuity_exercise", "recovery_step",
+}
 
 _BUILDERS = {
     "action_plan": _build_action_plans,
@@ -585,6 +656,8 @@ _BUILDERS = {
     "control_test": _build_control_tests,
     "control_test_run": _build_control_test_runs,
     "training": _build_trainings,
+    "continuity_exercise": _build_continuity_exercises,
+    "recovery_step": _build_recovery_steps,
 }
 
 

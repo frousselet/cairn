@@ -82,6 +82,16 @@ def _forms():
         SwotAnalysisCreateForm,
         SwotAnalysisUpdateForm,
     )
+    from continuity.forms import (
+        AnalysisCreateForm,
+        AnalysisForm,
+        BiaEntryCreateForm,
+        BiaEntryForm,
+        ExerciseCreateForm,
+        ExerciseForm,
+        PlanCreateForm,
+        PlanForm,
+    )
     from controls.forms import (
         ControlCreateForm,
         ControlForm,
@@ -311,6 +321,19 @@ def _forms():
         (ControlTestForm, False),
         (ControlTestRunCreateForm, True),
         (ControlTestRunForm, False),
+        # The business continuity module (continuity/tests/test_views.py) : an
+        # analysis and a plan are created short and completed on their page;
+        # an entry is added from the page of its analysis, an exercise from
+        # the page of its active plan (its page is tested on its own, as it
+        # needs an active plan to exist).
+        (AnalysisCreateForm, True),
+        (AnalysisForm, False),
+        (BiaEntryCreateForm, True),
+        (BiaEntryForm, False),
+        (PlanCreateForm, True),
+        (PlanForm, False),
+        (ExerciseCreateForm, True),
+        (ExerciseForm, False),
         # A file of a run, and the finding raised from it : one screen each.
         (EvidenceForm, True),
         (RaiseFindingForm, True),
@@ -415,6 +438,12 @@ def _pages():
         FrameworkDetailView,
         RequirementCreateView,
         RequirementDetailView,
+    )
+    from continuity.views import (
+        AnalysisCreateView,
+        AnalysisDetailView,
+        PlanCreateView,
+        PlanDetailView,
     )
     from controls.views import ControlCreateView, ControlDetailView
     from documents.views import CampaignCreateView, CampaignDetailView, PolicyCreateView, PolicyDetailView
@@ -533,6 +562,11 @@ def _pages():
          "risks/templates/risks/vulnerability_table_body.html"),
         (ControlCreateView, ControlDetailView, "controls/templates/controls/control_detail.html",
          "controls/templates/controls/control_table_body.html"),
+        (AnalysisCreateView, AnalysisDetailView, "continuity/templates/continuity/analysis_detail.html",
+         "continuity/templates/continuity/analysis_table_body.html"),
+        (PlanCreateView, PlanDetailView, "continuity/templates/continuity/plan_detail.html",
+         "continuity/templates/continuity/plan_table_body.html"),
+
         (PolicyCreateView, PolicyDetailView, "documents/templates/documents/policy_detail.html",
          "documents/templates/documents/policy_table_body.html"),
         (CampaignCreateView, CampaignDetailView, "documents/templates/documents/campaign_detail.html",

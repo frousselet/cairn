@@ -142,6 +142,12 @@ MENU: tuple[NavSection, ...] = (
         NavItem("Competency matrix", "training:matrix"),
         NavItem("My trainings", "training:my-trainings", in_menu=False),
     )),
+    NavSection("continuity", "Business continuity", "life-preserver", (
+        NavItem("Impact analyses", "continuity:analysis-list", prefixes=("/continuity/entries/",)),
+        NavItem("Continuity plans", "continuity:plan-list", prefixes=("/continuity/steps/",)),
+        NavItem("Exercises", "continuity:exercise-list"),
+        NavItem("Activations", "continuity:activation-list"),
+    )),
     NavSection("incidents", "Incidents", "fire", (
         NavItem("Incidents", "incidents:incident-list", aliases=("incidents:incident-detail",)),
         NavItem("Security events", "incidents:event-list", aliases=("incidents:event-detail",)),

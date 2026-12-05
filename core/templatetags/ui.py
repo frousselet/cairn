@@ -62,7 +62,7 @@ def static_v(path):
 
 MODULE_ACCENTS = {
     "risks", "compliance", "assets", "context",
-    "incidents", "documents", "training", "controls", "reports", "accounts", "helpers", "dashboard",
+    "incidents", "documents", "training", "controls", "continuity", "reports", "accounts", "helpers", "dashboard",
     "trust-center",
 }
 
@@ -296,6 +296,12 @@ BADGE_REGISTRY: dict[str, dict[str, tuple[str, str, object]]] = {
         "pass": ("success", "check-circle", pgettext_lazy("test result", "Pass")),
         "partial": ("warning", "circle-half", pgettext_lazy("test result", "Partial")),
         "fail": ("danger", "x-circle", pgettext_lazy("test result", "Fail")),
+    },
+    # Outcome of a continuity exercise (continuity module).
+    "exercise_outcome": {
+        "success": ("success", "check-circle", pgettext_lazy("exercise outcome", "Success")),
+        "partial": ("warning", "circle-half", pgettext_lazy("exercise outcome", "Partial")),
+        "fail": ("danger", "x-circle", pgettext_lazy("exercise outcome", "Fail")),
     },
     # Access log events and assistant feedback (labels from the choices).
     "access_event": {

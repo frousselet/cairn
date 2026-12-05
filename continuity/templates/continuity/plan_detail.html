@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+{% load i18n ui help_tags workflow_tags accounts_tags %}
+
+{% comment %}
+One continuity plan (ISO 22301 clause 8.4, ISO/IEC 27001:2022 A.5.29, A.5.30) :
+its strategy and activation criteria, its ordered recovery steps, what it
+covers, its document, its exercises and its activations. The steps and the
+coverage change while it is a draft (RG-BCM-08); an active plan is revised
+through its lifecycle. Its recovery time is read against the smallest covered
+recovery time objective (RG-BCM-10). An active plan is activated from here.
+{% endcomment %}
+
+{% block title %}{{ plan.name }} - Cairn{% endblock %}
+
+{% block content %}
+{% has_perm "continuity.plan.delete" as can_delete %}
+{% has_perm "continuity.plan.update" as can_update %}
+{% has_perm "continuity.exercise.create" as can_create_exercise %}
+{% has_perm "continuity.activation.create" as can_activate %}
+{% page_header plan.name reference=plan.reference nav="continuity:plan-list" accent="continuity" %}
+  {% include "includes/history_trigger.html" %}
+  {% if can_delete and plan.is_deletable %}
+  <a href="{% url 'continuity:plan-delete' plan.pk %}" class="btn btn-danger" hx-get="{% url 'continuity:plan-delete' plan.pk %}" hx-target="#drawer-form-content" hx-swap="innerHTML"><i class="bi bi-trash me-1" aria-hidden="true"></i>{% trans "Delete" %}</a>
+  {% endif %}
+  {% if can_activate and is_active and not active_activation %}
+  {% url 'continuity:activation-create' as activate_url %}
+  <a href="{{ activate_url }}?plan={{ plan.pk }}" class="btn btn-danger" hx-get="{{ activate_url }}?plan={{ plan.pk }}" hx-target="#drawer-form-content" hx-swap="innerHTML"><i class="bi bi-exclamation-octagon me-1" aria-hidden="true"></i>{% trans "Activate" %}</a>
+  {% endif %}
+  {% if can_edit %}<a href="{{ edit_url }}" class="btn btn-primary" hx-get="{{ edit_url }}" hx-target="#drawer-form-content" hx-swap="innerHTML"><i class="bi bi-pencil me-1" aria-hidden="true"></i>{% trans "Edit" %}</a>{% endif %}
+{% endpage_header %}
+{% include "includes/history_panel.html" %}
+{% help_modal "continuity.plan_detail" %}
+
+{% include "includes/lifecycle_stepper.html" %}
+
+{% if active_activation %}
+{% url 'continuity:activation-detail' active_activation.pk as activation_url %}
+<div class="alert alert-danger" role="status"><i class="bi bi-exclamation-octagon me-2" aria-hidden="true"></i>{% trans "This plan is activated now." %} <a href="{{ activation_url }}">{% blocktrans with ref=active_activation.reference %}Open the activation log {{ ref }}{% endblocktrans %}</a></div>
+{% endif %}
+{% if feasibility.rto_not_met %}
+<div class="alert alert-warning"><i class="bi bi-stopwatch me-2" aria-hidden="true"></i>{% blocktrans with minutes=feasibility.recovery_minutes hours=feasibility.smallest_covered_rto_hours %}Recovery takes {{ minutes }} minutes, longer than the smallest recovery time objective it covers ({{ hours }} h). Treat the gap : shorten the steps or change the strategy.{% endblocktrans %}</div>
+{% endif %}
+{% if plan.is_exercise_overdue %}
+<div class="alert alert-warning"><i class="bi bi-calendar-x me-2" aria-hidden="true"></i>{% blocktrans with date=plan.next_exercise_due|date %}This plan was due to be exercised on {{ date }}.{% endblocktrans %}</div>
+{% endif %}
+
+{% detail_layout %}
+  {% slot rail %}
+    {% kpi_tile _("Lifecycle stage") plan.lifecycle_label icon="signpost-split" %}
+    {% if feasibility.recovery_minutes is not None %}
+    {% blocktrans asvar recovery with minutes=feasibility.recovery_minutes %}{{ minutes }} min{% endblocktrans %}
+    {% if feasibility.rto_not_met %}
+    {% kpi_tile _("Recovery time") recovery icon="stopwatch" tone="warning" %}
+    {% else %}
+    {% kpi_tile _("Recovery time") recovery icon="stopwatch" tone="success" %}
+    {% endif %}
+    {% else %}
+    {% kpi_tile _("Recovery time") None icon="stopwatch" tone="neutral" %}
+    {% endif %}
+    {% if plan.is_exercise_overdue %}
+    {% kpi_tile _("Next exercise due") plan.next_exercise_due icon="calendar-x" tone="danger" %}
+    {% else %}
+    {% kpi_tile _("Next exercise due") plan.next_exercise_due icon="calendar-event" tone="neutral" %}
+    {% endif %}
+    {% if active_activation %}
+    {% url 'continuity:activation-detail' active_activation.pk as activation_url %}
+    {% kpi_tile _("Activation") active_activation.reference icon="exclamation-octagon" tone="danger" href=activation_url size="sm" %}
+    {% else %}
+    {% kpi_tile _("Activation") _("Not activated") icon="exclamation-octagon" tone="neutral" size="sm" %}
+    {% endif %}
+  {% endslot %}
+
+  {% completeness_card completeness edit_url=edit_url %}
+
+  {% section_card _("Identity") icon="life-preserver" %}
+    {% slot actions %}{% section_edit edit_url "identity" _("Identity") %}{% endslot %}
+    {% meta_list cols=2 %}
+      {% meta_item _("Type") plan.get_plan_type_display %}
+      {% meta_item _("Owner") %}{% if plan.owner %}{% user_badge plan.owner size=28 link=True block=True %}{% endif %}{% endmeta_item %}
+      {% blocktrans asvar frequency count counter=plan.exercise_frequency_months %}Every month{% plural %}Every {{ counter }} months{% endblocktrans %}
+      {% meta_item _("Exercise frequency") frequency %}
+      {% meta_item _("Last exercised on") plan.last_exercised_on %}
+      {% meta_item _("Approved by") plan.approved_by.display_name %}
+      {% meta_item _("Approved at") plan.approved_at %}
+      {% meta_item _("Scopes") %}{% for s in plan.scopes.all %}{{ s.name }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endmeta_item %}
+      {% meta_item _("Tags") wide=True hide_empty=True %}{% tag_list plan.tags.all %}{% endmeta_item %}
+    {% endmeta_list %}
+  {% endsection_card %}
+
+  {% section_card _("Strategy") icon="signpost-2" %}
+    {% slot actions %}{% section_edit edit_url "strategy" _("Strategy") %}{% endslot %}
+    {% meta_list %}
+      {% meta_item _("Recovery strategy") wide=True %}{% if plan.strategy %}<div class="ov-rich">{{ plan.strategy|rich }}</div>{% endif %}{% endmeta_item %}
+      {% meta_item _("Activation criteria") wide=True %}{% if plan.activation_criteria %}<div class="ov-rich">{{ plan.activation_criteria|rich }}</div>{% endif %}{% endmeta_item %}
+    {% endmeta_list %}
+  {% endsection_card %}
+
+  {% section_card _("Recovery steps") icon="list-ol" count=steps|length flush=True id="steps" %}
+    {% slot actions %}
+    {% if can_update and is_draft %}
+    <a href="{% url 'continuity:step-create' plan.pk %}" class="btn btn-sm btn-secondary" hx-get="{% url 'continuity:step-create' plan.pk %}" hx-target="#drawer-form-content" hx-swap="innerHTML"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>{% trans "Add a recovery step" %}</a>
+    {% endif %}
+    {% endslot %}
+    {% if steps %}
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th class="text-end">{% trans "Order" %}</th>
+            <th>{% trans "Step" context "recovery step" %}</th>
+            <th>{% trans "Owner role" %}</th>
+            <th class="text-end">{% trans "Target time" %}</th>
+            {% if can_update and is_draft %}<th class="text-end">{% trans "Actions" %}</th>{% endif %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for step in steps %}
+          <tr>
+            <td class="text-end tabular-nums">{{ forloop.counter }}</td>
+            <td>
+              <span class="cell-stack">
+                <span>{{ step.title }}</span>
+                {% if step.description %}<span class="cell-sub">{{ step.description|striptags|truncatechars:160 }}</span>{% endif %}
+              </span>
+            </td>
+            <td>{% url 'context:role-detail' step.owner_role.pk as role_url %}<a href="{{ role_url }}" class="cell-link">{{ step.owner_role.name }}</a></td>
+            <td class="text-end tabular-nums text-nowrap">{% blocktrans with minutes=step.target_minutes %}{{ minutes }} min{% endblocktrans %}</td>
+            {% if can_update and is_draft %}
+            <td class="text-end">
+              <div class="d-inline-flex gap-1">
+                {% if not forloop.first %}
+                <form method="post" action="{% url 'continuity:step-move' step.pk 'up' %}">{% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-secondary" title="{% trans 'Move up' %}" aria-label="{% trans 'Move up' %}"><i class="bi bi-arrow-up" aria-hidden="true"></i></button></form>
+                {% endif %}
+                {% if not forloop.last %}
+                <form method="post" action="{% url 'continuity:step-move' step.pk 'down' %}">{% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-secondary" title="{% trans 'Move down' %}" aria-label="{% trans 'Move down' %}"><i class="bi bi-arrow-down" aria-hidden="true"></i></button></form>
+                {% endif %}
+                <a href="{% url 'continuity:step-update' step.pk %}" class="btn btn-sm btn-outline-primary" hx-get="{% url 'continuity:step-update' step.pk %}" hx-target="#drawer-form-content" hx-swap="innerHTML" title="{% trans 'Edit' %}" aria-label="{% trans 'Edit' %}"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                <a href="{% url 'continuity:step-delete' step.pk %}" class="btn btn-sm btn-outline-danger" hx-get="{% url 'continuity:step-delete' step.pk %}" hx-target="#drawer-form-content" hx-swap="innerHTML" title="{% trans 'Delete' %}" aria-label="{% trans 'Delete' %}"><i class="bi bi-trash" aria-hidden="true"></i></a>
+              </div>
+            </td>
+            {% endif %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="card-body">{% empty_state compact=True message=_("No recovery step yet. Add each step in the order it is carried out, with the role that owns it and its target time from the activation.") %}</div>
+    {% endif %}
+  {% endsection_card %}
+
+  {% section_card _("Coverage") icon="diagram-3" %}
+    {% slot actions %}{% section_edit edit_url "coverage" _("Coverage") %}{% endslot %}
+    {% meta_list cols=2 %}
+      {% meta_item _("Activities") wide=True %}{% if activities %}<div class="ref-links">{% for a in activities %}{% url 'context:activity-detail' a.pk as a_url %}{% ref_link a url=a_url %}{% endfor %}</div>{% endif %}{% endmeta_item %}
+      {% meta_item _("Essential assets") wide=True %}{% if essential_assets %}<div class="ref-links">{% for a in essential_assets %}{% url 'assets:essential-asset-detail' a.pk as a_url %}{% ref_link a url=a_url %}{% endfor %}</div>{% endif %}{% endmeta_item %}
+      {% meta_item _("Support assets") wide=True %}{% if support_assets %}<div class="ref-links">{% for a in support_assets %}{% url 'assets:support-asset-detail' a.pk as a_url %}{% ref_link a url=a_url %}{% endfor %}</div>{% endif %}{% endmeta_item %}
+      {% meta_item _("Sites") wide=True %}{% if sites %}<div class="ref-links">{% for s in sites %}{% url 'assets:site-detail' s.pk as s_url %}{% ref_link s url=s_url %}{% endfor %}</div>{% endif %}{% endmeta_item %}
+      {% if feasibility.smallest_covered_rto_hours is not None %}
+      {% blocktrans asvar rto with hours=feasibility.smallest_covered_rto_hours %}{{ hours }} h{% endblocktrans %}
+      {% meta_item _("Smallest recovery time objective covered") rto %}
+      {% endif %}
+    {% endmeta_list %}
+  {% endsection_card %}
+
+  {% section_card _("Requirements") icon="list-check" count=requirements|length %}
+    {% slot actions %}{% section_edit edit_url "requirements" _("Requirements") %}{% endslot %}
+    {% if requirements %}
+    <div class="ref-links">{% for r in requirements %}{% url 'compliance:requirement-detail' r.pk as r_url %}{% ref_link r url=r_url %}{% endfor %}</div>
+    {% else %}
+    {% empty_state compact=True message=_("No requirement linked yet, for example ISO 27001 A.5.30 or NIS2 article 21.") %}
+    {% endif %}
+  {% endsection_card %}
+
+  {% section_card _("Plan document") icon="file-earmark-text" %}
+    {% slot actions %}{% section_edit edit_url "document" _("Plan document") %}{% endslot %}
+    {% if plan.document %}
+    {% url 'documents:policy-detail' plan.document.pk as doc_url %}
+    <div class="ref-links">{% ref_link plan.document url=doc_url label=plan.document.title %}</div>
+    {% else %}
+    {% empty_state compact=True message=_("No document linked yet. Link the approved document of the plan from the documents module.") %}
+    {% endif %}
+  {% endsection_card %}
+
+  {% section_card _("Exercises") icon="activity" count=exercises|length flush=True id="exercises" %}
+    {% slot actions %}
+    {% if can_create_exercise and is_active %}
+    {% url 'continuity:exercise-create' as exercise_create_url %}
+    <a href="{{ exercise_create_url }}?plan={{ plan.pk }}" class="btn btn-sm btn-secondary" hx-get="{{ exercise_create_url }}?plan={{ plan.pk }}" hx-target="#drawer-form-content" hx-swap="innerHTML"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>{% trans "Plan an exercise" %}</a>
+    {% endif %}
+    {% endslot %}
+    {% if exercises %}
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead><tr><th>{% trans "Name" %}</th><th>{% trans "Scheduled on" %}</th><th>{% trans "Outcome" %}</th><th>{% trans "Status" %}</th></tr></thead>
+        <tbody>
+          {% for e in exercises %}
+          <tr>
+            <td><span class="cell-stack"><a href="{% url 'continuity:exercise-detail' e.pk %}" class="cell-link">{{ e.name }}</a><span class="cell-sub">{{ e.reference }} · {{ e.get_exercise_type_display }}</span></span></td>
+            <td class="text-nowrap">{{ e.scheduled_on }}</td>
+            <td>{% if e.outcome %}{% choice_badge e "outcome" type="exercise_outcome" %}{% else %}{% dash %}{% endif %}</td>
+            <td>{% workflow_badge e %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="card-body">{% if is_active %}{% empty_state compact=True message=_("No exercise yet. Plan the first one : a tabletop is a good start.") %}{% else %}{% empty_state compact=True message=_("Exercises are planned once the plan is active.") %}{% endif %}</div>
+    {% endif %}
+  {% endsection_card %}
+
+  {% section_card _("Activations") icon="exclamation-octagon" count=activations|length flush=True id="activations" %}
+    {% if activations %}
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead><tr><th>{% trans "Activated at" %}</th><th>{% trans "Incident" %}</th><th>{% trans "Achieved recovery time" %}</th><th>{% trans "Status" %}</th></tr></thead>
+        <tbody>
+          {% for a in activations %}
+          <tr>
+            <td><span class="cell-stack"><a href="{% url 'continuity:activation-detail' a.pk %}" class="cell-link">{{ a.activated_at|date:"SHORT_DATETIME_FORMAT" }}</a><span class="cell-sub">{{ a.reference }}</span></span></td>
+            <td>{% if a.incident %}{% url 'incidents:incident-detail' a.incident.pk as incident_url %}{% ref_link a.incident url=incident_url %}{% else %}{% dash %}{% endif %}</td>
+            <td class="tabular-nums">{% if a.achieved_recovery_minutes is not None %}{% blocktrans with minutes=a.achieved_recovery_minutes %}{{ minutes }} min{% endblocktrans %}{% else %}{% dash %}{% endif %}</td>
+            <td>{% workflow_badge a %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="card-body">{% empty_state compact=True message=_("The plan has never been activated.") %}</div>
+    {% endif %}
+  {% endsection_card %}
+
+  {% record_card plan %}
+{% enddetail_layout %}
+{% endblock %}

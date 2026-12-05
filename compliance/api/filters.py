@@ -123,6 +123,7 @@ class FindingFilter(django_filters.FilterSet):
     source = django_filters.ChoiceFilter(choices=FindingSource.choices)
     finding_type = django_filters.ChoiceFilter(choices=FindingType.choices)
     control_test_run_id = django_filters.UUIDFilter(field_name="control_test_run_id")
+    continuity_exercise_id = django_filters.UUIDFilter(field_name="continuity_exercise_id")
 
     class Meta:
         model = Finding

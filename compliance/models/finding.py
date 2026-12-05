@@ -39,7 +39,9 @@ class Finding(BaseModel):
     scope_parent_optional = True
     # A nonconformity raised by an incident or a control test is filed under
     # that parent's scopes, not visible to every finding reader (core.scoping).
-    scope_parent_alternates = ("incident__scopes", "control_test_run__test__control__scopes")
+    scope_parent_alternates = (
+        "incident__scopes", "control_test_run__test__control__scopes", "continuity_exercise__plan__scopes",
+    )
 
     assessment = models.ForeignKey(
         "compliance.ComplianceAssessment",
@@ -75,6 +77,15 @@ class Finding(BaseModel):
         related_name="findings",
         verbose_name=_("Control test run"),
         help_text=_("The control test run that raised this nonconformity."),
+    )
+    continuity_exercise = models.ForeignKey(
+        "continuity.ContinuityExercise",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="findings",
+        verbose_name=_("Continuity exercise"),
+        help_text=_("The continuity exercise that raised this nonconformity."),
     )
     finding_type = models.CharField(
         _("Finding type"),
@@ -173,6 +184,11 @@ class Finding(BaseModel):
     def control_test_run_reference(self):
         """Control test run that raised it, if any (for read-only API / assistant output)."""
         return self.control_test_run.reference if self.control_test_run_id else ""
+
+    @property
+    def continuity_exercise_reference(self):
+        """Continuity exercise that raised it, if any (RG-BCM-15)."""
+        return self.continuity_exercise.reference if self.continuity_exercise_id else ""
 
     @property
     def assessor_name(self):

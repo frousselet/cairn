@@ -1,0 +1,35 @@
+{% load i18n ui workflow_tags accounts_tags %}
+{% has_perm "continuity.plan.update" as can_update %}
+{% has_perm "continuity.plan.delete" as can_delete %}
+{% for p in plans %}
+<tr>
+  <td data-col="reference" class="text-nowrap"><a href="{% url 'continuity:plan-detail' p.pk %}" class="ref">{{ p.reference }}</a></td>
+  <td data-col="name">
+    <span class="cell-stack">
+      <a href="{% url 'continuity:plan-detail' p.pk %}" class="cell-link">{{ p.name }}</a>
+      {% if p.rto_not_met %}<span class="cell-sub">{% badge variant="warning" icon="stopwatch" label=_("Recovery time objective not met") %}</span>{% endif %}
+    </span>
+  </td>
+  <td data-col="type">{{ p.get_plan_type_display }}</td>
+  <td data-col="owner">{% if p.owner %}{% user_badge p.owner size=24 link=True %}{% else %}{% dash %}{% endif %}</td>
+  <td data-col="next_exercise" class="text-nowrap">
+    {% if p.next_exercise_due %}
+      {% if p.is_exercise_overdue %}<span title="{% trans 'Exercise overdue' %}">{% badge variant="danger" icon="calendar-x" label=p.next_exercise_due|date %}</span>{% else %}{{ p.next_exercise_due }}{% endif %}
+    {% else %}{% dash %}{% endif %}
+  </td>
+  <td data-col="status">{% workflow_badge p %}</td>
+  <td class="text-end" data-col="actions">
+    <div class="d-inline-flex gap-1">
+      {% if can_update and p.workflow_state == "draft" %}
+      <a href="{% url 'continuity:plan-update' p.pk %}" class="btn btn-sm btn-outline-primary" hx-get="{% url 'continuity:plan-update' p.pk %}" hx-target="#drawer-form-content" hx-swap="innerHTML" title="{% trans 'Edit' %}" aria-label="{% trans 'Edit' %}"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+      {% endif %}
+      {% if can_delete and p.is_deletable %}
+      <a href="{% url 'continuity:plan-delete' p.pk %}" class="btn btn-sm btn-outline-danger" hx-get="{% url 'continuity:plan-delete' p.pk %}" hx-target="#drawer-form-content" hx-swap="innerHTML" title="{% trans 'Delete' %}" aria-label="{% trans 'Delete' %}"><i class="bi bi-trash" aria-hidden="true"></i></a>
+      {% endif %}
+    </div>
+  </td>
+</tr>
+{% empty %}
+{% url 'continuity:plan-create' as create_url %}
+{% list_empty title=_("No continuity plan yet.") message=_("A continuity plan says how the organisation keeps going or comes back after a disruption : what it covers, when to activate it and the recovery steps, each owned by a role and timed from the activation.") colspan=7 create_url=create_url create_label=_("New continuity plan") permission="continuity.plan.create" %}
+{% endfor %}

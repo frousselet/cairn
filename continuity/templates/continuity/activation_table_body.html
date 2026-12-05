@@ -1,0 +1,19 @@
+{% load i18n ui workflow_tags accounts_tags %}
+{% for a in activations %}
+<tr>
+  <td data-col="reference" class="text-nowrap"><a href="{% url 'continuity:activation-detail' a.pk %}" class="ref">{{ a.reference }}</a></td>
+  <td data-col="plan">
+    <span class="cell-stack">
+      <a href="{% url 'continuity:activation-detail' a.pk %}" class="cell-link">{{ a.plan.name }}</a>
+      <span class="cell-sub">{{ a.plan.reference }}</span>
+    </span>
+  </td>
+  <td data-col="incident">{% if a.incident %}{% url 'incidents:incident-detail' a.incident.pk as incident_url %}{% ref_link a.incident url=incident_url %}{% else %}{% dash %}{% endif %}</td>
+  <td data-col="activated_at" class="text-nowrap">{{ a.activated_at|date:"SHORT_DATETIME_FORMAT" }}</td>
+  <td data-col="stood_down_at" class="text-nowrap">{% if a.stood_down_at %}{{ a.stood_down_at|date:"SHORT_DATETIME_FORMAT" }}{% else %}{% dash %}{% endif %}</td>
+  <td data-col="status">{% workflow_badge a %}</td>
+</tr>
+{% empty %}
+{% url 'continuity:activation-create' as create_url %}
+{% list_empty title=_("No activation yet.") message=_("An activation records a real use of a continuity plan : why it was activated, every step reached with its time, and when it was stood down. Activate a plan from its page or from an incident.") colspan=6 create_url=create_url create_label=_("Activate a plan") permission="continuity.activation.create" %}
+{% endfor %}

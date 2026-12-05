@@ -64,6 +64,10 @@ class NotificationType(models.TextChoices):
     TRAINING_REQUESTED = "training_requested", _("Training to complete")
     TRAINING_REMINDER = "training_reminder", _("Training reminder")
     COMPETENCY_EXPIRING = "competency_expiring", _("Competency expiring")
+    PLAN_ACTIVATED = "plan_activated", _("Continuity plan activated")
+    EXERCISE_DUE = "continuity_exercise_due", _("Continuity exercise due")
+    EXERCISE_OVERDUE = "continuity_exercise_overdue", _("Continuity exercise overdue")
+    BIA_REVIEW_DUE = "bia_review_due", _("Business impact analysis review due")
 
 
 # Lockout settings
@@ -361,6 +365,24 @@ PERMISSION_REGISTRY = {
             "label": _("Control tests"),
         },
     },
+    "continuity": {
+        "bia": {
+            "actions": ["create", "read", "update", "delete", "approve"],
+            "label": _("Business impact analyses"),
+        },
+        "plan": {
+            "actions": ["create", "read", "update", "delete", "approve"],
+            "label": _("Continuity plans"),
+        },
+        "exercise": {
+            "actions": ["create", "read", "update", "delete", "approve"],
+            "label": _("Continuity exercises"),
+        },
+        "activation": {
+            "actions": ["create", "read", "update", "delete", "approve"],
+            "label": _("Plan activations"),
+        },
+    },
     "reports": {
         "report": {
             "actions": ["create", "read", "delete"],
@@ -480,6 +502,7 @@ MODULE_LABELS = {
     "documents": _("Documents"),
     "training": _("Training"),
     "controls": pgettext_lazy("control", "Controls"),
+    "continuity": _("Business continuity"),
     "reports": _("Reports"),
     "trust_center": _("Trust Center"),
     "system": _("System"),

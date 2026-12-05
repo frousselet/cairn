@@ -58,6 +58,7 @@ from compliance.models import (
 )
 from context.models import Activity, Indicator, Issue, Objective, Role, Scope, Site, Stakeholder, SwotAnalysis
 from context.views import build_indicator_slot, get_dashboard_indicator_slots
+from continuity.models import BusinessImpactAnalysis, ContinuityExercise, ContinuityPlan, PlanActivation
 from controls.models import Control, ControlTest
 from documents.models import Policy, PolicyVersion
 from incidents.models import Incident, SecurityEvent
@@ -424,6 +425,10 @@ class GeneralDashboardView(LoginRequiredMixin, TemplateView):
 
         # ── Training (module 9) ──────────────────────────
         ctx.update(training_dashboard_context(user, today))
+        # ── Business continuity (module 10) ──────────────
+        from continuity.integrations import continuity_dashboard_context
+
+        ctx.update(continuity_dashboard_context(user, today))
 
         # ── Today's actions ───────────────────────────
         # Presented as a prioritized to-do list rather than alarms: each
@@ -625,6 +630,10 @@ class GeneralDashboardView(LoginRequiredMixin, TemplateView):
             ),
             # Shown while a campaign runs or an active competency is required of someone.
             "training": bool(ctx["training_running_campaigns"] or ctx["training_required_people"]),
+            # Shown once a plan is active, or while an activation is running.
+            "continuity": bool(
+                ctx["continuity_active_plan_count"] or ctx["continuity_active_activations"]
+            ),
             "risk_treatment_flow": bool(ctx.get("risk_treatment_flow")),
             "risk_matrix_current": bool(ctx.get("matrix_current")),
             "risk_matrix_residual": bool(ctx.get("matrix_residual")),
@@ -1134,6 +1143,7 @@ ALL_CATEGORIES = [
     "acceptance", "supplier_review",
     "notification_deadline", "post_incident_review", "evidence_retention",
     "documents", "controls", "training",
+    "documents", "controls", "continuity",
 ]
 
 # Category label, shared by the upcoming-deadlines list and the iCal feed so a
@@ -1155,6 +1165,7 @@ CATEGORY_LABELS = {
     "documents": gettext_lazy("Documents"),
     "controls": gettext_lazy("Controls"),
     "training": gettext_lazy("Training"),
+    "continuity": gettext_lazy("Business continuity"),
 }
 
 
@@ -1487,6 +1498,58 @@ def get_calendar_events(user, start=None, end=None, categories=None):
             done=lambda o: o.workflow_state != TRAINING_RUNNING,
             kind=_("Session"), responsible="trainer")
 
+    # ── Business continuity (module 10) ──────────────────
+    if "continuity" in categories:
+        events.extend(_continuity_events(user, start, end))
+
+    return events
+
+
+def _continuity_events(user, start, end):
+    """The continuity dates of the calendar (README §8), each for the readers
+    of its feature and within their scopes : the next exercise of every active
+    plan, the planned exercises of the active plans and the review date of
+    every validated impact analysis (RG-BCM-13, RG-BCM-20).
+
+    A planned exercise is a draft of its lifecycle, but its date is the
+    commitment the calendar exists to show; an exercise of a plan that is not
+    active is left out. The review date of an analysis is derived from its
+    validation, so it is computed here rather than filtered in the database.
+    """
+    from continuity.constants import EXERCISE_PLANNED
+    from continuity.models import BusinessImpactAnalysis, ContinuityExercise, ContinuityPlan
+    from core.lifecycle import reportable, reportable_states
+
+    def in_window(day):
+        return day is not None and (not start or day >= start) and (not end or day <= end)
+
+    def event(obj, day, prefix, color, url_name, kind, responsible_pk, done=False):
+        return {
+            "title": f"{prefix}{obj}", "plain_title": str(obj), "start": day.isoformat(), "color": color,
+            "category": "continuity", "url": _safe_reverse(url_name, obj.pk), "is_deadline": True,
+            "is_done": done, "kind": kind, "responsible_pk": str(responsible_pk) if responsible_pk else None,
+        }
+
+    events = []
+    if user.is_superuser or user.has_perm("continuity.plan.read"):
+        for plan in _filter_scoped(reportable(ContinuityPlan.objects.all()), user).exclude(next_exercise_due=None):
+            if in_window(plan.next_exercise_due):
+                events.append(event(plan, plan.next_exercise_due, _("Exercise due: "), "#0e7490",
+                                    "continuity:plan-detail", _("Next exercise"), plan.owner_id))
+    if user.is_superuser or user.has_perm("continuity.exercise.read"):
+        planned = _filter_scoped(ContinuityExercise.objects.filter(
+            workflow_state=EXERCISE_PLANNED, plan__workflow_state__in=reportable_states(ContinuityPlan),
+        ), user)
+        for exercise in planned:
+            if in_window(exercise.scheduled_on):
+                events.append(event(exercise, exercise.scheduled_on, _("Exercise: "), "#0e7490",
+                                    "continuity:exercise-detail", _("Scheduled on"), exercise.facilitator_id))
+    if user.is_superuser or user.has_perm("continuity.bia.read"):
+        for analysis in _filter_scoped(reportable(BusinessImpactAnalysis.objects.all()), user):
+            review = analysis.next_review_date
+            if in_window(review):
+                events.append(event(analysis, review, _("Review: "), "#0e7490",
+                                    "continuity:analysis-detail", _("Review"), analysis.owner_id))
     return events
 
 
@@ -2490,6 +2553,40 @@ class GlobalSearchView(LoginRequiredMixin, View):
                 "url": "training:campaign-detail",
                 "icon": "bi-people",
                 "perm": "training.campaign.read",
+            },
+            # Module 10. Analyses, plans, exercises and activations by their
+            # reference and name, each gated on its read permission.
+            {
+                "label": _("Impact analyses"),
+                "model": BusinessImpactAnalysis,
+                "fields": ["reference", "name", "description"],
+                "url": "continuity:analysis-detail",
+                "icon": "bi-clipboard-pulse",
+                "perm": "continuity.bia.read",
+            },
+            {
+                "label": _("Continuity plans"),
+                "model": ContinuityPlan,
+                "fields": ["reference", "name", "strategy"],
+                "url": "continuity:plan-detail",
+                "icon": "bi-life-preserver",
+                "perm": "continuity.plan.read",
+            },
+            {
+                "label": _("Exercises"),
+                "model": ContinuityExercise,
+                "fields": ["reference", "name", "plan__name"],
+                "url": "continuity:exercise-detail",
+                "icon": "bi-stopwatch",
+                "perm": "continuity.exercise.read",
+            },
+            {
+                "label": _("Activations"),
+                "model": PlanActivation,
+                "fields": ["reference", "reason", "plan__name"],
+                "url": "continuity:activation-detail",
+                "icon": "bi-exclamation-octagon",
+                "perm": "continuity.activation.read",
             },
         ]
 

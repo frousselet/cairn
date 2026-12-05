@@ -68,11 +68,14 @@ feedback = importlib.import_module("helpers.migrations.0026_stakeholder_feedback
 agent_skills = importlib.import_module("helpers.migrations.0027_agent_skill_help")
 #: The migration that gave the pages of the training module their help.
 training = importlib.import_module("helpers.migrations.0028_training_help")
+#: The migration that gave the eight pages of module 10 (business continuity) their help.
+continuity = importlib.import_module("helpers.migrations.0029_continuity_help")
 #: Every help shipped : key -> ((English title, English text), (French title, French text)).
 HELP = {
     **migration.HELP, **workshops.HELP, **versions.HELP, **events.HELP, **plans.HELP, **evidence.HELP,
     **reviews.HELP, **authorities.HELP, **obligation_templates.HELP, **breaches.HELP, **notifications.HELP,
     **management_reviews.HELP, **decisions.HELP, **feedback.HELP, **agent_skills.HELP, **training.HELP,
+    **continuity.HELP,
 }
 
 _TAG = re.compile(r"""\{%\s*help_modal\s+["']([a-z_.0-9]+)["']\s*%\}""")

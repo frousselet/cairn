@@ -1,0 +1,8 @@
+{% extends "includes/modal_form.html" %}
+{% load i18n %}
+{% comment %}RG-BCM-16 : activate a plan, from its page or from an incident. Fields from ActivationForm.{% endcomment %}
+{% block modal_title_icon %}<span class="drawer-title-icon"><i class="bi bi-exclamation-octagon"></i></span>{% endblock %}
+{% block modal_form_fields %}
+<p class="text-meta">{% trans "The activation opens a log that records, with their time, every step reached until the plan is stood down. The owner of the plan and the people of the roles that own its steps are told." %}</p>
+{{ block.super }}
+{% endblock %}

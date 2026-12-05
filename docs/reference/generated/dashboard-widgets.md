@@ -10,7 +10,7 @@ Sizes are `WxH` tokens : width in quarter-columns (1..4) and height in row units
 
 To add one, follow [sdk/dashboard-widget.md](../../sdk/dashboard-widget.md).
 
-**16 widgets** ship with the platform.
+**17 widgets** ship with the platform.
 
 ## Catalogue
 
@@ -28,6 +28,7 @@ To add one, follow [sdk/dashboard-widget.md](../../sdk/dashboard-widget.md).
 | `documents` | Documents | Documents | `2x2` `2x3` `3x2` `4x2` | `2x2` | `main` | - | - | Document reviews overdue, documents without a version in force, and the acknowledgement campaigns running with their completion rate. |
 | `training` | Training | Training | `2x2` `2x3` `3x2` `4x2` | `2x2` | `main` | - | - | The training campaigns running with their completion rate, the coverage of the competencies and the competencies expired. |
 | `controls` | Controls | Controls | `2x2` `2x3` `3x2` `4x2` | `2x2` | `main` | - | - | Implemented controls and their effective rate, the control tests overdue, and the failed runs still awaiting a finding. |
+| `continuity` | Business continuity | Business continuity | `2x2` `2x3` `3x2` `4x2` | `2x2` | `main` | - | - | The plans activated now, the active plans whose recovery time exceeds a covered RTO, and those whose exercise is overdue. |
 | `risk_treatment_flow` | Risk treatment flow | Risks | `2x2` `3x2` `4x2` `4x3` | `4x2` | `main` | - | - | How treatment moves risks from their current to their residual level. |
 | `risk_matrix_current` | Current risks | Risks | `2x2` `2x3` | `2x2` | `main` | - | - | Likelihood x impact heatmap, before treatment. |
 | `risk_matrix_residual` | Residual risks | Risks | `2x2` `2x3` | `2x2` | `main` | - | - | Likelihood x impact heatmap, after treatment. |
@@ -49,6 +50,7 @@ To add one, follow [sdk/dashboard-widget.md](../../sdk/dashboard-widget.md).
 | `documents` | `dashboard/widgets/documents.html` | `bi-file-earmark-text` | 67 | yes | - |
 | `training` | `dashboard/widgets/training.html` | `bi-mortarboard` | 68 | yes | - |
 | `controls` | `dashboard/widgets/controls.html` | `bi-shield-check` | 68 | yes | - |
+| `continuity` | `dashboard/widgets/continuity.html` | `bi-life-preserver` | 69 | yes | - |
 | `risk_treatment_flow` | `dashboard/widgets/risk_treatment_flow.html` | `bi-diagram-3` | 70 | yes | - |
 | `risk_matrix_current` | `dashboard/widgets/risk_matrix_current.html` | `bi-grid-3x3` | 80 | yes | - |
 | `risk_matrix_residual` | `dashboard/widgets/risk_matrix_residual.html` | `bi-grid-3x3` | 81 | yes | - |

@@ -22,6 +22,7 @@ from django.views.generic import (
 
 from accounts.mixins import HistoryUrlMixin, LifecycleStepperMixin, ScopeFilterMixin
 from accounts.views import PermissionRequiredMixin
+from continuity.integrations import continuity_card_context
 from controls.integrations import linked_controls
 from core.downloads import safe_content_type
 from core.mixins import (
@@ -196,6 +197,7 @@ class EssentialAssetDetailView(LoginRequiredMixin, PermissionRequiredMixin, Scop
         )
         ctx["valuations"] = self.object.valuations.select_related("evaluated_by")[:10]
         ctx["activities"] = self.object.related_activities.all()
+        ctx["continuity"] = continuity_card_context(self.request.user, essential_asset=self.object)
         return ctx
 
 
@@ -636,6 +638,7 @@ class SupportAssetDetailView(LoginRequiredMixin, PermissionRequiredMixin, ScopeF
         )
         ctx["children"] = self.object.children.all()
         ctx["linked_controls"] = linked_controls(self.object, self.request.user)
+        ctx["continuity"] = continuity_card_context(self.request.user, support_asset=self.object)
         return ctx
 
 
@@ -1634,6 +1637,7 @@ class SiteDetailView(LoginRequiredMixin, PermissionRequiredMixin, HistoryUrlMixi
         # Related dependencies surfaced on the detail page and counted in the rail.
         ctx["asset_dependencies"] = site.asset_dependencies.all()
         ctx["supplier_dependencies"] = site.supplier_dependencies.all()
+        ctx["continuity"] = continuity_card_context(self.request.user, site=site)
         return ctx
 
 

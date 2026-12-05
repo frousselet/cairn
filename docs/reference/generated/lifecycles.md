@@ -14,7 +14,7 @@ Every domain record runs a registered lifecycle. A lifecycle is an ordered set o
 
 The engine is specified in [governance/lifecycle.md](../../specs/governance/lifecycle.md); the governance contract is in [governance/workflow.md](../../specs/governance/workflow.md).
 
-**39 lifecycles** are declared in code. An administrator can override any of them from `/config/lifecycles/`; this page documents the shipped defaults.
+**43 lifecycles** are declared in code. An administrator can override any of them from `/config/lifecycles/`; this page documents the shipped defaults.
 
 ## Summary
 
@@ -22,9 +22,12 @@ The engine is specified in [governance/lifecycle.md](../../specs/governance/life
 | --- | --- | --- | --- | --- |
 | [`acknowledgement_campaign`](#acknowledgement-campaign) | 4 | 4 | graph | `documents.AcknowledgementCampaign` |
 | [`action_plan`](#action-plan) | 10 | 17 | graph | `compliance.ComplianceActionPlan` |
+| [`business_impact_analysis`](#business-impact-analysis) | 4 | 4 | graph | `continuity.BusinessImpactAnalysis` |
 | [`certificate`](#certificate) | 7 | 7 | graph | `assets.Certificate` |
 | [`competency`](#competency) | 3 | 3 | graph | `training.Competency` |
 | [`compliance_assessment`](#compliance-assessment) | 7 | 8 | graph | `compliance.ComplianceAssessment` |
+| [`continuity_exercise`](#continuity-exercise) | 4 | 5 | graph | `continuity.ContinuityExercise` |
+| [`continuity_plan`](#continuity-plan) | 4 | 6 | graph | `continuity.ContinuityPlan` |
 | [`contract`](#contract) | 7 | 7 | graph | `assets.Contract` |
 | [`control`](#control) | 4 | 7 | graph | `controls.Control` |
 | [`control_test`](#control-test) | 3 | 3 | graph | `controls.ControlTest` |
@@ -42,6 +45,7 @@ The engine is specified in [governance/lifecycle.md](../../specs/governance/life
 | [`incident_notification`](#incident-notification) | 8 | 9 | graph | `incidents.IncidentNotification` |
 | [`management_review`](#management-review) | 7 | 9 | graph | `reports.ManagementReview` |
 | [`personal_data_breach`](#personal-data-breach) | 6 | 9 | graph | `incidents.PersonalDataBreach` |
+| [`plan_activation`](#plan-activation) | 4 | 3 | graph | `continuity.PlanActivation` |
 | [`policy`](#policy) | 3 | 3 | graph | `documents.Policy` |
 | [`policy_version`](#policy-version) | 4 | 4 | graph | `documents.PolicyVersion` |
 | [`post_incident_review`](#post-incident-review) | 8 | 10 | graph | `incidents.PostIncidentReview` |
@@ -123,6 +127,28 @@ Run by `compliance.ComplianceActionPlan`.
 | any | `archived` | Archive | - | - | - |
 | `archived` | `draft` | Restore | - | - | - |
 
+## business_impact_analysis
+
+Run by `continuity.BusinessImpactAnalysis`.
+
+### Steps
+
+| Code | Label | Kind | In reports | Linkable | Deletable |
+| --- | --- | --- | --- | --- | --- |
+| `draft` | Draft | draft | - | - | yes |
+| `in_review` | In review | intermediate | - | - | - |
+| `validated` | Validated | intermediate | yes | yes | - |
+| `archived` | Superseded | archived | - | - | - |
+
+### Transitions
+
+| From | To | Label | Comment required | Permission | Restricted to roles |
+| --- | --- | --- | --- | --- | --- |
+| `draft` | `in_review` | Submit for review | - | `update` | - |
+| `in_review` | `draft` | Send back | yes | `approve` | - |
+| `in_review` | `validated` | Validate | - | `approve` | - |
+| `validated` | `archived` | Archive | yes | `approve` | - |
+
 ## certificate
 
 Run by `assets.Certificate`.
@@ -199,6 +225,53 @@ Run by `compliance.ComplianceAssessment`.
 | `completed` | `closed` | Closed | - | - | - |
 | any | `archived` | Archive | - | - | - |
 | `archived` | `draft` | Restore | - | - | - |
+
+## continuity_exercise
+
+Run by `continuity.ContinuityExercise`.
+
+### Steps
+
+| Code | Label | Kind | In reports | Linkable | Deletable |
+| --- | --- | --- | --- | --- | --- |
+| `draft` | Planned | draft | - | - | yes |
+| `conducted` | Conducted | intermediate | - | - | - |
+| `validated` | Validated | intermediate | yes | - | - |
+| `archived` | Archived | archived | - | - | - |
+
+### Transitions
+
+| From | To | Label | Comment required | Permission | Restricted to roles |
+| --- | --- | --- | --- | --- | --- |
+| `draft` | `conducted` | Record results | - | `update` | - |
+| `conducted` | `draft` | Send back | yes | `approve` | - |
+| `conducted` | `validated` | Validate | - | `approve` | - |
+| `draft` | `archived` | Cancel | yes | `update` | - |
+| `validated` | `archived` | Archive | yes | `approve` | - |
+
+## continuity_plan
+
+Run by `continuity.ContinuityPlan`.
+
+### Steps
+
+| Code | Label | Kind | In reports | Linkable | Deletable |
+| --- | --- | --- | --- | --- | --- |
+| `draft` | Draft | draft | - | - | yes |
+| `in_review` | In review | intermediate | - | - | - |
+| `active` | Active | intermediate | yes | yes | - |
+| `archived` | Retired | archived | - | - | - |
+
+### Transitions
+
+| From | To | Label | Comment required | Permission | Restricted to roles |
+| --- | --- | --- | --- | --- | --- |
+| `draft` | `in_review` | Submit for review | - | `update` | - |
+| `in_review` | `draft` | Send back | yes | `approve` | - |
+| `in_review` | `active` | Approve | - | `approve` | - |
+| `active` | `draft` | Revise | yes | `update` | - |
+| `active` | `archived` | Retire | yes | `approve` | - |
+| `draft` | `archived` | Retire | yes | `update` | - |
 
 ## contract
 
@@ -664,6 +737,27 @@ Run by `incidents.PersonalDataBreach`.
 | `not_a_breach` | `under_qualification` | Reopen a ruled-out qualification | yes | `approve` | - |
 | any | `archived` | Archive | yes | `approve` | - |
 | `archived` | `draft` | Restore | - | `approve` | - |
+
+## plan_activation
+
+Run by `continuity.PlanActivation`.
+
+### Steps
+
+| Code | Label | Kind | In reports | Linkable | Deletable |
+| --- | --- | --- | --- | --- | --- |
+| `draft` | Declared | draft | - | - | - |
+| `active` | Active | intermediate | yes | - | - |
+| `stood_down` | Stood down | intermediate | yes | - | - |
+| `archived` | Archived | archived | - | - | - |
+
+### Transitions
+
+| From | To | Label | Comment required | Permission | Restricted to roles |
+| --- | --- | --- | --- | --- | --- |
+| `draft` | `active` | Activate | - | `create` | - |
+| `active` | `stood_down` | Stand down | yes | `update` | - |
+| `stood_down` | `archived` | Archive | yes | `approve` | - |
 
 ## policy
 

@@ -54,6 +54,12 @@
       {% meta_item _("Control test run") wide=True %}{% if can_read_control_tests %}{% url 'controls:controltestrun-detail' run.pk as run_url %}<div class="ref-links">{% ref_link run url=run_url label=run.test.name %}</div><span class="text-meta">{{ run.test.control.reference }} {{ run.test.control.name }} : {{ run.performed_on|date:"SHORT_DATE_FORMAT" }}</span>{% else %}<span class="ref">{{ run.reference }}</span>{% endif %}{% endmeta_item %}
       {% endwith %}
       {% endif %}
+      {% if finding.continuity_exercise %}
+      {% with exercise=finding.continuity_exercise %}
+      {% url 'continuity:exercise-detail' exercise.pk as exercise_url %}
+      {% meta_item _("Continuity exercise") wide=True %}<div class="ref-links">{% ref_link exercise url=exercise_url label=exercise.name %}</div><span class="text-meta">{{ exercise.plan.reference }} {{ exercise.plan.name }}</span>{% endmeta_item %}
+      {% endwith %}
+      {% endif %}
     {% endmeta_list %}
   {% endsection_card %}
 

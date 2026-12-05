@@ -118,6 +118,7 @@ INSTALLED_APPS = [
     "documents",
     "training",
     "controls",
+    "continuity",
     "reports",
     "mcp",
     "assistant",

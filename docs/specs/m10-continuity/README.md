@@ -4,7 +4,7 @@
 
 The register of the organisation's **business continuity and ICT readiness** (ISO/IEC 27001:2022 A.5.29 information security during disruption, A.5.30 ICT readiness for business continuity, A.8.13 / A.8.14 backup and redundancy; ISO 22301 clause 8.2 to 8.5; NIS2 article 21.2 c; DORA articles 11 and 12). It answers the questions an auditor asks : *which activities are critical and how fast must they come back, which plan brings them back, was the plan exercised and did it meet its objectives, and what happened when it was really used.*
 
-**Status : proposed for v0.37.0.**
+**Status : implemented, not yet released.** The choices made during implementation are listed in §9.3.
 
 ## Entities
 
@@ -145,19 +145,20 @@ Submit (`update`, RG-BCM-09 gate), Send back (`approve`, comment), Approve (`app
 | `draft` | Planned | no | no | **yes** | neutral |
 | `conducted` | Conducted | no | no | no | info |
 | `validated` | Validated | **yes** | no | no | success |
-| `archived` | Cancelled | no | no | no | muted |
+| `archived` | Archived | no | no | no | muted |
 
-Record results (`draft -> conducted`, `update` : conducted on and outcome required), Send back (`conducted -> draft`, `approve`, comment), Validate (`approve`, RG-BCM-13), Cancel (`draft -> archived`, `update`, comment).
+Record results (`draft -> conducted`, `update` : conducted on and outcome required), Send back (`conducted -> draft`, `approve`, comment), Validate (`approve`, RG-BCM-13), Cancel (`draft -> archived`, `update`, comment), Archive (`validated -> archived`, `approve`, comment).
 
 ### 3.4 `plan_activation`
 
 | Code | Label | In reports | Linkable | Deletable | Tone |
 | --- | --- | --- | --- | --- | --- |
-| `active` | Active (initial) | **yes** | no | no | danger |
+| `draft` | Declared (initial) | no | no | no | neutral |
+| `active` | Active | **yes** | no | no | danger |
 | `stood_down` | Stood down | **yes** | no | no | success |
 | `archived` | Archived | no | no | no | muted |
 
-Stand down (`active -> stood_down`, `update`, comment), Archive (`stood_down -> archived`, `approve`, comment). There is no draft : an activation exists from the moment it is declared.
+Activate (`draft -> active`, `create`), Stand down (`active -> stood_down`, `update`, comment), Archive (`stood_down -> archived`, `approve`, comment). The lifecycle engine needs one draft step : the activation service creates the activation and runs `draft -> active` in the same transaction, so the activation is a recorded transition and no activation rests in `draft`.
 
 ---
 
@@ -174,11 +175,11 @@ Base path `/api/v1/continuity/`, house pattern.
 | Path | Notes |
 | --- | --- |
 | `analyses/`, `analyses/{id}/`, `transition/`, `history/` | Filters `status`, `scope_id`, `owner_id` |
-| `bia-entries/`, `bia-entries/{id}/` | Filter `analysis_id`; writable only while the analysis is draft |
-| `plans/`, `plans/{id}/`, `transition/`, `history/` | Filters `status`, `plan_type`, `scope_id`, `exercise_overdue`, `rto_not_met`, `activity_id`, `essential_asset_id` |
-| `recovery-steps/`, `recovery-steps/{id}/` | Filter `plan_id`; writable only while the plan is draft |
-| `exercises/`, `exercises/{id}/`, `transition/`, `raise-finding/` | Filters `plan_id`, `status`, `outcome`, `scheduled_before` |
-| `activations/`, `activations/{id}/`, `transition/` | Filters `plan_id`, `incident_id`, `status` |
+| `bia-entries/`, `bia-entries/{id}/` | Filters `analysis_id`, `activity_id`, `essential_asset_id`; writable only while the analysis is draft (`409` otherwise) |
+| `plans/`, `plans/{id}/`, `transition/`, `history/` | Filters `status`, `plan_type`, `scope_id`, `owner_id`, `exercise_overdue`, `rto_not_met`, `activity_id`, `essential_asset_id`, `support_asset_id`, `site_id` |
+| `recovery-steps/`, `recovery-steps/{id}/` | Filters `plan_id`, `owner_role_id`; writable only while the plan is draft (`409` otherwise) |
+| `exercises/`, `exercises/{id}/`, `transition/`, `history/`, `raise-finding/` | Filters `plan_id`, `status`, `exercise_type`, `outcome`, `scheduled_before`, `scheduled_after` |
+| `activations/`, `activations/{id}/`, `transition/`, `history/` | Filters `plan_id`, `incident_id`, `status`; `POST` activates a plan (`plan`, `reason`, optional `incident`); no update or delete |
 | `activations/{id}/log/` | `GET` the log, `POST` an entry (`text`, optional `step_id`) |
 
 ---
@@ -187,10 +188,12 @@ Base path `/api/v1/continuity/`, house pattern.
 
 `_register_continuity_tools()`, a `TOPIC_CONTINUITY` help topic, the `BIAN` / `BCPL` / `BCEX` / `BCAC` prefixes.
 
-- `_register_crud` for `business_impact_analysis`, `continuity_plan`, `continuity_exercise`; child tools for BIA entries and recovery steps (`add_bia_entry`, `update_bia_entry`, `delete_bia_entry`, `add_recovery_step`, `update_recovery_step`, `delete_recovery_step`, `reorder_recovery_steps`).
+- List, get, create, update and delete for the analyses (`list_business_impact_analyses`, `get_business_impact_analysis`, ...), the plans (`list_continuity_plans`, ...) and the exercises (`list_continuity_exercises`, ...), each with `transition_<entity>`, `<entity>_allowed_transitions` and `get_<entity>_history`. The writes go through the REST serializers, so the API and MCP refuse the same things.
+- BIA entries : `list_bia_entries`, `add_bia_entry`, `update_bia_entry`, `delete_bia_entry`. Recovery steps : `list_recovery_steps`, `add_recovery_step`, `update_recovery_step`, `delete_recovery_step`, `reorder_recovery_steps`.
 - `get_plan_feasibility(plan_id)` (RG-BCM-10), `list_exercise_overdue_plans()`.
-- `activate_continuity_plan(plan_id, reason, incident_id=None)`, `add_activation_log_entry(activation_id, text, step_id=None)`, `stand_down_activation(activation_id, comment)`, `get_activation_log(activation_id)`.
+- `list_plan_activations`, `get_plan_activation`, `activate_continuity_plan(plan_id, reason, incident_id=None)`, `add_activation_log_entry(activation_id, text, step_id=None)`, `stand_down_activation(activation_id, comment)`, `get_activation_log(activation_id)`, and the transition, allowed transitions and history tools of `plan_activation`.
 - `raise_finding_from_exercise(exercise_id, finding_type, recommendation="")`.
+- The assistant catalogue offers the four list tools.
 
 ---
 
@@ -208,14 +211,14 @@ Submissions use `LIFECYCLE_SUBMITTED` (RG-LC-06).
 
 ## 8. User interface
 
-- **Sidebar** : a new **Continuity** section after Training : *Impact analyses*, *Plans*, *Exercises*, *Activations*.
+- **Sidebar** : a new **Business continuity** section after Training and awareness and before Incidents : *Impact analyses*, *Continuity plans*, *Exercises*, *Activations*.
 - **BIA detail** : stepper, rail (stage, entries, critical entries, period). The entries card is a flush table (target, MTD, RTO, RPO, worst impact) and each entry opens a drawer with the impact grid (categories x windows, 1 to 4 selects, the suggested MTD shown live). A heat-map rendering of the grid uses the `ebios_scale` badge tones.
 - **Plan detail** : stepper, rail (stage, recovery time vs RTO with the *RTO not met* flag, next exercise, active activation). Cards : strategy and activation criteria, recovery steps (ordered table, drag-free *Move up / Move down* buttons while draft), coverage, document, exercises, activations. An **Activate** button (danger) opens a drawer asking for the reason and the optional incident.
 - **Exercise detail** : stepper, results, objective met badge, lessons learned, finding.
 - **Activation detail** : a live timeline of the log (append form at the top for holders of `continuity.activation.update`), each step with a *Reached* button, the elapsed time since activation, *Stand down*.
 - **Reverse cards** on essential asset, activity, support asset, site and incident pages (RG-BCM-22); the incident page has *Activate a plan*.
 
-Platform surfaces : search, calendar (exercises scheduled, next exercise due, BIA review), dashboard widget *Continuity* (active activations first, plans RTO not met, exercises overdue), kanban (my planned exercises, my steps in active activations), indicators `plans_exercised_on_time` and `critical_activities_covered`, help banners.
+Platform surfaces : search, calendar (exercises planned on active plans, next exercise due, BIA review), dashboard widget *Continuity* (active activations first, plans RTO not met, exercises overdue), kanban (my planned exercises, my steps in active activations), indicators `plans_exercised_on_time` and `critical_activities_covered`, help banners.
 
 ---
 
@@ -223,28 +226,35 @@ Platform surfaces : search, calendar (exercises scheduled, next exercise due, BI
 
 ### 9.1 App wiring checklist
 
-- [ ] `INSTALLED_APPS` gains `"continuity"`; lifecycles imported in `ready()`; models, admin, migrations, permission migration, notification types.
-- [ ] `Finding.continuity_exercise` and `FindingSource.CONTINUITY_EXERCISE`.
-- [ ] Navigation, accent, sidebar; reverse cards; incident integration.
-- [ ] Calendar, dashboard widget, kanban, search, indicators.
-- [ ] REST, MCP, assistant catalogue, generated reference.
-- [ ] `continuity_sweep` scheduled with the other sweeps.
-- [ ] Seed : a validated Voltara BIA (grid operations, billing, customer portal, SCADA telemetry), a DRP for the data centre and a crisis plan with steps, a validated exercise (partial, with a finding) and a planned one, a stood-down activation from a seed incident with its log.
-- [ ] Translations, help banners, user guide, README, CHANGELOG.
+- [x] `INSTALLED_APPS` gains `"continuity"`; lifecycles imported in `ready()`; models, admin, migrations, permission migration, notification types.
+- [x] `Finding.continuity_exercise` and `FindingSource.CONTINUITY_EXERCISE`.
+- [x] Navigation, accent, sidebar; reverse cards; incident integration.
+- [x] Calendar, dashboard widget, kanban, search, indicators.
+- [x] REST, MCP, assistant catalogue, generated reference.
+- [x] `continuity_sweep` scheduled with the other sweeps.
+- [x] Seed : a validated Voltara BIA (generation, trading, billing, customer data) superseding the 2025 one and a draft OT analysis, an active SCADA recovery plan whose steps miss the RTO, an active billing plan whose exercise is overdue and a draft crisis plan, a validated partial exercise with its finding and a planned one, a stood-down activation from the portal incident with its log, and the two indicators.
+- [x] Translations, help banners, user guide, README, CHANGELOG.
 
 ### 9.2 Audit
 
 - Activation log entries are append-only and history-tracked; the elapsed times are computed from their timestamps, never typed.
 - BIA values reach the assets only through RG-BCM-05, with a change reason naming the analysis.
 
+### 9.3 Choices made during implementation
+
+- The activation lifecycle keeps a `draft` step (*Declared*), crossed in the same transaction as the creation (§3.4), because the engine needs one.
+- The exit step of an exercise reads *Archived*, not *Cancelled*, and a validated exercise can be archived : every step of a lifecycle must reach its exit.
+- The calendar shows the exercises planned on an active plan : a planned exercise is a draft, so the generic reportable filter would hide it.
+- MCP tool names use the correct plurals (`list_business_impact_analyses`), and the activation has its list and get tools.
+
 ---
 
 ## 10. Acceptance criteria
 
-- [ ] A BIA entry refuses RTO > MTD and a decreasing impact series; a validated BIA writes the asset figures and supersedes the previous one of the same scopes.
-- [ ] An active plan cannot have its steps changed without Revise; its feasibility flag follows the covered RTOs.
-- [ ] Validating an exercise moves the next exercise date; a failed exercise raises one finding.
-- [ ] An activation from an incident appears on both pages; its log cannot be edited; standing down records the achieved time.
+- [x] A BIA entry refuses RTO > MTD and a decreasing impact series; a validated BIA writes the asset figures and supersedes the previous one of the same scopes.
+- [x] An active plan cannot have its steps changed without Revise; its feasibility flag follows the covered RTOs.
+- [x] Validating an exercise moves the next exercise date; a failed exercise raises one finding.
+- [x] An activation from an incident appears on both pages; its log cannot be edited; standing down records the achieved time.
 - [ ] Scope tenancy, light / dark, desktop / mobile, translations, generated reference.
 
 ---

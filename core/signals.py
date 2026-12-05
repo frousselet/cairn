@@ -54,6 +54,14 @@ def _get_dashboard_models():
         Stakeholder,
         SwotAnalysis,
     )
+    from continuity.models import (
+        ActivationLogEntry,
+        BiaEntry,
+        BusinessImpactAnalysis,
+        ContinuityExercise,
+        ContinuityPlan,
+        PlanActivation,
+    )
     from controls.models import Control, ControlTest, ControlTestRun
     from documents.models import (
         AcknowledgementCampaign,
@@ -91,6 +99,9 @@ def _get_dashboard_models():
         Control, ControlTest, ControlTestRun,
         # Training (the dashboard widget and the kanban trainings)
         TrainingCourse, Competency, TrainingCampaign, TrainingEnrolment,
+        # Continuity (the dashboard widget, the calendar and the kanban)
+        BusinessImpactAnalysis, BiaEntry, ContinuityPlan, ContinuityExercise, PlanActivation,
+        ActivationLogEntry,
     }
     return _DASHBOARD_MODELS
 

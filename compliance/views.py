@@ -1583,7 +1583,7 @@ class FindingDetailView(
     def get_queryset(self):
         return super().get_queryset().select_related(
             "assessment", "assessor", "effectiveness_reviewed_by",
-            "control_test_run__test__control",
+            "control_test_run__test__control", "continuity_exercise__plan",
         ).prefetch_related("requirements", "action_plans")
 
     def get_context_data(self, **kwargs):
