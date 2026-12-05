@@ -198,6 +198,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A generated report that hung under no assessment (statement of applicability, management review minutes, risk register, ISO 27005 report) was listed to and downloaded by any holder of the read permission whatever their scopes, and the report register listed them all; a report is now filed under the scopes it was made from and read by who is given every one of them.
 - The registers of dependencies, sites and management reviews listed the records of every scope to any holder of the read permission, and the register of nonconformities those raised by an incident of another scope; a site is now reached through the scopes it is filed under and those that include it.
 - Editing an ISMS change of a management review offered, and linked, the scopes outside the editor's scopes : the edit form, unlike the creation form, did not restrict its relations; both now do it themselves.
+- The home dashboard and its live refresh counted, listed and drew in their matrices the assets, suppliers, sites, risks, requirements and indicators of every scope for a user restricted to some : they now hold the reader's scopes alone, the matrices drawn on criteria the reader reaches or that one of their assessments names.
 
 ## [0.36.1] - 2026-11-03
 
