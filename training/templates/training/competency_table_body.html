@@ -1,0 +1,26 @@
+{% load i18n ui workflow_tags accounts_tags %}
+{% has_perm "training.competency.update" as can_update %}
+{% has_perm "training.competency.delete" as can_delete %}
+{% for c in competencies %}
+<tr>
+  <td data-col="reference" class="text-nowrap"><a href="{% url 'training:competency-detail' c.pk %}" class="ref">{{ c.reference }}</a></td>
+  <td data-col="name"><a href="{% url 'training:competency-detail' c.pk %}" class="cell-link">{{ c.name }}</a></td>
+  <td data-col="courses">{% if c.satisfied_by.all %}<div class="ref-links">{% for course in c.satisfied_by.all %}{% url 'training:course-detail' course.pk as course_url %}{% ref_link course url=course_url label=course.title %}{% endfor %}</div>{% else %}{% dash %}{% endif %}</td>
+  <td data-col="coverage">{% if c.coverage_figures.1 %}{% progress_bar c.coverage_figures.2 %}{% else %}{% dash %}{% endif %}</td>
+  <td data-col="owner">{% if c.owner %}{% user_badge c.owner size=24 %}{% else %}{% dash %}{% endif %}</td>
+  <td data-col="status">{% workflow_badge c %}</td>
+  <td class="text-end" data-col="actions">
+    <div class="d-inline-flex gap-1">
+      {% if can_update and not c.is_terminal_state %}
+      <a href="{% url 'training:competency-update' c.pk %}" class="btn btn-sm btn-outline-primary" hx-get="{% url 'training:competency-update' c.pk %}" hx-target="#drawer-form-content" hx-swap="innerHTML" title="{% trans 'Edit' %}" aria-label="{% trans 'Edit' %}"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+      {% endif %}
+      {% if can_delete and c.is_deletable %}
+      <button type="button" class="btn btn-sm btn-outline-danger" hx-get="{% url 'training:competency-delete' c.pk %}" hx-target="#drawer-form-content" hx-swap="innerHTML" title="{% trans 'Delete' %}" aria-label="{% trans 'Delete' %}"><i class="bi bi-trash" aria-hidden="true"></i></button>
+      {% endif %}
+    </div>
+  </td>
+</tr>
+{% empty %}
+{% url 'training:competency-create' as create_url %}
+{% list_empty title=_("No competency yet.") message=_("Say what each role must know, for example secure development for the developers, and which courses give it.") colspan=7 create_url=create_url create_label=_("New competency") permission="training.competency.create" %}
+{% endfor %}

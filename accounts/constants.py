@@ -61,6 +61,9 @@ class NotificationType(models.TextChoices):
     CONTROL_TEST_DUE = "control_test_due", _("Control test due")
     CONTROL_TEST_OVERDUE = "control_test_overdue", _("Control test overdue")
     CONTROL_TEST_FAILED = "control_test_failed", _("Control test failed")
+    TRAINING_REQUESTED = "training_requested", _("Training to complete")
+    TRAINING_REMINDER = "training_reminder", _("Training reminder")
+    COMPETENCY_EXPIRING = "competency_expiring", _("Competency expiring")
 
 
 # Lockout settings
@@ -334,6 +337,20 @@ PERMISSION_REGISTRY = {
             "label": _("Acknowledgement campaigns"),
         },
     },
+    "training": {
+        "course": {
+            "actions": ["create", "read", "update", "delete", "approve"],
+            "label": _("Training courses"),
+        },
+        "competency": {
+            "actions": ["create", "read", "update", "delete", "approve"],
+            "label": _("Competencies"),
+        },
+        "campaign": {
+            "actions": ["create", "read", "update", "delete", "approve"],
+            "label": _("Training campaigns"),
+        },
+    },
     "controls": {
         "control": {
             "actions": ["create", "read", "update", "delete", "approve"],
@@ -461,6 +478,7 @@ MODULE_LABELS = {
     "compliance": _("Compliance"),
     "incidents": _("Incidents"),
     "documents": _("Documents"),
+    "training": _("Training"),
     "controls": pgettext_lazy("control", "Controls"),
     "reports": _("Reports"),
     "trust_center": _("Trust Center"),

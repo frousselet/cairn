@@ -1,0 +1,27 @@
+{% load i18n ui workflow_tags accounts_tags %}
+{% has_perm "training.course.update" as can_update %}
+{% has_perm "training.course.delete" as can_delete %}
+{% for c in courses %}
+<tr>
+  <td data-col="reference" class="text-nowrap"><a href="{% url 'training:course-detail' c.pk %}" class="ref">{{ c.reference }}</a></td>
+  <td data-col="title"><a href="{% url 'training:course-detail' c.pk %}" class="cell-link">{{ c.title }}</a></td>
+  <td data-col="type">{{ c.get_course_type_display }}</td>
+  <td data-col="delivery">{{ c.get_delivery_display }}</td>
+  <td data-col="validity" class="tabular-nums">{% if c.validity_months %}{% blocktrans count counter=c.validity_months %}{{ counter }} month{% plural %}{{ counter }} months{% endblocktrans %}{% else %}{% trans "Never expires" %}{% endif %}</td>
+  <td data-col="owner">{% if c.owner %}{% user_badge c.owner size=24 %}{% else %}{% dash %}{% endif %}</td>
+  <td data-col="status">{% workflow_badge c %}</td>
+  <td class="text-end" data-col="actions">
+    <div class="d-inline-flex gap-1">
+      {% if can_update and not c.is_terminal_state %}
+      <a href="{% url 'training:course-update' c.pk %}" class="btn btn-sm btn-outline-primary" hx-get="{% url 'training:course-update' c.pk %}" hx-target="#drawer-form-content" hx-swap="innerHTML" title="{% trans 'Edit' %}" aria-label="{% trans 'Edit' %}"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+      {% endif %}
+      {% if can_delete and c.is_deletable %}
+      <button type="button" class="btn btn-sm btn-outline-danger" hx-get="{% url 'training:course-delete' c.pk %}" hx-target="#drawer-form-content" hx-swap="innerHTML" title="{% trans 'Delete' %}" aria-label="{% trans 'Delete' %}"><i class="bi bi-trash" aria-hidden="true"></i></button>
+      {% endif %}
+    </div>
+  </td>
+</tr>
+{% empty %}
+{% url 'training:course-create' as create_url %}
+{% list_empty title=_("No training course yet.") message=_("List the courses people follow : the annual awareness, a phishing simulation, a secure development training.") colspan=8 create_url=create_url create_label=_("New training course") permission="training.course.create" %}
+{% endfor %}

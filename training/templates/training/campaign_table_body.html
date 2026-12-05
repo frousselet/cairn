@@ -1,0 +1,32 @@
+{% load i18n ui workflow_tags accounts_tags %}
+{% has_perm "training.campaign.update" as can_update %}
+{% has_perm "training.campaign.delete" as can_delete %}
+{% for c in campaigns %}
+<tr>
+  <td data-col="reference" class="text-nowrap"><a href="{% url 'training:campaign-detail' c.pk %}" class="ref">{{ c.reference }}</a></td>
+  <td data-col="name"><a href="{% url 'training:campaign-detail' c.pk %}" class="cell-link">{{ c.name }}</a></td>
+  <td data-col="course">
+    <span class="cell-stack">
+      <span>{{ c.course.title }}</span>
+      <span class="cell-sub">{{ c.course.reference }}</span>
+    </span>
+  </td>
+  <td data-col="due_date" class="text-nowrap">{% if c.is_overdue %}<span title="{% trans 'Past due date' %}">{% badge variant="danger" icon="calendar-x" label=c.due_date|date %}</span>{% else %}{{ c.due_date }}{% endif %}</td>
+  <td data-col="audience" class="tabular-nums">{% if c.audience_count %}{{ c.audience_count }}{% else %}{% dash %}{% endif %}</td>
+  <td data-col="rate">{% if c.rate is not None %}{% progress_bar c.rate %}{% else %}{% dash %}{% endif %}</td>
+  <td data-col="status">{% workflow_badge c %}</td>
+  <td class="text-end" data-col="actions">
+    <div class="d-inline-flex gap-1">
+      {% if can_update and c.is_deletable %}
+      <a href="{% url 'training:campaign-update' c.pk %}" class="btn btn-sm btn-outline-primary" hx-get="{% url 'training:campaign-update' c.pk %}" hx-target="#drawer-form-content" hx-swap="innerHTML" title="{% trans 'Edit' %}" aria-label="{% trans 'Edit' %}"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+      {% endif %}
+      {% if can_delete and c.is_deletable %}
+      <button type="button" class="btn btn-sm btn-outline-danger" hx-get="{% url 'training:campaign-delete' c.pk %}" hx-target="#drawer-form-content" hx-swap="innerHTML" title="{% trans 'Delete' %}" aria-label="{% trans 'Delete' %}"><i class="bi bi-trash" aria-hidden="true"></i></button>
+      {% endif %}
+    </div>
+  </td>
+</tr>
+{% empty %}
+{% url 'training:campaign-create' as create_url %}
+{% list_empty title=_("No training campaign yet.") message=_("A campaign asks a group of people to follow one course by a date, and keeps the record of who did.") colspan=8 create_url=create_url create_label=_("New training campaign") permission="training.campaign.create" %}
+{% endfor %}

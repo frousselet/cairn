@@ -135,6 +135,13 @@ MENU: tuple[NavSection, ...] = (
         NavItem("Acknowledgement campaigns", "documents:campaign-list", prefixes=("/documents/acknowledgements/",)),
         NavItem("To acknowledge", "documents:acknowledge-list", in_menu=False),
     )),
+    NavSection("training", "Training and awareness", "mortarboard", (
+        NavItem("Training courses", "training:course-list"),
+        NavItem("Competencies", "training:competency-list"),
+        NavItem("Training campaigns", "training:campaign-list", prefixes=("/training/enrolments/",)),
+        NavItem("Competency matrix", "training:matrix"),
+        NavItem("My trainings", "training:my-trainings", in_menu=False),
+    )),
     NavSection("incidents", "Incidents", "fire", (
         NavItem("Incidents", "incidents:incident-list", aliases=("incidents:incident-detail",)),
         NavItem("Security events", "incidents:event-list", aliases=("incidents:event-detail",)),

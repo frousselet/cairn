@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% load i18n ui help_tags accounts_tags %}
+
+{% comment %}
+The competency matrix (RG-TRN-14, RG-TRN-15) : one row per person required to
+hold at least one active competency, one column per competency, each cell the
+derived status of that person for that competency. Filtered by scope, role and
+status; exported as CSV with every cell guarded against formula injection.
+{% endcomment %}
+
+{% block title %}{% trans "Competency matrix" %} - Cairn{% endblock %}
+
+{% block content %}
+{% page_header _("Competency matrix") nav="training:matrix" accent="training" %}
+  <a href="{% url 'training:matrix-export' %}{% if export_query %}?{{ export_query }}{% endif %}" class="btn btn-secondary"><i class="bi bi-download me-1" aria-hidden="true"></i>{% trans "Export as CSV" %}</a>
+{% endpage_header %}
+{% help_modal "training.matrix" %}
+
+<form method="get" class="card mb-3">
+  <div class="card-body d-flex flex-wrap gap-3 align-items-end">
+    <div>
+      <label for="matrix-scope" class="form-label">{% trans "Scope" %}</label>
+      <select id="matrix-scope" name="scope" class="form-select">
+        <option value="">{% trans "All" %}</option>
+        {% for scope in scopes %}<option value="{{ scope.pk }}"{% if current_scope == scope.pk|stringformat:"s" %} selected{% endif %}>{{ scope.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="matrix-role" class="form-label">{% trans "Role" %}</label>
+      <select id="matrix-role" name="role" class="form-select">
+        <option value="">{% trans "All" %}</option>
+        {% for role in roles %}<option value="{{ role.pk }}"{% if current_role == role.pk|stringformat:"s" %} selected{% endif %}>{{ role.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="matrix-status" class="form-label">{% trans "Status" %}</label>
+      <select id="matrix-status" name="status" class="form-select">
+        <option value="">{% trans "All" %}</option>
+        {% for status in statuses %}<option value="{{ status.value }}"{% if current_status == status.value %} selected{% endif %}>{{ status.label }}</option>{% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary"><i class="bi bi-funnel me-1" aria-hidden="true"></i>{% trans "Filter" %}</button>
+  </div>
+</form>
+
+{% detail_layout rail_label=_("Key figures") %}
+  {% slot rail %}
+    {% kpi_tile _("Up to date") up_to_date_count icon="check-circle" tone="success" %}
+    {% kpi_tile _("Expiring") expiring_count icon="hourglass-split" tone="warning" %}
+    {% trans "Expired" context "competency" as expired_label %}
+    {% kpi_tile expired_label expired_count icon="calendar-x" tone="danger" %}
+    {% kpi_tile _("Missing") missing_count icon="person-x" tone="neutral" %}
+  {% endslot %}
+
+  {% section_card _("People and competencies") icon="grid-3x3" count=rows|length flush=True %}
+    {% if rows %}
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th scope="col">{% trans "Person" %}</th>
+            {% for competency in competencies %}<th scope="col"><a href="{% url 'training:competency-detail' competency.pk %}" class="cell-link">{{ competency.name }}</a></th>{% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+          <tr>
+            <th scope="row" class="fw-normal">{% user_badge row.user size=24 link=True %}</th>
+            {% for cell in row.line %}
+            <td>{% if cell %}{% badge cell.status type="competency_status" %}{% if cell.valid_until %}<span class="d-block text-meta">{{ cell.valid_until }}</span>{% endif %}{% else %}{% dash %}{% endif %}</td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="card-body">{% empty_state compact=True message=_("Nobody is concerned : activate a competency and choose the roles or the groups that need it.") %}</div>
+    {% endif %}
+  {% endsection_card %}
+{% enddetail_layout %}
+{% endblock %}

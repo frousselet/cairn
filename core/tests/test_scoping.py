@@ -303,7 +303,7 @@ def test_every_child_of_a_scoped_record_declares_its_path():
 
     ours = {
         "accounts", "assets", "assistant", "compliance", "context", "controls", "core",
-        "documents", "incidents", "reports", "risks", "trust_center",
+        "documents", "incidents", "reports", "risks", "training", "trust_center",
     }
     undeclared = []
     for model in apps.get_models():
@@ -327,6 +327,7 @@ def test_every_child_of_a_scoped_record_declares_its_path():
 # An API class serving a scoped model that restricts it by its own rule.
 API_CLASSES_SCOPED_ANOTHER_WAY = {
     "documents.api.views.PolicyAcknowledgementViewSet": "a notice is readable by its addressee or within the scopes (RG-DOC-22)",
+    "training.api.views.TrainingEnrolmentViewSet": "an enrolment is readable by its addressee or within the scopes (RG-TRN-18)",
 }
 
 
@@ -1263,6 +1264,7 @@ MCP_QUERIES_OUTSIDE_THE_HELPERS = {
     "_reach": "the helper itself",
     "_register_documents_tools": "a base queryset, narrowed to the caller's own notices by its tool",
     "_register_controls_tools": "a base queryset, handed to the scope filter by its tool",
+    "_trn_my_competencies": "the competencies the caller's own roles and groups require, theirs to read whatever the scope",
 }
 
 

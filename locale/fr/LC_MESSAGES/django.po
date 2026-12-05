@@ -23532,3 +23532,655 @@ msgstr "{value} %"
 
 msgid "These risks follow several risk criteria : the cells show their number only."
 msgstr "Ces risques relèvent de plusieurs critères de risque : les cases n'indiquent que leur nombre."
+
+# Module 9 : training and awareness
+
+msgid "Training and awareness"
+msgstr "Formation et sensibilisation"
+
+msgid "Training to complete"
+msgstr "Formation à suivre"
+
+msgid "Training reminder"
+msgstr "Rappel de formation"
+
+msgid "Competency expiring"
+msgstr "Compétence arrivant à échéance"
+
+msgid "Training courses"
+msgstr "Formations"
+
+msgid "Competencies"
+msgstr "Compétences"
+
+msgid "Training campaigns"
+msgstr "Campagnes de formation"
+
+msgid "Training"
+msgstr "Formation"
+
+msgid "This row has left pending and cannot change."
+msgstr "Cette ligne n'est plus en attente et ne peut plus changer."
+
+msgid "These rows are kept as evidence and cannot be deleted."
+msgstr "Ces lignes sont conservées comme preuves et ne peuvent pas être supprimées."
+
+msgid "This row is no longer pending."
+msgstr "Cette ligne n'est plus en attente."
+
+msgid "Training course"
+msgstr "Formation"
+
+msgid "Something people follow to learn about security, with how long a completion stays valid : the annual awareness module, a phishing simulation."
+msgstr "Ce que les personnes suivent pour se former à la sécurité, avec la durée pendant laquelle un suivi reste valide : le module annuel de sensibilisation, une simulation d'hameçonnage."
+
+msgctxt "glossary : other names"
+msgid "training, module, awareness session"
+msgstr "cours, module, session de sensibilisation"
+
+msgid "Competency"
+msgstr "Compétence"
+
+msgid "What the organisation requires a role to know, given by completing one of its training courses : incident handling for the on-call team, for example."
+msgstr "Ce que l'organisation exige d'un rôle, acquis en suivant l'une de ses formations : la gestion des incidents pour l'équipe d'astreinte, par exemple."
+
+msgctxt "glossary : other names"
+msgid "skill, qualification"
+msgstr "savoir-faire, qualification"
+
+msgid "Training campaign"
+msgstr "Campagne de formation"
+
+msgid "A request to a group of people to follow one training course by a date, which keeps the record of who did."
+msgstr "Une demande faite à un groupe de personnes de suivre une formation avant une date, qui garde la trace de qui l'a suivie."
+
+msgctxt "glossary : other names"
+msgid "training session, training plan"
+msgstr "session de formation, plan de formation"
+
+msgid "Enrolment"
+msgstr "Inscription"
+
+msgid "One person asked to follow the course of a training campaign, and the record of their completion once given."
+msgstr "Une personne invitée à suivre la formation d'une campagne, et la trace de son suivi une fois enregistré."
+
+msgctxt "glossary : other names"
+msgid "registration, attendance"
+msgstr "enregistrement, participation"
+
+msgid "Expiring"
+msgstr "Arrive à échéance"
+
+msgctxt "competency"
+msgid "Expired"
+msgstr "Expirée"
+
+msgid "Missing"
+msgstr "Manquante"
+
+msgid "My trainings"
+msgstr "Mes formations"
+
+msgid "%(counter)s training to complete"
+msgid_plural "%(counter)s trainings to complete"
+msgstr[0] "%(counter)s formation à suivre"
+msgstr[1] "%(counter)s formations à suivre"
+
+msgid "A launched campaign keeps the course and the audience it was launched with."
+msgstr "Une campagne lancée garde la formation et le public avec lesquels elle a été lancée."
+
+msgid "Unknown role."
+msgstr "Rôle inconnu."
+
+msgid "Unknown status."
+msgstr "Statut inconnu."
+
+msgid "Unknown user."
+msgstr "Utilisateur inconnu."
+
+msgid "This enrolment is outside your scopes."
+msgstr "Cette inscription est hors de vos périmètres."
+
+msgid "The score is a percentage, from 0 to 100."
+msgstr "Le score est un pourcentage, de 0 à 100."
+
+msgid "Phishing simulation"
+msgstr "Simulation d'hameçonnage"
+
+msgctxt "training course type"
+msgid "Technical"
+msgstr "Technique"
+
+msgctxt "training course type"
+msgid "Regulatory"
+msgstr "Réglementaire"
+
+msgctxt "training course type"
+msgid "Management"
+msgstr "Management"
+
+msgid "E-learning"
+msgstr "E-learning"
+
+msgid "Classroom"
+msgstr "Présentiel"
+
+msgid "Webinar"
+msgstr "Webinaire"
+
+msgctxt "training delivery"
+msgid "Simulation"
+msgstr "Simulation"
+
+msgid "Reading"
+msgstr "Lecture"
+
+msgctxt "training enrolment"
+msgid "Completed"
+msgstr "Suivie"
+
+msgctxt "training enrolment"
+msgid "Failed"
+msgstr "Échouée"
+
+msgid "Recorded by the trainer"
+msgstr "Enregistrée par le formateur"
+
+msgid "Self-attested"
+msgstr "Auto-déclarée"
+
+msgid "Imported"
+msgstr "Importée"
+
+msgid "Validity and assessment"
+msgstr "Validité et évaluation"
+
+msgid "Provider"
+msgstr "Organisme de formation"
+
+msgid "Requirements and documents"
+msgstr "Exigences et documents"
+
+msgid "For example \"Annual security awareness\" or \"Secure development\"."
+msgstr "Par exemple « Sensibilisation annuelle à la sécurité » ou « Développement sécurisé »."
+
+msgid "Awareness for everyone, technical for a trade, regulatory for an obligation such as NIS2."
+msgstr "Sensibilisation pour tous, technique pour un métier, réglementaire pour une obligation comme NIS2."
+
+msgid "How the course is followed : online, in a room, in a webinar, as a simulated attack."
+msgstr "Comment la formation est suivie : en ligne, en salle, en webinaire, sous forme d'attaque simulée."
+
+msgid "The expected time to follow it, for example 45."
+msgstr "Le temps prévu pour la suivre, par exemple 45."
+
+msgid "The person accountable for the course and its content."
+msgstr "La personne responsable de la formation et de son contenu."
+
+msgid "The objectives and the outline of the course."
+msgstr "Les objectifs et le plan de la formation."
+
+msgid "How long a completion counts before it must be renewed, for example 12. Leave empty when it never expires."
+msgstr "Combien de temps un suivi compte avant de devoir être renouvelé, par exemple 12. Laissez vide s'il n'expire jamais."
+
+msgid "The score, out of 100, below which a recorded completion is a fail. Leave empty when the course has no test."
+msgstr "Le score, sur 100, en dessous duquel un suivi enregistré est un échec. Laissez vide si la formation n'a pas de test."
+
+msgid "Each person may declare the course completed themselves, by confirming the statement below."
+msgstr "Chaque personne peut déclarer elle-même avoir suivi la formation, en confirmant la phrase ci-dessous."
+
+msgid "The sentence each person confirms. {title} is replaced by the title of the course."
+msgstr "La phrase que chaque personne confirme. {title} est remplacé par le titre de la formation."
+
+msgid "The team or the organisation that delivers it."
+msgstr "L'équipe ou l'organisme qui la dispense."
+
+msgid "When the provider is a supplier of the register."
+msgstr "Quand l'organisme de formation est un fournisseur du registre."
+
+msgid "The requirements this course answers, for example A.6.3 or NIS2 article 20.2."
+msgstr "Les exigences auxquelles répond cette formation, par exemple A.6.3 ou l'article 20.2 de NIS2."
+
+msgid "The policies or charters the course teaches."
+msgstr "Les politiques ou chartes que la formation enseigne."
+
+msgid "Required for"
+msgstr "Requise pour"
+
+msgid "The competency is required for every active person assigned to these roles or member of these groups."
+msgstr "La compétence est requise pour chaque personne active affectée à ces rôles ou membre de ces groupes."
+
+msgid "Courses"
+msgstr "Formations"
+
+msgid "Completing any of these courses satisfies the competency, for as long as the completion is valid."
+msgstr "Suivre l'une de ces formations donne la compétence, tant que le suivi est valide."
+
+msgid "For example \"Annual security awareness\" or \"Incident handling\"."
+msgstr "Par exemple « Sensibilisation annuelle à la sécurité » ou « Gestion des incidents »."
+
+msgid "The person accountable for the competency. They are told when someone's competency expires."
+msgstr "La personne responsable de la compétence. Elle est prévenue quand la compétence d'une personne expire."
+
+msgid "What a competent person can do."
+msgstr "Ce qu'une personne compétente sait faire."
+
+msgid "Every person assigned to these roles needs the competency."
+msgstr "Chaque personne affectée à ces rôles a besoin de la compétence."
+
+msgid "Every member of these groups needs the competency."
+msgstr "Chaque membre de ces groupes a besoin de la compétence."
+
+msgid "Only an active course can be chosen."
+msgstr "Seule une formation active peut être choisie."
+
+msgid "Session"
+msgstr "Session"
+
+msgid "The audience is resolved once, at launch, into one enrolment per active person : a later change to a group or a role does not change who was enrolled."
+msgstr "Le public est résolu une seule fois, au lancement, en une inscription par personne active : un changement ultérieur d'un groupe ou d'un rôle ne change pas qui a été inscrit."
+
+msgid "For example \"Awareness 2026 : all staff\"."
+msgstr "Par exemple « Sensibilisation 2026 : tout le personnel »."
+
+msgid "Only an active course can be launched."
+msgstr "Seule une formation active peut être lancée."
+
+msgid "The date by which each person completes the course. Reminders go out before and after it."
+msgstr "La date avant laquelle chaque personne suit la formation. Des rappels partent avant et après."
+
+msgid "Shown to each person with the request."
+msgstr "Affiché à chaque personne avec la demande."
+
+msgid "For a classroom or a webinar : when the session starts."
+msgstr "Pour une session en salle ou un webinaire : quand la session commence."
+
+msgid "When the session ends."
+msgstr "Quand la session se termine."
+
+msgid "A room or a meeting link."
+msgstr "Une salle ou un lien de réunion."
+
+msgid "The person who delivers the session and records the completions."
+msgstr "La personne qui anime la session et enregistre les suivis."
+
+msgid "People enrolled by name, whatever their group or role."
+msgstr "Les personnes inscrites nommément, quels que soient leur groupe ou leur rôle."
+
+msgid "Leave empty to take the scopes of the course."
+msgstr "Laissez vide pour reprendre les périmètres de la formation."
+
+msgid "The session cannot end before it starts."
+msgstr "La session ne peut pas se terminer avant de commencer."
+
+msgid "Import completions"
+msgstr "Importer des suivis"
+
+msgid "Columns email and completed_on (YYYY-MM-DD), optionally score and result (completed or failed). Nothing is recorded before you confirm."
+msgstr "Colonnes email et completed_on (AAAA-MM-JJ), éventuellement score et result (completed ou failed). Rien n'est enregistré avant votre confirmation."
+
+msgid "The file is larger than 2 MB."
+msgstr "Le fichier dépasse 2 Mo."
+
+msgid "Session start"
+msgstr "Début de la session"
+
+msgid "Session end"
+msgstr "Fin de la session"
+
+msgid "Trainer"
+msgstr "Formateur"
+
+msgid "assign a trainer"
+msgstr "désigner un formateur"
+
+msgid "Only an active course can be delivered by a campaign."
+msgstr "Seule une formation active peut être dispensée par une campagne."
+
+msgid "Required for roles"
+msgstr "Requise pour les rôles"
+
+msgid "Required for groups"
+msgstr "Requise pour les groupes"
+
+msgid "Satisfied by"
+msgstr "Acquise par"
+
+msgid "choose the courses"
+msgstr "choisir les formations"
+
+msgid "choose the roles or groups"
+msgstr "choisir les rôles ou les groupes"
+
+msgid "describe the competency"
+msgstr "décrire la compétence"
+
+msgid "I have completed {title}."
+msgstr "J'ai suivi {title}."
+
+msgid "Course type"
+msgstr "Type de formation"
+
+msgid "Delivery mode"
+msgstr "Modalité"
+
+msgid "Duration (minutes)"
+msgstr "Durée (minutes)"
+
+msgid "Provider (supplier)"
+msgstr "Organisme de formation (fournisseur)"
+
+msgid "Validity (months)"
+msgstr "Validité (mois)"
+
+msgid "Pass mark"
+msgstr "Score minimal"
+
+msgid "Allows self-attestation"
+msgstr "Autorise l'auto-déclaration"
+
+msgid "Attestation statement"
+msgstr "Phrase de déclaration"
+
+msgid "Documents taught"
+msgstr "Documents enseignés"
+
+msgid "describe the course"
+msgstr "décrire la formation"
+
+msgid "An enrolment that has been completed, failed, excused or expired cannot change."
+msgstr "Une inscription suivie, échouée, excusée ou expirée ne peut plus changer."
+
+msgid "Enrolments are kept as evidence and cannot be deleted."
+msgstr "Les inscriptions sont conservées comme preuves et ne peuvent pas être supprimées."
+
+msgid "This enrolment is no longer pending."
+msgstr "Cette inscription n'est plus en attente."
+
+msgid "Completed on"
+msgstr "Suivie le"
+
+msgid "Score"
+msgstr "Score"
+
+msgid "Imported file"
+msgstr "Fichier importé"
+
+msgid "Imported file SHA-256"
+msgstr "SHA-256 du fichier importé"
+
+msgid "Enrolments"
+msgstr "Inscriptions"
+
+msgid "This campaign is not running."
+msgstr "Cette campagne n'est pas en cours."
+
+msgid "Give the completion date."
+msgstr "Indiquez la date du suivi."
+
+msgid "The completion date cannot be in the future."
+msgstr "La date du suivi ne peut pas être dans le futur."
+
+msgid "The completion date cannot be more than %(days)d days before the launch of the campaign."
+msgstr "La date du suivi ne peut pas précéder de plus de %(days)d jours le lancement de la campagne."
+
+msgid "Only the addressee can declare this training completed."
+msgstr "Seule la personne inscrite peut déclarer cette formation suivie."
+
+msgid "This course does not allow self-attestation."
+msgstr "Cette formation n'autorise pas l'auto-déclaration."
+
+msgid "Training to complete : %(title)s"
+msgstr "Formation à suivre : %(title)s"
+
+msgid "Please complete %(title)s before %(due)s."
+msgstr "Merci de suivre %(title)s avant le %(due)s."
+
+msgid "Reminder : %(title)s to complete"
+msgstr "Rappel : %(title)s à suivre"
+
+msgid "%(title)s is waiting for you (due %(due)s)."
+msgstr "%(title)s vous attend (échéance le %(due)s)."
+
+msgid "Your competency %(name)s is valid until %(until)s."
+msgstr "Votre compétence %(name)s est valide jusqu'au %(until)s."
+
+msgid "Running campaigns that renew it : %(names)s."
+msgstr "Campagnes en cours qui la renouvellent : %(names)s."
+
+msgid "Competency expiring : %(name)s"
+msgstr "Compétence arrivant à échéance : %(name)s"
+
+msgid "Completes the enrolment"
+msgstr "Valide l'inscription"
+
+msgid "Fails the enrolment"
+msgstr "Marque l'inscription en échec"
+
+msgid "Already recorded"
+msgstr "Déjà enregistrée"
+
+msgid "Unknown person"
+msgstr "Personne inconnue"
+
+msgid "Not in the audience"
+msgstr "Hors du public"
+
+msgid "Invalid line"
+msgstr "Ligne invalide"
+
+msgid "The file is not a text file."
+msgstr "Le fichier n'est pas un fichier texte."
+
+msgid "Completions can only be imported into a running campaign."
+msgstr "Les suivis ne peuvent être importés que dans une campagne en cours."
+
+msgid "The file needs the columns email and completed_on."
+msgstr "Le fichier doit contenir les colonnes email et completed_on."
+
+msgid "The file holds more than 10,000 lines."
+msgstr "Le fichier contient plus de 10 000 lignes."
+
+msgid "The completion date is missing or not a date (YYYY-MM-DD)."
+msgstr "La date du suivi est absente ou n'est pas une date (AAAA-MM-JJ)."
+
+msgid "The score is not a number."
+msgstr "Le score n'est pas un nombre."
+
+msgid "The result is completed or failed."
+msgstr "Le résultat est completed ou failed."
+
+msgid "This enrolment belongs to another campaign."
+msgstr "Cette inscription appartient à une autre campagne."
+
+msgid "The due date (%(date)s) has passed and %(counter)s person has not completed the training yet."
+msgid_plural "The due date (%(date)s) has passed and %(counter)s people have not completed the training yet."
+msgstr[0] "L'échéance (%(date)s) est passée et %(counter)s personne n'a pas encore suivi la formation."
+msgstr[1] "L'échéance (%(date)s) est passée et %(counter)s personnes n'ont pas encore suivi la formation."
+
+msgid "The audience is resolved once, at launch : a later change to a group or a role does not change who was enrolled. Add newcomers re-resolves it on demand."
+msgstr "Le public est résolu une seule fois, au lancement : un changement ultérieur d'un groupe ou d'un rôle ne change pas qui a été inscrit. Ajouter les nouveaux arrivants le résout à nouveau à la demande."
+
+msgid "Record completions"
+msgstr "Enregistrer des suivis"
+
+msgid "Filter the enrolments by status"
+msgstr "Filtrer les inscriptions par statut"
+
+msgid "The audience is resolved at launch : one enrolment per person, completed by the trainer, by an import or by the person when the course allows it."
+msgstr "Le public est résolu au lancement : une inscription par personne, validée par le formateur, par un import ou par la personne elle-même quand la formation l'autorise."
+
+msgid "Completions are imported while the campaign is running."
+msgstr "Les suivis sont importés pendant que la campagne est en cours."
+
+msgid "What the file does"
+msgstr "Ce que fait le fichier"
+
+msgid "%(name)s : %(counter)s enrolment will be updated. Nothing is recorded before you confirm."
+msgid_plural "%(name)s : %(counter)s enrolments will be updated. Nothing is recorded before you confirm."
+msgstr[0] "%(name)s : %(counter)s inscription sera mise à jour. Rien n'est enregistré avant votre confirmation."
+msgstr[1] "%(name)s : %(counter)s inscriptions seront mises à jour. Rien n'est enregistré avant votre confirmation."
+
+msgid "Line"
+msgstr "Ligne"
+
+msgid "Confirm the import"
+msgstr "Confirmer l'import"
+
+msgid "New training campaign"
+msgstr "Nouvelle campagne de formation"
+
+msgid "Completions are recorded while the campaign is running."
+msgstr "Les suivis sont enregistrés pendant que la campagne est en cours."
+
+msgid "Nobody is left to record : every enrolment of this campaign is completed, failed, excused or expired."
+msgstr "Il ne reste personne à enregistrer : chaque inscription de cette campagne est suivie, échouée, excusée ou expirée."
+
+msgid "Tick the people who completed %(title)s, and give the date. A score below the pass mark records a fail."
+msgstr "Cochez les personnes qui ont suivi %(title)s et indiquez la date. Un score inférieur au score minimal enregistre un échec."
+
+msgid "Record the completion of %(name)s"
+msgstr "Enregistrer le suivi de %(name)s"
+
+msgid "Completion date of %(name)s"
+msgstr "Date du suivi de %(name)s"
+
+msgid "Score of %(name)s"
+msgstr "Score de %(name)s"
+
+msgid "No training campaign yet."
+msgstr "Aucune campagne de formation pour l'instant."
+
+msgid "A campaign asks a group of people to follow one course by a date, and keeps the record of who did."
+msgstr "Une campagne demande à un groupe de personnes de suivre une formation avant une date, et garde la trace de qui l'a suivie."
+
+msgid "Choose the courses that give this competency : it cannot be activated without one."
+msgstr "Choisissez les formations qui donnent cette compétence : elle ne peut pas être activée sans au moins une."
+
+msgid "People concerned"
+msgstr "Personnes concernées"
+
+msgid "Never expires"
+msgstr "N'expire jamais"
+
+msgid "Nobody is concerned yet : choose the roles or the groups that need this competency."
+msgstr "Personne n'est encore concerné : choisissez les rôles ou les groupes qui ont besoin de cette compétence."
+
+msgid "Competency matrix"
+msgstr "Matrice des compétences"
+
+msgid "New competency"
+msgstr "Nouvelle compétence"
+
+msgid "No competency yet."
+msgstr "Aucune compétence pour l'instant."
+
+msgid "Say what each role must know, for example secure development for the developers, and which courses give it."
+msgstr "Indiquez ce que chaque rôle doit savoir, par exemple le développement sécurisé pour les développeurs, et quelles formations le donnent."
+
+msgid "Only a draft can be deleted. Retire or archive it instead."
+msgstr "Seul un brouillon peut être supprimé. Retirez-le ou archivez-le à la place."
+
+msgid "%(counter)s month"
+msgid_plural "%(counter)s months"
+msgstr[0] "%(counter)s mois"
+msgstr[1] "%(counter)s mois"
+
+msgid "No competency is satisfied by this course yet. A competency names the courses that give it."
+msgstr "Aucune compétence n'est encore acquise par cette formation. Une compétence nomme les formations qui la donnent."
+
+msgid "No campaign has delivered this course yet. Once the course is active, a campaign asks a group of people to follow it by a date."
+msgstr "Aucune campagne n'a encore dispensé cette formation. Une fois la formation active, une campagne demande à un groupe de personnes de la suivre avant une date."
+
+msgid "New training course"
+msgstr "Nouvelle formation"
+
+msgid "No training course yet."
+msgstr "Aucune formation pour l'instant."
+
+msgid "List the courses people follow : the annual awareness, a phishing simulation, a secure development training."
+msgstr "Listez les formations que suivent les personnes : la sensibilisation annuelle, une simulation d'hameçonnage, une formation au développement sécurisé."
+
+msgid "%(name)s will no longer be expected to complete %(ref)s, and is left out of its completion rate."
+msgstr "%(name)s ne sera plus attendu pour suivre %(ref)s et sort de son taux de réalisation."
+
+msgid "Export as CSV"
+msgstr "Exporter en CSV"
+
+msgid "People and competencies"
+msgstr "Personnes et compétences"
+
+msgid "Nobody is concerned : activate a competency and choose the roles or the groups that need it."
+msgstr "Personne n'est concerné : activez une compétence et choisissez les rôles ou les groupes qui en ont besoin."
+
+msgid "Competencies up to date"
+msgstr "Compétences à jour"
+
+msgid "To renew"
+msgstr "À renouveler"
+
+msgid "I have completed this training"
+msgstr "J'ai suivi cette formation"
+
+msgid "No training to complete."
+msgstr "Aucune formation à suivre."
+
+msgid "When you are enrolled in a training campaign, it appears here."
+msgstr "Quand vous êtes inscrit à une campagne de formation, elle apparaît ici."
+
+msgid "My competencies"
+msgstr "Mes compétences"
+
+msgid "No competency is required of you yet."
+msgstr "Aucune compétence ne vous est encore demandée."
+
+msgid "You have not followed any training recorded here yet."
+msgstr "Vous n'avez encore suivi aucune formation enregistrée ici."
+
+msgid "Active courses"
+msgstr "Formations actives"
+
+msgid "Without validity"
+msgstr "Sans validité"
+
+msgid "Edit training course"
+msgstr "Modifier la formation"
+
+msgid "Active competencies"
+msgstr "Compétences actives"
+
+msgid "Average coverage"
+msgstr "Couverture moyenne"
+
+msgid "Edit competency"
+msgstr "Modifier la compétence"
+
+msgid "Pending enrolments"
+msgstr "Inscriptions en attente"
+
+msgid "Edit training campaign"
+msgstr "Modifier la campagne de formation"
+
+msgid "%(name)s : the score is not a number."
+msgstr "%(name)s : le score n'est pas un nombre."
+
+msgid "%(name)s : give the completion date."
+msgstr "%(name)s : indiquez la date du suivi."
+
+msgid "Tick at least one person."
+msgstr "Cochez au moins une personne."
+
+msgid "%(n)d completion recorded."
+msgid_plural "%(n)d completions recorded."
+msgstr[0] "%(n)d suivi enregistré."
+msgstr[1] "%(n)d suivis enregistrés."
+
+msgid "The file could not be read again. Upload it once more."
+msgstr "Le fichier n'a pas pu être relu. Déposez-le à nouveau."
+
+msgid "%(n)d enrolment updated from the file."
+msgid_plural "%(n)d enrolments updated from the file."
+msgstr[0] "%(n)d inscription mise à jour depuis le fichier."
+msgstr[1] "%(n)d inscriptions mises à jour depuis le fichier."
+
+msgid "Thank you : your completion of %(title)s is recorded."
+msgstr "Merci : votre suivi de %(title)s est enregistré."

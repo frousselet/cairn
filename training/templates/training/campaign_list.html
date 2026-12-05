@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load i18n ui help_tags table_tags accounts_tags %}
+
+{% comment %}
+The training campaigns : which course each one delivers to whom, by when, and
+how far it got (clause 7.2 c, 7.3).
+{% endcomment %}
+
+{% block title %}{% trans "Training campaigns" %} - Cairn{% endblock %}
+
+{% block content %}
+{% has_perm "training.campaign.create" as can_create %}
+{% page_header _("Training campaigns") nav="training:campaign-list" accent="training" %}
+  {% if can_create %}
+  <button type="button" class="btn btn-primary" hx-get="{% url 'training:campaign-create' %}" hx-target="#drawer-form-content" hx-swap="innerHTML"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>{% trans "New training campaign" %}</button>
+  {% endif %}
+{% endpage_header %}
+{% help_modal "training.campaign_list" %}
+
+<div class="list-layout">
+  <div class="list-main">
+    <div class="card">
+      {% include "includes/list_toolbar.html" %}
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              {% sortable_th "reference" "Ref." col="reference" %}
+              {% sortable_th "name" "Name" col="name" %}
+              {% sortable_th "course" "Training course" col="course" %}
+              {% sortable_th "due_date" "Due date" col="due_date" %}
+              <th data-col="audience">{% trans "Audience" %}</th>
+              <th data-col="rate">{% trans "Completion rate" %}</th>
+              {% sortable_th "status" "Status" col="status" %}
+              <th class="text-end" data-col="actions">{% trans "Actions" %}</th>
+            </tr>
+          </thead>
+          <tbody id="item-table-body"
+                 hx-get="{% url 'training:campaign-table-body' %}"
+                 hx-trigger="refreshTable"
+                 hx-include=".list-filter-form"
+                 hx-swap="innerHTML swap:0.12s">
+            {% include "training/campaign_table_body.html" %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% include "includes/pagination.html" %}
+  </div>
+  <aside class="list-rail list-rail--kpi">
+    {% include "includes/list_rail_kpis.html" %}
+  </aside>
+</div>
+
+{% include "includes/list_filter_offcanvas.html" with filter_list_url=request.path %}
+{% endblock %}

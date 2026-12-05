@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% load i18n ui help_tags workflow_tags accounts_tags %}
+
+{% comment %}
+One course of the catalogue : what it teaches, how long a completion counts
+(RG-TRN-02), how it is assessed, the competencies it satisfies and the
+campaigns that delivered it. Activation and retirement go through the stepper.
+{% endcomment %}
+
+{% block title %}{{ course.title }} - Cairn{% endblock %}
+
+{% block content %}
+{% has_perm "training.course.delete" as can_delete %}
+{% has_perm "training.campaign.create" as can_create_campaign %}
+{% page_header course.title reference=course.reference nav="training:course-list" accent="training" %}
+  {% include "includes/history_trigger.html" %}
+  {% if can_delete and course.is_deletable %}
+  <button type="button" class="btn btn-danger" hx-get="{% url 'training:course-delete' course.pk %}" hx-target="#drawer-form-content" hx-swap="innerHTML"><i class="bi bi-trash me-1" aria-hidden="true"></i>{% trans "Delete" %}</button>
+  {% endif %}
+  {% if can_create_campaign and can_launch_campaign %}
+  {% url 'training:campaign-create' as campaign_create_url %}
+  <a href="{{ campaign_create_url }}?course={{ course.pk }}" class="btn btn-secondary" hx-get="{{ campaign_create_url }}?course={{ course.pk }}" hx-target="#drawer-form-content" hx-swap="innerHTML"><i class="bi bi-megaphone me-1" aria-hidden="true"></i>{% trans "New training campaign" %}</a>
+  {% endif %}
+  {% if can_edit %}<a href="{{ edit_url }}" class="btn btn-primary" hx-get="{{ edit_url }}" hx-target="#drawer-form-content" hx-swap="innerHTML"><i class="bi bi-pencil me-1" aria-hidden="true"></i>{% trans "Edit" %}</a>{% endif %}
+{% endpage_header %}
+{% include "includes/history_panel.html" %}
+{% help_modal "training.course_detail" %}
+
+{% include "includes/lifecycle_stepper.html" %}
+
+{% detail_layout %}
+  {% slot rail %}
+    {% kpi_tile _("Lifecycle stage") course.lifecycle_label icon="signpost-split" %}
+    {% if course.validity_months %}
+    {% blocktrans asvar validity count counter=course.validity_months %}{{ counter }} month{% plural %}{{ counter }} months{% endblocktrans %}
+    {% kpi_tile _("Validity") validity icon="hourglass-split" tone="info" %}
+    {% else %}
+    {% kpi_tile _("Validity") _("Never expires") icon="infinity" tone="neutral" %}
+    {% endif %}
+    {% kpi_tile _("Training campaigns") campaigns|length icon="megaphone" tone="accent" %}
+    {% kpi_tile _("Competencies") competencies|length icon="award" tone="success" %}
+  {% endslot %}
+
+  {% completeness_card completeness edit_url=edit_url %}
+
+  {% section_card _("General information") icon="mortarboard" %}
+    {% slot actions %}{% section_edit edit_url "general" _("General information") %}{% endslot %}
+    {% meta_list cols=2 %}
+      {% meta_item _("Course type") course.get_course_type_display %}
+      {% meta_item _("Delivery mode") course.get_delivery_display %}
+      {% meta_item _("Duration (minutes)") course.duration_minutes %}
+      {% meta_item _("Owner") %}{% if course.owner %}{% user_badge course.owner size=24 link=True %}{% endif %}{% endmeta_item %}
+      {% meta_item _("Description") wide=True %}{% if course.description %}<div class="ov-rich">{{ course.description|rich }}</div>{% endif %}{% endmeta_item %}
+      {% meta_item _("Scopes") %}{% if course.scopes.all %}<div class="d-flex flex-wrap gap-1">{% for scope in course.scopes.all %}{% badge variant="secondary" label=scope.name %}{% endfor %}</div>{% endif %}{% endmeta_item %}
+      {% meta_item _("Tags") wide=True hide_empty=True %}{% tag_list course.tags.all %}{% endmeta_item %}
+    {% endmeta_list %}
+  {% endsection_card %}
+
+  {% section_card _("Validity and assessment") icon="patch-check" %}
+    {% slot actions %}{% section_edit edit_url "validity" _("Validity and assessment") %}{% endslot %}
+    {% meta_list cols=2 %}
+      {% meta_item _("Validity (months)") %}{% if course.validity_months %}{{ course.validity_months }}{% else %}{% trans "Never expires" %}{% endif %}{% endmeta_item %}
+      {% meta_item _("Pass mark") course.pass_mark %}
+      {% meta_item _("Allows self-attestation") %}{% if course.allows_self_attestation %}{% trans "Yes" %}{% else %}{% trans "No" %}{% endif %}{% endmeta_item %}
+      {% meta_item _("Attestation statement") wide=True %}{% if course.allows_self_attestation %}<q>{{ course.statement_for }}</q>{% endif %}{% endmeta_item %}
+    {% endmeta_list %}
+  {% endsection_card %}
+
+  {% section_card _("Provider") icon="building" %}
+    {% slot actions %}{% section_edit edit_url "provider" _("Provider") %}{% endslot %}
+    {% meta_list cols=2 %}
+      {% meta_item _("Provider") course.provider %}
+      {% meta_item _("Provider (supplier)") %}{% if course.provider_supplier %}<div class="ref-links">{% url 'assets:supplier-detail' course.provider_supplier.pk as supplier_url %}{% ref_link course.provider_supplier url=supplier_url label=course.provider_supplier.name %}</div>{% endif %}{% endmeta_item %}
+    {% endmeta_list %}
+  {% endsection_card %}
+
+  {% section_card _("Requirements and documents") icon="diagram-3" %}
+    {% slot actions %}{% section_edit edit_url "links" _("Requirements and documents") %}{% endslot %}
+    {% meta_list %}
+      {% meta_item _("Linked requirements") wide=True %}{% if course.requirements.all %}<div class="ref-links">{% for req in course.requirements.all %}{% url 'compliance:requirement-detail' req.pk as req_url %}{% ref_link req url=req_url label=req.name|truncatechars:80 %}{% endfor %}</div>{% endif %}{% endmeta_item %}
+      {% meta_item _("Documents taught") wide=True %}{% if course.policies.all %}<div class="ref-links">{% for policy in course.policies.all %}{% url 'documents:policy-detail' policy.pk as policy_url %}{% ref_link policy url=policy_url label=policy.title %}{% endfor %}</div>{% endif %}{% endmeta_item %}
+    {% endmeta_list %}
+  {% endsection_card %}
+
+  {% section_card _("Competencies") icon="award" count=competencies|length %}
+    {% if competencies %}
+    <div class="ref-links">{% for competency in competencies %}{% url 'training:competency-detail' competency.pk as competency_url %}{% ref_link competency url=competency_url label=competency.name %}{% endfor %}</div>
+    {% else %}
+    {% empty_state compact=True message=_("No competency is satisfied by this course yet. A competency names the courses that give it.") %}
+    {% endif %}
+  {% endsection_card %}
+
+  {% section_card _("Training campaigns") icon="megaphone" count=campaigns|length flush=True %}
+    {% if campaigns %}
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead><tr><th>{% trans "Name" %}</th><th>{% trans "Due date" %}</th><th>{% trans "Completion rate" %}</th><th>{% trans "Status" %}</th></tr></thead>
+        <tbody>
+          {% for c in campaigns %}
+          <tr>
+            <td><span class="cell-stack"><a href="{% url 'training:campaign-detail' c.pk %}" class="cell-link">{{ c.name }}</a><span class="cell-sub">{{ c.reference }}</span></span></td>
+            <td>{{ c.due_date }}</td>
+            <td>{% if c.rate is not None %}{% progress_bar c.rate %}{% else %}{% dash %}{% endif %}</td>
+            <td>{% workflow_badge c %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="card-body">{% empty_state compact=True message=_("No campaign has delivered this course yet. Once the course is active, a campaign asks a group of people to follow it by a date.") %}</div>
+    {% endif %}
+  {% endsection_card %}
+
+  {% record_card course %}
+{% enddetail_layout %}
+{% endblock %}
