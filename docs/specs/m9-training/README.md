@@ -4,7 +4,7 @@
 
 The register of the organisation's **competence and awareness** obligations (ISO/IEC 27001:2022 clause 7.2 competence, clause 7.3 awareness, Annex A.6.3 information security awareness, education and training; NIS2 article 20.2 management body training and article 21.2 g basic cyber hygiene and training). It answers the questions an auditor asks of clause 7.2 and 7.3 : *what competence does each role need, who has it, who was trained on what and when, who is out of date, and how do you know.*
 
-**Status : proposed for v0.37.0.**
+**Status : implemented (unreleased, after v0.37.0).**
 
 ## Entities
 
@@ -182,13 +182,14 @@ Base path `/api/v1/training/`. House pattern.
 
 `_register_training_tools()`, a `TOPIC_TRAINING` help topic, the `CRSE` / `CMPT` / `TRCA` prefixes in `HELP_TEXT`.
 
-- `_register_crud` for `training_course`, `competency`, `training_campaign` (with `m2m_fields` for scopes, requirements, policies, roles, groups, satisfying courses and the audience).
-- `record_training_completion(enrolment_id, completed_on, score=None)`, `excuse_enrolment(enrolment_id, reason)`, `add_campaign_newcomers(campaign_id)`.
-- `import_training_completions(campaign_id, csv_text, dry_run=True)` (RG-TRN-12; CSV as text).
-- `get_competency_matrix(scope_id=None, role_id=None, user_id=None, status=None)`, `get_campaign_progress(campaign_id)` (shared name space : `get_training_campaign_progress`).
+- `_register_crud` for `training_course`, `competency`, `training_campaign` (with `m2m_fields` for scopes, requirements, policies, roles, groups, satisfying courses and the audience). `create_training_campaign` takes the course's scopes when none is given; `update_training_campaign` refuses a change of course or audience once launched.
+- `list_training_enrolments(campaign_id, course_id, user_id, status)` : the caller's own rows, plus those of the campaigns within their scopes with `training.campaign.read`.
+- `record_training_completion(enrolment_id, completed_on, score=None)`, `excuse_enrolment(enrolment_id, reason)`, `add_training_campaign_newcomers(campaign_id)` (the documents module already registers `add_campaign_newcomers`).
+- `import_training_completions(campaign_id, csv_text, dry_run=True, file_name)` (RG-TRN-12; CSV as text).
+- `get_competency_matrix(scope_id=None, role_id=None, user_id=None, status=None)`, `get_training_campaign_progress(campaign_id)` (the documents module already registers `get_campaign_progress`).
 - `list_my_trainings()` and `self_attest_training(enrolment_id)`.
 
-Assistant catalogue : read-only entries for the catalogue, the matrix and campaign progress.
+Assistant catalogue : read-only entries for the catalogue (`list_training_courses`, `list_competencys`) and campaign progress (`get_training_campaign_progress`). The matrix is not offered to the assistant : its answer is a table, not a list of records the assistant can cite.
 
 ---
 
@@ -219,14 +220,14 @@ Platform surfaces : global search, calendar (`training` category : campaign due 
 
 ### 9.1 App wiring checklist
 
-- [ ] The audience engine in `core/audience.py`, adopted by `documents.AcknowledgementCampaign` / `PolicyAcknowledgement` with no behaviour change (the module 7 tests pass unchanged) and a documents migration limited to related-name changes.
-- [ ] `INSTALLED_APPS` gains `"training"`; lifecycles imported in `ready()`; models, admin, migrations; permission migration; notification types.
-- [ ] Navigation, module accent, sidebar, user menu entry.
-- [ ] Calendar, dashboard widget, kanban, search, indicators, management review card.
-- [ ] REST, MCP, assistant catalogue; generated reference.
-- [ ] `training_sweep` (reminders, expiring competencies) scheduled with the other sweeps.
-- [ ] Seed : a Voltara catalogue (annual awareness, phishing simulation, secure development, incident handling, NIS2 management training), competencies on the seed roles, two closed campaigns, one running with mixed rows, one import, expired and expiring competencies.
-- [ ] Translations, help banners, user guide, README, CHANGELOG.
+- [x] The audience engine in `core/audience.py`, adopted by `documents.AcknowledgementCampaign` / `PolicyAcknowledgement` with no behaviour change (the module 7 tests pass unchanged) and a documents migration limited to related-name changes.
+- [x] `INSTALLED_APPS` gains `"training"`; lifecycles imported in `ready()`; models, admin, migrations; permission migration; notification types.
+- [x] Navigation, module accent, sidebar, user menu entry.
+- [x] Calendar, dashboard widget, kanban, search, indicators, management review card.
+- [x] REST, MCP, assistant catalogue; generated reference.
+- [x] `training_sweep` (reminders, expiring competencies) scheduled with the other sweeps.
+- [x] Seed : a Voltara catalogue (annual awareness, phishing simulation, secure development, incident handling, NIS2 management training), competencies on the seed roles, two closed campaigns, one running with mixed rows, one import, expired and expiring competencies.
+- [x] Translations, help banners, user guide, README, CHANGELOG.
 
 ### 9.2 Security and audit
 
@@ -238,12 +239,12 @@ Platform surfaces : global search, calendar (`training` category : campaign due 
 
 ## 10. Acceptance criteria
 
-- [ ] Launching a campaign creates exactly one row per resolved addressee; rows are immutable once completed, failed, excused or expired.
-- [ ] A self-attestation is refused when the course does not allow it, and from anyone but the addressee.
-- [ ] A score below the pass mark fails the row.
-- [ ] An import dry run changes nothing; its confirmation completes only pending rows of persons in the audience, and reports the rest.
-- [ ] The matrix status follows the latest valid completion of any satisfying course and the course validity.
-- [ ] The documents acknowledgement campaigns behave exactly as before on the shared engine.
+- [x] Launching a campaign creates exactly one row per resolved addressee; rows are immutable once completed, failed, excused or expired.
+- [x] A self-attestation is refused when the course does not allow it, and from anyone but the addressee.
+- [x] A score below the pass mark fails the row.
+- [x] An import dry run changes nothing; its confirmation completes only pending rows of persons in the audience, and reports the rest.
+- [x] The matrix status follows the latest valid completion of any satisfying course and the course validity.
+- [x] The documents acknowledgement campaigns behave exactly as before on the shared engine.
 - [ ] Scope tenancy, light / dark, desktop / mobile, translations, generated reference.
 
 ---

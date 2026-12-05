@@ -79,6 +79,7 @@ from documents.constants import (
     AcknowledgementStatus,
     DocumentType,
 )
+from training.models import Competency, TrainingCampaign, TrainingCourse, TrainingEnrolment
 from documents.models import (
     AcknowledgementCampaign,
     Policy,
@@ -5733,6 +5734,252 @@ with transaction.atomic():
         ind.scopes.set([scope_group])
         ind.record_measurement(ind.compute_internal_value(), recorded_by=elise)
 
+    # ============================================================ training
+    # Module 9 : the Voltara training catalogue, the competencies its roles
+    # and groups must hold, and the campaigns that delivered them. Two closed
+    # campaigns replayed onto their own calendar (one awareness round whose
+    # completions are now expiring, one incident handling webinar whose
+    # completions have expired), three running ones (the new awareness round
+    # recorded by the trainer, a phishing simulation imported from the
+    # simulation tool's CSV, a charter reading self-attested) and a draft
+    # NIS2 session for the executive committee. Every step goes through
+    # `transition_to(..., enforce_permission=False)` (the seed's system path).
+    _phase("Training...")
+    from training.constants import (
+        CAMPAIGN_CLOSED as TRN_CLOSED,
+        CAMPAIGN_RUNNING as TRN_RUNNING,
+        CATALOGUE_ACTIVE,
+        CourseType,
+        Delivery,
+        EnrolmentChannel,
+        EnrolmentStatus,
+    )
+    from training.models import Competency, TrainingCampaign, TrainingCourse, TrainingEnrolment
+    from training.services import import_completions
+
+    def mk_course(title, course_type, delivery, owner, *, minutes, validity, description,
+                  provider="", supplier=None, pass_mark=None, self_attest=False, reqs=(), policies=(),
+                  active=True):
+        course = TrainingCourse.objects.create(
+            title=title, course_type=course_type, delivery=delivery, owner=owner, created_by=owner,
+            duration_minutes=minutes, validity_months=validity, description=description,
+            provider=provider, provider_supplier=supplier, pass_mark=pass_mark,
+            allows_self_attestation=self_attest,
+        )
+        course.scopes.set([scope_group])
+        course.requirements.set(reqs)
+        course.policies.set(policies)
+        if active:
+            course.transition_to(CATALOGUE_ACTIVE, elise, enforce_permission=False)
+        return course
+
+    crs_awareness = mk_course(
+        "Annual security awareness", CourseType.AWARENESS, Delivery.ELEARNING, elise,
+        minutes=45, validity=12, pass_mark=80, provider="Security team",
+        description="Phishing, passwords, reporting a security event, the acceptable use charter. "
+                    "A short quiz closes the module.",
+        reqs=[iso_reqs["A.6.3"], nis2_reqs["NIS2-21.g"]], policies=[pol_isms, charter],
+    )
+    crs_phishing = mk_course(
+        "Phishing simulation", CourseType.PHISHING_SIMULATION, Delivery.SIMULATION, julien,
+        minutes=5, validity=6, supplier=sup_sentinel,
+        description="A simulated phishing email sent to every employee; reporting it to the SOC counts "
+                    "as a pass, clicking the link as a fail.",
+        reqs=[iso_reqs["A.6.3"]],
+    )
+    crs_incident = mk_course(
+        "Incident handling", CourseType.TECHNICAL, Delivery.WEBINAR, marc,
+        minutes=120, validity=12, provider="Security team",
+        description="Qualify a security event, open an incident file, contain, notify within the NIS2 "
+                    "deadlines and run the post-incident review.",
+        reqs=[iso_reqs["A.5.24"], iso_reqs["A.5.26"], nis2_reqs["NIS2-21.b"]], policies=[proc_ir],
+    )
+    crs_nis2 = mk_course(
+        "NIS2 training for the management body", CourseType.REGULATORY, Delivery.CLASSROOM, elise,
+        minutes=240, validity=24, provider="Lyon cyber law firm",
+        description="The obligations NIS2 places on the management body : approving the risk-management "
+                    "measures, overseeing them, and the personal liability that follows.",
+        reqs=[nis2_reqs["NIS2-20.1"], nis2_reqs["NIS2-20.2"]],
+    )
+    crs_charter = mk_course(
+        "Acceptable use charter reading", CourseType.ONBOARDING, Delivery.READING, ines,
+        minutes=10, validity=12, self_attest=True,
+        description="Read the acceptable use charter and confirm it.",
+        policies=[charter],
+    )
+    crs_privileged = mk_course(
+        "Privileged access administration", CourseType.TECHNICAL, Delivery.CLASSROOM, marc,
+        minutes=300, validity=24, provider="Security team",
+        description="The bastion, the vault break-glass procedure and the monthly review of privileged "
+                    "accounts, for the administrators of the corporate and industrial systems.",
+        reqs=[iso_reqs["A.8.2"]], policies=[pol_access],
+    )
+    mk_course(
+        "OT security for plant operators", CourseType.TECHNICAL, Delivery.CLASSROOM, thomas,
+        minutes=180, validity=24, provider="Security team",
+        description="Being written : removable media, remote maintenance and the SCADA network rules.",
+        active=False,
+    )
+
+    def mk_competency(name, owner, *, description, roles=(), groups=(), courses=(), active=True):
+        competency = Competency.objects.create(name=name, owner=owner, created_by=owner, description=description)
+        competency.scopes.set([scope_group])
+        competency.required_for_roles.set(roles)
+        competency.required_for_groups.set(groups)
+        competency.satisfied_by.set(courses)
+        if active:
+            competency.transition_to(CATALOGUE_ACTIVE, elise, enforce_permission=False)
+        return competency
+
+    mk_competency(
+        "Security awareness", elise,
+        description="Recognise a phishing attempt, protect one's credentials and report a security event.",
+        roles=[role_ciso, role_dpo, role_bcm], groups=[contributors], courses=[crs_awareness],
+    )
+    mk_competency(
+        "Incident handling", marc,
+        description="Run the incident response procedure from qualification to the post-incident review.",
+        roles=[role_irl, role_soc], courses=[crs_incident],
+    )
+    mk_competency(
+        "Cybersecurity governance (NIS2)", elise,
+        description="Approve and oversee the cybersecurity risk-management measures (NIS2 article 20).",
+        roles=[role_ciso, role_bcm, role_dpo], courses=[crs_nis2],
+    )
+    # Being defined : no role or group is named yet, so it stays a draft.
+    mk_competency(
+        "Privileged access administration", marc,
+        description="Administer the corporate and industrial systems through the bastion and the vault.",
+        courses=[crs_privileged], active=False,
+    )
+
+    def mk_campaign(name, course, *, due, users=(), groups=(), roles=(), message="", trainer=None, **extra):
+        campaign = TrainingCampaign.objects.create(
+            name=name, course=course, due_date=due, message=message, trainer=trainer,
+            created_by=course.owner, **extra,
+        )
+        campaign.scopes.set([scope_group])
+        campaign.audience_users.set(users)
+        campaign.audience_groups.set(groups)
+        campaign.audience_roles.set(roles)
+        return campaign
+
+    def replay_campaign(campaign, launched, due, closed=None):
+        """Move a campaign and its rows onto their own calendar."""
+        TrainingCampaign.objects.filter(pk=campaign.pk).update(
+            launched_at=at(launched), due_date=due, closed_at=at(closed) if closed else None,
+        )
+        TrainingEnrolment.objects.filter(campaign=campaign).update(requested_at=at(launched))
+        replay_event(campaign, TRN_RUNNING, at(launched))
+        if closed:
+            replay_event(campaign, TRN_CLOSED, at(closed))
+
+    # --- Closed : last year's awareness round, now expiring ----------------
+    camp_aw_prev = mk_campaign(
+        "Security awareness 2025 : all staff", crs_awareness, due=days_ahead(30),
+        users=[elise, david, amelia, sofia], groups=[contributors], trainer=elise,
+        message="The yearly awareness module, about 45 minutes.",
+    )
+    camp_aw_prev.transition_to(TRN_RUNNING, elise, enforce_permission=False)
+    for person, score in [(elise, 95), (david, 88), (thomas, 84), (ines, 90), (sofia, 60)]:
+        camp_aw_prev.enrolments.get(user=person).complete(elise, TODAY, score, EnrolmentChannel.TRAINER)
+    camp_aw_prev.enrolments.get(user=amelia).excuse(elise, "On secondment to the regulator for the year.")
+    camp_aw_prev.transition_to(TRN_CLOSED, elise, enforce_permission=False)
+    # Completed eleven months ago : valid for one more month (expiring).
+    TrainingEnrolment.objects.filter(campaign=camp_aw_prev, completed_on__isnull=False).update(
+        completed_on=months_ago(11), recorded_at=at(months_ago(11)),
+    )
+    replay_campaign(camp_aw_prev, months_ago(11) - timedelta(days=10), months_ago(11) + timedelta(days=20),
+                    closed=months_ago(10))
+
+    # --- Closed : the incident handling webinar, now expired ---------------
+    camp_ir_prev = mk_campaign(
+        "Incident handling webinar 2024", crs_incident, due=days_ahead(30),
+        users=[thomas], roles=[role_irl], trainer=marc,
+        session_date=at(TODAY + timedelta(days=1), hour=14), session_end=at(TODAY + timedelta(days=1), hour=16),
+        location="Teams meeting",
+    )
+    camp_ir_prev.transition_to(TRN_RUNNING, marc, enforce_permission=False)
+    for person in (marc, thomas):
+        camp_ir_prev.enrolments.get(user=person).complete(marc, TODAY, None, EnrolmentChannel.TRAINER)
+    camp_ir_prev.transition_to(TRN_CLOSED, marc, enforce_permission=False)
+    TrainingEnrolment.objects.filter(campaign=camp_ir_prev).update(
+        completed_on=months_ago(14), recorded_at=at(months_ago(14)),
+    )
+    TrainingCampaign.objects.filter(pk=camp_ir_prev.pk).update(
+        session_date=at(months_ago(14), hour=14), session_end=at(months_ago(14), hour=16),
+    )
+    replay_campaign(camp_ir_prev, months_ago(14) - timedelta(days=14), months_ago(14) + timedelta(days=7),
+                    closed=months_ago(13))
+
+    # --- Running : this year's awareness round, recorded by the trainer ----
+    camp_aw = mk_campaign(
+        "Security awareness 2026 : all staff", crs_awareness, due=days_ahead(20),
+        users=[elise, david, amelia, sofia], groups=[contributors], trainer=elise,
+        message="The yearly awareness module, about 45 minutes. Please complete it before the due date.",
+    )
+    camp_aw.transition_to(TRN_RUNNING, elise, enforce_permission=False)
+    camp_aw.enrolments.get(user=marc).complete(elise, days_ago(3), 92, EnrolmentChannel.TRAINER)
+    camp_aw.enrolments.get(user=sofia).complete(elise, days_ago(2), 85, EnrolmentChannel.API)
+    reminded_trn = camp_aw.enrolments.get(user=julien)
+    reminded_trn.last_reminded_at = NOW - timedelta(days=1)
+    reminded_trn.save()
+    replay_campaign(camp_aw, days_ago(10), days_ahead(20))
+
+    # --- Running : the phishing simulation, imported from the tool ---------
+    camp_phish = mk_campaign(
+        "Phishing simulation : autumn round", crs_phishing, due=days_ahead(6),
+        groups=[contributors], trainer=julien,
+        message="A simulated phishing email will reach you this month. Report it to the SOC.",
+    )
+    camp_phish.transition_to(TRN_RUNNING, julien, enforce_permission=False)
+    simulation_export = (
+        "email,completed_on,score,result\n"
+        f"{marc.email},{days_ago(4).isoformat()},100,completed\n"
+        f"{thomas.email},{days_ago(4).isoformat()},100,completed\n"
+        f"{ines.email},{days_ago(3).isoformat()},0,failed\n"
+        f"former.contractor@voltara.example,{days_ago(3).isoformat()},100,completed\n"
+    )
+    report = import_completions(
+        camp_phish, julien, simulation_export, file_name="sentinel-phishing-autumn.csv", dry_run=False,
+    )
+    assert report.applied == 3, report.as_dict()
+    replay_campaign(camp_phish, days_ago(12), days_ahead(6))
+
+    # --- Running : the charter reading, self-attested -----------------------
+    camp_charter_read = mk_campaign(
+        "Acceptable use charter : newcomers", crs_charter, due=days_ahead(14),
+        users=[julien, sofia], trainer=ines,
+        message="Read the acceptable use charter and confirm it on My trainings.",
+    )
+    camp_charter_read.transition_to(TRN_RUNNING, ines, enforce_permission=False)
+    camp_charter_read.enrolments.get(user=julien).self_attest(julien)
+    replay_campaign(camp_charter_read, days_ago(5), days_ahead(14))
+
+    # --- Draft : the NIS2 session for the executive committee ---------------
+    mk_campaign(
+        "NIS2 training : executive committee", crs_nis2, due=days_ahead(30),
+        roles=[role_ciso, role_bcm, role_dpo], trainer=elise,
+        session_date=at(TODAY + timedelta(days=25), hour=9), session_end=at(TODAY + timedelta(days=25), hour=13),
+        location="Lyon head office, Rhône meeting room",
+        message="A half-day session with our counsel on the duties NIS2 places on the management body.",
+    )
+    assert EnrolmentStatus.PENDING in {e.status for e in camp_aw.enrolments.all()}
+
+    # --- Predefined indicators fed by the training records ------------------
+    for name, source in [
+        ("Training completion rate", "training_completion_rate"),
+        ("Competency coverage", "competency_coverage"),
+    ]:
+        ind = Indicator.objects.create(
+            name=name, indicator_type="organizational", collection_method="internal",
+            format="number", unit="%", is_internal=True, internal_source=source,
+            review_frequency="monthly", first_review_date=TODAY + timedelta(days=15),
+            status="active", owner=elise, **approved(elise),
+        )
+        ind.scopes.set([scope_group])
+        ind.record_measurement(ind.compute_internal_value(), recorded_by=elise)
+
     # ============================================================ bulk volume
     # Generate 50+ items per category (where it makes sense) on top of the
     # curated narrative, wiring foreign keys to the objects created above so the
@@ -6429,6 +6676,10 @@ print(
     f"  Documents: {Policy.objects.count()} documents, {PolicyVersion.objects.count()} versions, "
     f"{AcknowledgementCampaign.objects.count()} campaigns, "
     f"{PolicyAcknowledgement.objects.count()} acknowledgement rows"
+)
+print(
+    f"  Training: {TrainingCourse.objects.count()} courses, {Competency.objects.count()} competencies, "
+    f"{TrainingCampaign.objects.count()} campaigns, {TrainingEnrolment.objects.count()} enrolments"
 )
 print(
     f"  Controls: {Control.objects.count()} controls, {ControlTest.objects.count()} tests, "

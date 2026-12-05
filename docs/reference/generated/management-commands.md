@@ -23,4 +23,5 @@ The ones meant to run on a schedule are covered in [../../technical/operations.m
 | `recalculate_compliance` | compliance | Recalculate compliance counts for all assessments, then propagate to requirements/sections/frameworks. |
 | `refresh_mitre_attack` | risks | Refresh the MITRE ATT&CK catalogue from a JSON fixture. |
 | `restore` | core | Replace the database and the media directory with the content of an archive made by `manage.py backup`. Every checksum is verified first, and a safety backup of the current state is taken before anything is replaced. |
+| `training_sweep` | training | Send the training reminders (7 days before a campaign's due date and the day after it) and tell people whose competency expires within 60 days, once per completion. Run daily. |
 | `vendor_assets` | core | Download the front-end libraries into static/vendor/ so the instance serves them from its own origin instead of a CDN. |
