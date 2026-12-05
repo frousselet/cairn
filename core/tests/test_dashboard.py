@@ -1557,8 +1557,17 @@ class TestIndicatorWidget:
     """The per-indicator widget: instance params, config gear, render, partial."""
 
     def test_configured_indicator_widget_renders_card(self):
+        # Filed under a scope the reader reaches : the widget serves only the
+        # indicators of the reader's scopes.
+        from accounts.tests.factories import GroupFactory
+
+        scope = ScopeFactory()
         ind = _make_indicator(name="Coverage", current_value="85")
+        ind.scopes.add(scope)
         client, user = _regular_client()
+        group = GroupFactory()
+        group.allowed_scopes.add(scope)
+        group.users.add(user)
         user.dashboard_layout = [{
             "key": "i1", "id": "indicator", "size": "1x1", "visible": True,
             "zone": "main", "params": {"indicator": str(ind.pk), "show_chart": False},

@@ -84,7 +84,6 @@ class DashboardConsumer(AsyncWebsocketConsumer):
             SupplierType,
             SupportAsset,
         )
-        from assets.services.spof_detection import SpofDetector
         from compliance.models import (
             ComplianceActionPlan,
             ComplianceAssessment,
@@ -111,27 +110,19 @@ class DashboardConsumer(AsyncWebsocketConsumer):
             Vulnerability,
         )
 
+        from core.views import _filter_scoped, reachable_spof_detail
+
         today = timezone.localdate()
 
-        def scope_ids():
-            if user.is_superuser:
-                return None
-            return user.get_allowed_scope_ids()
-
+        # Through the one scope resolver, exactly as the page : a model filed
+        # under the scopes of its parent (a risk under its assessment, a
+        # requirement under its framework) is restricted like the others, so
+        # the live refresh never shows another figure than the page.
         def filter_scoped(qs):
-            ids = scope_ids()
-            if ids is None:
-                return qs
-            model = qs.model
-            if any(f.name == "scopes" for f in model._meta.many_to_many):
-                return qs.filter(scopes__id__in=ids).distinct()
-            return qs
+            return _filter_scoped(qs, user)
 
         def filter_scopes(qs):
-            ids = scope_ids()
-            if ids is None:
-                return qs
-            return qs.filter(id__in=ids)
+            return _filter_scoped(qs, user)
 
         # ── Governance ───────────────────────────────────
         scopes = filter_scopes(Scope.objects.all())
@@ -140,7 +131,7 @@ class DashboardConsumer(AsyncWebsocketConsumer):
         stakeholder_count = filter_scoped(Stakeholder.objects.all()).count()
         objective_count = filter_scoped(Objective.objects.all()).count()
         role_count = filter_scoped(Role.objects.all()).count()
-        site_count = Site.objects.count()
+        site_count = filter_scoped(Site.objects.all()).count()
         mandatory_roles_no_user = (
             filter_scoped(Role.objects.filter(is_mandatory=True))
             .annotate(user_count=Count("assigned_users"))
@@ -154,42 +145,47 @@ class DashboardConsumer(AsyncWebsocketConsumer):
         ).count()
 
         # ── Assets ───────────────────────────────────────
-        essential_count = EssentialAsset.objects.count()
-        support_count = SupportAsset.objects.count()
-        dependency_count = AssetDependency.objects.count()
-        spof_results = SpofDetector().detect_all()
-        spof_count = spof_results["total_spof"]
-        eol_count = SupportAsset.objects.filter(
+        essential_count = filter_scoped(EssentialAsset.objects.all()).count()
+        support_count = filter_scoped(SupportAsset.objects.all()).count()
+        dependency_count = filter_scoped(AssetDependency.objects.all()).count()
+        spof_count = sum(reachable_spof_detail(user).values())
+        eol_count = filter_scoped(SupportAsset.objects.filter(
             end_of_life_date__lte=today, workflow_state="active"
+        )).count()
+        personal_data_count = filter_scoped(
+            EssentialAsset.objects.filter(personal_data=True)
         ).count()
-        personal_data_count = EssentialAsset.objects.filter(personal_data=True).count()
-        supplier_count = Supplier.objects.count()
-        expired_contract_count = Supplier.objects.filter(
+        supplier_count = filter_scoped(Supplier.objects.all()).count()
+        expired_contract_count = filter_scoped(Supplier.objects.filter(
             contract_end_date__lt=today, status="active"
-        ).count()
-        supplier_dep_count = SupplierDependency.objects.count()
-        supplier_spof_count = SupplierDependency.objects.filter(
+        )).count()
+        supplier_dep_count = filter_scoped(SupplierDependency.objects.all()).count()
+        supplier_spof_count = filter_scoped(SupplierDependency.objects.filter(
             is_single_point_of_failure=True
-        ).count()
+        )).count()
+        # Supplier types are a configuration catalogue, filed under no scope.
         supplier_type_count = SupplierType.objects.count()
-        group_count = AssetGroup.objects.count()
+        group_count = filter_scoped(AssetGroup.objects.all()).count()
 
         # ── Risk management ──────────────────────────────
         risk_assessment_count = filter_scoped(RiskAssessment.objects.all()).count()
-        risk_count = Risk.objects.count()
-        treatment_plan_count = RiskTreatmentPlan.objects.count()
-        treatment_in_progress_count = RiskTreatmentPlan.objects.filter(
+        risks = filter_scoped(Risk.objects.all())
+        risk_count = risks.count()
+        treatment_plan_count = filter_scoped(RiskTreatmentPlan.objects.all()).count()
+        treatment_in_progress_count = filter_scoped(RiskTreatmentPlan.objects.filter(
             workflow_state="in_progress"
+        )).count()
+        critical_risk_count = risks.filter(priority="critical").count()
+        acceptance_count = filter_scoped(
+            RiskAcceptance.objects.filter(workflow_state="active")
         ).count()
-        critical_risk_count = Risk.objects.filter(priority="critical").count()
-        acceptance_count = RiskAcceptance.objects.filter(workflow_state="active").count()
-        expiring_acceptance_count = RiskAcceptance.objects.filter(
+        expiring_acceptance_count = filter_scoped(RiskAcceptance.objects.filter(
             workflow_state="active",
             valid_until__lte=today + timedelta(days=30),
             valid_until__gte=today,
-        ).count()
-        threat_count = Threat.objects.count()
-        vulnerability_count = Vulnerability.objects.count()
+        )).count()
+        threat_count = filter_scoped(Threat.objects.all()).count()
+        vulnerability_count = filter_scoped(Vulnerability.objects.all()).count()
 
         # ── Compliance ───────────────────────────────────
         # Same computation as the dashboard page render (shared service,
@@ -208,8 +204,9 @@ class DashboardConsumer(AsyncWebsocketConsumer):
             round(sum(fw.computed_compliance for fw in scored) / len(scored))
             if scored else 0
         )
-        requirement_count = Requirement.objects.count()
-        non_compliant_count = Requirement.objects.filter(
+        requirements = filter_scoped(Requirement.objects.all())
+        requirement_count = requirements.count()
+        non_compliant_count = requirements.filter(
             compliance_status__in=["major_non_conformity", "minor_non_conformity"]
         ).count()
         assessment_count = filter_scoped(ComplianceAssessment.objects.all()).count()
@@ -219,7 +216,7 @@ class DashboardConsumer(AsyncWebsocketConsumer):
                 workflow_state__in=["completed", "cancelled"]
             )
         ).count()
-        mapping_count = RequirementMapping.objects.count()
+        mapping_count = filter_scoped(RequirementMapping.objects.all()).count()
 
         # ── Alerts ───────────────────────────────────────
         alert_count = sum(

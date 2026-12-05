@@ -153,7 +153,7 @@ class GeneralDashboardView(LoginRequiredMixin, TemplateView):
             Prefetch("scopes", queryset=Scope.objects.select_related("parent_scope")),
         )[:10]
         ctx["role_count"] = self._filter_scoped(Role.objects.all()).count()
-        ctx["site_count"] = Site.objects.count()
+        ctx["site_count"] = self._filter_scoped(Site.objects.all()).count()
         ctx["mandatory_roles_no_user"] = self._filter_scoped(
             Role.objects.filter(is_mandatory=True)
         ).annotate(user_count=Count("assigned_users")).filter(user_count=0).count()
@@ -164,56 +164,54 @@ class GeneralDashboardView(LoginRequiredMixin, TemplateView):
         ).count()
 
         # ── Actifs ──────────────────────────────────────
-        ctx["essential_count"] = EssentialAsset.objects.count()
-        ctx["support_count"] = SupportAsset.objects.count()
-        ctx["dependency_count"] = AssetDependency.objects.count()
-        spof_results = SpofDetector().detect_all()
-        ctx["spof_count"] = spof_results["total_spof"]
-        ctx["spof_detail"] = {
-            "asset": len([d for d in spof_results["asset_dependencies"] if d["is_spof"]]),
-            "supplier": len([d for d in spof_results["supplier_dependencies"] if d["is_spof"]]),
-            "site_asset": len([d for d in spof_results["site_asset_dependencies"] if d["is_spof"]]),
-            "site_supplier": len([d for d in spof_results["site_supplier_dependencies"] if d["is_spof"]]),
-        }
-        ctx["eol_count"] = SupportAsset.objects.filter(
+        # Every figure goes through the scope resolver, the dependencies
+        # included (a dependency is filed under the scopes of its asset).
+        ctx["essential_count"] = self._filter_scoped(EssentialAsset.objects.all()).count()
+        ctx["support_count"] = self._filter_scoped(SupportAsset.objects.all()).count()
+        ctx["dependency_count"] = self._filter_scoped(AssetDependency.objects.all()).count()
+        ctx["spof_detail"] = reachable_spof_detail(self.request.user)
+        ctx["spof_count"] = sum(ctx["spof_detail"].values())
+        ctx["eol_count"] = self._filter_scoped(SupportAsset.objects.filter(
             end_of_life_date__lte=today, workflow_state="active"
-        ).count()
-        ctx["personal_data_count"] = EssentialAsset.objects.filter(
+        )).count()
+        ctx["personal_data_count"] = self._filter_scoped(EssentialAsset.objects.filter(
             personal_data=True
-        ).count()
-        ctx["supplier_count"] = Supplier.objects.count()
-        ctx["expired_contract_count"] = Supplier.objects.filter(
+        )).count()
+        ctx["supplier_count"] = self._filter_scoped(Supplier.objects.all()).count()
+        ctx["expired_contract_count"] = self._filter_scoped(Supplier.objects.filter(
             contract_end_date__lt=today, status="active"
-        ).count()
-        ctx["supplier_dep_count"] = SupplierDependency.objects.count()
-        ctx["supplier_spof_count"] = SupplierDependency.objects.filter(
+        )).count()
+        ctx["supplier_dep_count"] = self._filter_scoped(SupplierDependency.objects.all()).count()
+        ctx["supplier_spof_count"] = self._filter_scoped(SupplierDependency.objects.filter(
             is_single_point_of_failure=True
-        ).count()
+        )).count()
+        # Supplier types are a configuration catalogue, filed under no scope.
         ctx["supplier_type_count"] = SupplierType.objects.count()
-        ctx["group_count"] = AssetGroup.objects.count()
+        ctx["group_count"] = self._filter_scoped(AssetGroup.objects.all()).count()
 
         # ── Gestion des risques ─────────────────────────
         ctx["risk_assessment_count"] = self._filter_scoped(
             RiskAssessment.objects.all()
         ).count()
-        ctx["risk_count"] = Risk.objects.count()
-        ctx["treatment_plan_count"] = RiskTreatmentPlan.objects.count()
-        ctx["treatment_in_progress_count"] = RiskTreatmentPlan.objects.filter(
+        # A risk, its treatment plans and its acceptances are filed under the
+        # scopes of the risk assessment they belong to.
+        scoped_risks = self._filter_scoped(Risk.objects.all())
+        ctx["risk_count"] = scoped_risks.count()
+        ctx["treatment_plan_count"] = self._filter_scoped(RiskTreatmentPlan.objects.all()).count()
+        ctx["treatment_in_progress_count"] = self._filter_scoped(RiskTreatmentPlan.objects.filter(
             workflow_state="in_progress"
-        ).count()
-        ctx["critical_risk_count"] = Risk.objects.filter(
-            priority="critical"
-        ).count()
-        ctx["acceptance_count"] = RiskAcceptance.objects.filter(
+        )).count()
+        ctx["critical_risk_count"] = scoped_risks.filter(priority="critical").count()
+        ctx["acceptance_count"] = self._filter_scoped(RiskAcceptance.objects.filter(
             workflow_state="active"
-        ).count()
-        ctx["expiring_acceptance_count"] = RiskAcceptance.objects.filter(
+        )).count()
+        ctx["expiring_acceptance_count"] = self._filter_scoped(RiskAcceptance.objects.filter(
             workflow_state="active",
             valid_until__lte=today + timedelta(days=30),
             valid_until__gte=today,
-        ).count()
-        ctx["threat_count"] = Threat.objects.count()
-        ctx["vulnerability_count"] = Vulnerability.objects.count()
+        )).count()
+        ctx["threat_count"] = self._filter_scoped(Threat.objects.all()).count()
+        ctx["vulnerability_count"] = self._filter_scoped(Vulnerability.objects.all()).count()
 
         # Top untreated risks by priority, for the right-rail "Priority risks"
         # widget. Critical first, then high; archived risks are excluded.
@@ -226,7 +224,7 @@ class GeneralDashboardView(LoginRequiredMixin, TemplateView):
             output_field=IntegerField(),
         )
         ctx["priority_risks"] = list(
-            Risk.objects.exclude(workflow_state="archived")
+            scoped_risks.exclude(workflow_state="archived")
             .filter(priority__in=["critical", "high"])
             .select_related("risk_owner")
             .annotate(_priority_rank=priority_rank)
@@ -234,10 +232,8 @@ class GeneralDashboardView(LoginRequiredMixin, TemplateView):
         )
 
         # Risk matrices
-        criteria = RiskCriteria.objects.filter(is_default=True).first()
-        if not criteria:
-            criteria = RiskCriteria.objects.filter(workflow_state="validated").first()
-        all_risks = Risk.objects.all()
+        criteria = dashboard_risk_criteria(self.request.user)
+        all_risks = scoped_risks
         if criteria:
             ctx["matrix_criteria"] = criteria
             ctx["matrix_current"] = build_risk_matrix(
@@ -314,12 +310,14 @@ class GeneralDashboardView(LoginRequiredMixin, TemplateView):
 
         # Indicators available to the per-indicator widget's config dialog
         # (each indicator can be placed as its own 1x1 widget).
-        ctx["available_indicators"] = Indicator.objects.filter(
+        ctx["available_indicators"] = self._filter_scoped(Indicator.objects.filter(
             status="active",
-        ).order_by("indicator_type", "name")
+        )).order_by("indicator_type", "name")
 
-        ctx["requirement_count"] = Requirement.objects.count()
-        ctx["non_compliant_count"] = Requirement.objects.filter(
+        # A requirement is filed under the scopes of its framework.
+        requirements = self._filter_scoped(Requirement.objects.all())
+        ctx["requirement_count"] = requirements.count()
+        ctx["non_compliant_count"] = requirements.filter(
             compliance_status__in=["major_non_conformity", "minor_non_conformity"]
         ).count()
         ctx["assessment_count"] = self._filter_scoped(
@@ -360,7 +358,7 @@ class GeneralDashboardView(LoginRequiredMixin, TemplateView):
                 target_date__lt=today
             ).exclude(workflow_state__in=["closed", "cancelled"])
         ).count()
-        ctx["mapping_count"] = RequirementMapping.objects.count()
+        ctx["mapping_count"] = self._filter_scoped(RequirementMapping.objects.all()).count()
 
         # ── Incidents : the notification clock ───────────
         # Not a count of incidents : the count nobody is judged on. What an
@@ -643,9 +641,12 @@ class GeneralDashboardView(LoginRequiredMixin, TemplateView):
         if indicator_ids:
             indicators_by_id = {
                 str(ind.pk): ind
-                for ind in Indicator.objects.filter(
+                # Among the indicators the user may reach : an indicator
+                # placed on the dashboard and since moved out of reach leaves
+                # its widget empty rather than showing another scope's value.
+                for ind in self._filter_scoped(Indicator.objects.filter(
                     id__in=indicator_ids
-                ).prefetch_related("measurements")
+                )).prefetch_related("measurements")
             }
 
         def _place(entry):
@@ -989,9 +990,9 @@ class DashboardIndicatorsPartialView(LoginRequiredMixin, TemplateView):
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
         ctx["dashboard_indicator_slots"] = get_dashboard_indicator_slots(self.request.user)
-        ctx["available_indicators"] = Indicator.objects.filter(
+        ctx["available_indicators"] = _filter_scoped(Indicator.objects.filter(
             status="active",
-        ).order_by("indicator_type", "name")
+        ), self.request.user).order_by("indicator_type", "name")
         ctx["dashboard_indicator_chart_ids"] = self.request.user.dashboard_indicator_charts or []
         return ctx
 
@@ -1068,6 +1069,59 @@ def _filter_scoped(qs, user):
     from core.scoping import filter_queryset_by_scopes
 
     return filter_queryset_by_scopes(qs, scope_ids)
+
+
+def reachable_spof_detail(user):
+    """Single points of failure the dashboard counts for ``user``, per type.
+
+    The detection runs on the whole dependency graph (whether a dependency is
+    the only way to an asset depends on every other dependency), but only the
+    dependencies the user reaches are counted : a figure on the dashboard is
+    never a view into another scope.
+    """
+    results = SpofDetector().detect_all()
+    from assets.models import SiteAssetDependency, SiteSupplierDependency
+
+    kinds = {
+        "asset": ("asset_dependencies", AssetDependency),
+        "supplier": ("supplier_dependencies", SupplierDependency),
+        "site_asset": ("site_asset_dependencies", SiteAssetDependency),
+        "site_supplier": ("site_supplier_dependencies", SiteSupplierDependency),
+    }
+    unrestricted = user.is_superuser or user.get_allowed_scope_ids() is None
+    detail = {}
+    for key, (result_key, model) in kinds.items():
+        flagged = [d["id"] for d in results[result_key] if d["is_spof"]]
+        if not unrestricted and flagged:
+            reachable = {
+                str(pk) for pk in _filter_scoped(
+                    model.objects.filter(pk__in=flagged), user,
+                ).values_list("pk", flat=True)
+            }
+            flagged = [pk for pk in flagged if pk in reachable]
+        detail[key] = len(flagged)
+    return detail
+
+
+def dashboard_risk_criteria(user):
+    """The risk criteria the dashboard matrices are drawn on, for ``user``.
+
+    Chosen among the criteria the user reaches or that one of their risk
+    assessments names (a risk assessment may use criteria filed under another
+    scope) : the default one first, then a validated one. ``None`` when there
+    is none, and the dashboard falls back to the generic 5x5 matrix.
+    """
+    criteria = RiskCriteria.objects.all()
+    if not (user.is_superuser or user.get_allowed_scope_ids() is None):
+        named = _filter_scoped(RiskAssessment.objects.all(), user).filter(
+            risk_criteria__isnull=False,
+        ).values("risk_criteria")
+        reachable = _filter_scoped(RiskCriteria.objects.all(), user).values("pk")
+        criteria = criteria.filter(Q(pk__in=reachable) | Q(pk__in=named))
+    return (
+        criteria.filter(is_default=True).first()
+        or criteria.filter(workflow_state="validated").first()
+    )
 
 
 ALL_CATEGORIES = [

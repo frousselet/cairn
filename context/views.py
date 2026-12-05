@@ -220,9 +220,11 @@ def get_dashboard_indicator_slots(user):
 
     indicator_map = {}
     if pinned_ids:
-        indicators = Indicator.objects.filter(
+        # Among the indicators the user may reach : a pinned indicator since
+        # moved out of reach leaves its slot empty.
+        indicators = scoped_queryset(user, Indicator.objects.filter(
             id__in=pinned_ids,
-        ).prefetch_related("measurements")
+        )).prefetch_related("measurements")
         for ind in indicators:
             indicator_map[str(ind.pk)] = build_indicator_slot(ind, str(ind.pk) in chart_ids)
 
