@@ -110,7 +110,7 @@ class DashboardConsumer(AsyncWebsocketConsumer):
             Vulnerability,
         )
 
-        from core.views import _filter_scoped, reachable_spof_detail
+        from core.views import _filter_scoped, overdue_action_plans, reachable_spof_detail
 
         today = timezone.localdate()
 
@@ -211,11 +211,7 @@ class DashboardConsumer(AsyncWebsocketConsumer):
         ).count()
         assessment_count = filter_scoped(ComplianceAssessment.objects.all()).count()
         action_plan_count = filter_scoped(ComplianceActionPlan.objects.all()).count()
-        overdue_plan_count = filter_scoped(
-            ComplianceActionPlan.objects.filter(target_date__lt=today).exclude(
-                workflow_state__in=["completed", "cancelled"]
-            )
-        ).count()
+        overdue_plan_count = filter_scoped(overdue_action_plans(today)).count()
         mapping_count = filter_scoped(RequirementMapping.objects.all()).count()
 
         # ── Alerts ───────────────────────────────────────

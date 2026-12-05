@@ -64,6 +64,11 @@ group that allows every scope, read the whole instance.
   above) and the count of supplier types (a configuration catalogue filed under
   no scope).
 
+An **overdue action plan** (the *Reschedule* item of Today's actions, the
+briefing, the live refresh) is one past its target date on any step of its
+lifecycle but an exit (closed, cancelled, archived), read off the lifecycle by
+`overdue_action_plans` : the page and its live refresh count the same plans.
+
 ## Layout model
 
 The dashboard has **two zones**: a **main area** (normal width, directly below
