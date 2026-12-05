@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.38.0] - 2026-12-05
+
 ### Added
 
 - A Training and awareness module (ISO 27001 clause 7.2, 7.3, A.6.3; NIS2 articles 20 and 21) : a course catalogue with validity, the competencies each role or group must hold, training campaigns whose completions are recorded by the trainer, self-attested or imported from a CSV, a derived competency matrix and *My trainings*, on the web, the REST API and MCP.
@@ -1534,6 +1536,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - GitHub Actions CI with pytest
 - Docker Hub publish workflow on version tags
 
+[0.38.0]: https://github.com/frousselet/cairn/compare/v0.37.0...v0.38.0
 [0.37.0]: https://github.com/frousselet/cairn/compare/v0.36.1...v0.37.0
 [0.36.1]: https://github.com/frousselet/cairn/compare/v0.36.0...v0.36.1
 [0.36.0]: https://github.com/frousselet/cairn/compare/v0.35.1...v0.36.0
