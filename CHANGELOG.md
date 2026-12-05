@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.37.0] - 2026-12-05
+
 ### Added
 
 - A documented UI component framework (`detail_layout`, `section_card`, `overview`, `meta_list`, `kpi_tile`, `record_card`, `ref_link`, `tag_list`, `choice_badge`, the dash) with shared page-form and delete shells, catalogued in `docs/sdk/ui-components.md` and on `/styleguide/`.
@@ -18,7 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `manage.py backup` writes the database and the uploaded files into one archive with a manifest and a checksum per file, and `manage.py restore` puts an instance back in its exact state after verifying it and saving what it replaces (`BACKUP_DIR`, `MEDIA_ROOT`).
 - A *Skip to main content* link is the first stop of the keyboard on every page, and dashboard tiles gain *Move earlier* / *Move later* buttons so the layout can be rearranged without dragging.
 - The dashboard of a new instance opens on its first steps, a short ordered list of what to do first, until the instance holds its first records.
-- A record is created on one screen, then completed on its own page, which lists what it still needs and edits it one card at a time : the context module (scopes, issues, stakeholders, objectives, SWOT analyses, roles, activities and indicators), the assets module (essential and support assets, suppliers, asset groups, sites, contracts, certificates), the compliance module (frameworks, requirements, assessments, nonconformities, action plans), the ISO 27005 side of the risks module (assessments, analyses, risks, treatment plans, acceptances, the threat and vulnerability catalogues) the security controls with their tests and runs, the documents with their versions and acknowledgement campaigns, the security events, the incident file with its response actions, its chronology, its evidence items, its notification obligations, its personal data qualification and its post-incident review, the response plans, the reporting authorities, the obligation templates and the management reviews with their decisions and their ISMS changes are the first to follow the usability standard (`docs/sdk/usability-standard.md`).
+- A record is created on one screen, then completed on its own page, which lists what it still needs and edits it one card at a time : the context module (scopes, issues, stakeholders, objectives, SWOT analyses, roles, activities and indicators), the assets module (essential and support assets, suppliers, asset groups, sites, contracts, certificates), the compliance module (frameworks, requirements, assessments, nonconformities, action plans), the ISO 27005 side of the risks module (assessments, analyses, risks, treatment plans, acceptances, the threat and vulnerability catalogues), the security controls with their tests and runs, the documents with their versions and acknowledgement campaigns, the security events, the incident file with its response actions, its chronology, its evidence items, its notification obligations, its personal data qualification and its post-incident review, the response plans, the reporting authorities, the obligation templates and the management reviews with their decisions and their ISMS changes are the first to follow the usability standard (`docs/sdk/usability-standard.md`).
 - What a stakeholder expects is added, edited and removed from its page : the interface listed expectations and could not write one (REST API and MCP only).
 - An objective names the issues it answers and the stakeholders that expect it, an issue the stakeholders it concerns, an activity the objectives it helps to reach, an indicator who reads it and the objectives it tells the progress of : these links are set and read on their pages, where only the REST API and the MCP server reached them; a validated issue offers the creation of an objective that answers it.
 - The About dialog states what Cairn claims about its accessibility : built to meet WCAG 2.2 AA, what is checked on every change, and that its conformance has not been assessed (also `GET /api/v1/accessibility/` and the `get_accessibility_statement` MCP tool).
@@ -60,7 +62,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Detail pages are shorter : traceability becomes a single line, an empty section a line of small print, long embedded tables show their first rows behind "Show all", and an audit folds its requirements by section.
 - A detail page with six sections or more gains a "Jump to a section" menu in its header.
 - The incident registers show their references as the clickable pill every other list uses.
-- The French interface names one thing one way, as `docs/brand/glossary.md` now settles it : *bien* and never *actif*, *partie intéressée*, *appréciation des risques*, *mesure*, *étiquette*, *cycle de vie*; the menu section becomes *Biens et fournisseurs* (*Assets and suppliers*) and the documents register is named *Documents*.
+- The French interface names one thing one way, as `docs/brand/glossary.md` now settles it : *bien* and never *actif*, *partie intéressée*, *appréciation des risques*, *mesure*, *étiquette*, *cycle de vie*; the menu section becomes *Biens et fournisseurs* (*Assets and suppliers*).
 - The help of every page is rewritten for a newcomer (the name of the page as its title, then what the thing is in one sentence, an example, what to do first) and, once hidden, comes back from a *Help on this page* button; a help an administrator rewrote is left as it is.
 - An acronym no longer stands alone as a label : *Sharing level (TLP)*, *Single point of failure (SPOF)*, *Recovery time objective (RTO)*, *Key performance indicator (KPI)*, *Involvement (RACI)*, and the English labels no longer carry the French *DIC*.
 - The buttons that open a creation read *New ...* everywhere, in the search palette and on the users and groups pages as on the registers.
@@ -71,7 +73,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The criticality of a supplier, the type of a site, the severity of a vulnerability and the method of a risk assessment are no longer preselected when one is created : the form asks, and waits for the answer.
 - The form of an issue asks its category alone, offered under *Internal* and *External* : the type follows from it, and a pair the record refuses can no longer be composed.
 - The thresholds of an indicator are picked among those its format allows (a number falls below or exceeds a figure, a yes or no answer is true or false), and its format is asked with no answer preselected.
-- A card or a label names what it holds (*Obligation*, *Transmission*, *Deadline status*, *Child documents*) where it described it (*What is owed*, *What was transmitted*, *Where we stand*, *Documents under it*).
+- A card or a label names what it holds (*Obligation*, *Transmission*, *Deadline status*) where it described it (*What is owed*, *What was transmitted*, *Where we stand*).
 - A compliance action plan is created without its gap and its remediation plan : they are written on its page, and its lifecycle refuses to submit it for validation without them (web, REST API, MCP).
 - A compliance assessment cannot be planned without a framework and its dates on any surface : the rule was checked by the web interface alone, and is now held by its lifecycle for the REST API and the MCP server as well.
 - The form of a requirement offers the sections of its framework alone and refuses one of another framework; how a nonconformity came to light is no longer preselected when one is raised.
@@ -129,7 +131,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Pages touching the cache (the update check, the assistant briefing, the Trust Center rate limiter) failed with a server error whenever Redis was unreachable; the cache now degrades to a miss and logs the outage.
 - The Docker-less development settings (`core.settings_local`) still required Redis for the cache.
 - A framework listed its requirements in lexicographic order (A.5.10 before A.5.2) instead of the natural order of their numbers.
-- For the first hours of each day, "today" was still the previous day (the UTC date) : overdue action plans, expired contracts and certificates, and document review dates were a day behind.
+- For the first hours of each day, "today" was still the previous day (the UTC date) : overdue action plans and expired contracts and certificates were a day behind.
 - A risk's scoring snapshot showed its capture time as a raw ISO timestamp.
 - Two developer comments were printed as text on the management review page and in an incident's regulatory obligations.
 - The pages of an API list could repeat a record and skip another, on the lists with no default order and under any `?ordering=` with ties; every list is now paginated in a total order.
@@ -160,7 +162,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Texts typed in the rich-text editor were shown with their formatting tags in the history of every record (transition comments) and on a dozen pages (certificates, groups, SWOT analyses, incidents, risk criteria, supplier types, Trust Center access requests and more); a test now holds every template to `|rich` or a plain excerpt.
 - The recipient of an overdue or undecided obligation on the incident file was quieted by an opacity, which also lowered its contrast; a test now refuses an opacity in a template's style attribute or utility class.
 - The MCP guide (`help`) still showed an agent how to approve a risk assessment with `approve_risk_assessment`, a tool removed with the approval axis; it shows the transition, and a test now refuses a tool name the guide cites that is not registered.
-- The sidebar marked no entry on about thirty pages whose address lies outside their register's (the rows of an EBIOS RM study and the ISO 27005 analyses, an indicator, a supplier's contacts and requirements, treatment actions, document versions, the Trust Center management); a test now walks every page of the modules.
+- The sidebar marked no entry on about thirty pages whose address lies outside their register's (the rows of an EBIOS RM study and the ISO 27005 analyses, an indicator, a supplier's contacts and requirements, treatment actions, the Trust Center management); a test now walks every page of the modules.
 - On the dashboard, the ongoing audit cards overlapped when an audit had a long name, and the likelihood label of the risk matrices slid under the first column of cells in some browsers.
 - On a phone, a card reached through an anchor (the section menu, a term of the glossary) stopped under the pinned page header, whose lower lines let the content show through and whose title slid under the menu button; on a tablet as well, the pinned header now holds its title on one line.
 - Pages the browser audit never opened had defects it now finds : the fields of the lifecycle editor had no accessible name, the links of the dependency registers and the logos of the supplier types were too close to be touched, the level colours of a risk criteria set carried text under the contrast threshold, and the name given to the empty-value dash, to icons and to panels was never announced.
@@ -195,7 +197,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A form, the REST API and the MCP server let a user restricted to one scope link a record to the record of another (whose name came back in the answer) and file a record under a scope they were not given; a relation now offers and accepts what the user may select, and a user limited to scopes files what they create under one of them.
 - A generated report that hung under no assessment (statement of applicability, management review minutes, risk register, ISO 27005 report) was listed to and downloaded by any holder of the read permission whatever their scopes, and the report register listed them all; a report is now filed under the scopes it was made from and read by who is given every one of them.
 - The registers of dependencies, sites and management reviews listed the records of every scope to any holder of the read permission, and the register of nonconformities those raised by an incident of another scope; a site is now reached through the scopes it is filed under and those that include it.
-- Editing an ISMS change of a management review offered, and linked, the scopes and the documents outside the editor's scopes : the edit form, unlike the creation form, did not restrict its relations; both now do it themselves.
+- Editing an ISMS change of a management review offered, and linked, the scopes outside the editor's scopes : the edit form, unlike the creation form, did not restrict its relations; both now do it themselves.
 
 ## [0.36.1] - 2026-11-03
 
@@ -1520,6 +1522,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - GitHub Actions CI with pytest
 - Docker Hub publish workflow on version tags
 
+[0.37.0]: https://github.com/frousselet/cairn/compare/v0.36.1...v0.37.0
 [0.36.1]: https://github.com/frousselet/cairn/compare/v0.36.0...v0.36.1
 [0.36.0]: https://github.com/frousselet/cairn/compare/v0.35.1...v0.36.0
 [0.35.1]: https://github.com/frousselet/cairn/compare/v0.35.0...v0.35.1
