@@ -9,8 +9,6 @@ on its page, which asks for its audience before the launch (``COMPLETENESS``).
 See docs/specs/m7-documents/acknowledgement-campaign.md.
 """
 
-from django.conf import settings
-from django.contrib.auth import get_user_model
 from django.db import models, transaction
 from django.urls import reverse
 from django.utils import timezone
@@ -18,6 +16,7 @@ from django.utils.translation import gettext, gettext_lazy as _
 from simple_history.models import HistoricalRecords
 
 from context.models.base import ScopedModel
+from core.audience import AudienceCampaign
 from documents.constants import (
     CAMPAIGN_CLOSED,
     CAMPAIGN_DRAFT,
@@ -33,9 +32,16 @@ def default_statement():
     return gettext("I have read and understood {title} version {label}, and I will comply with it.")
 
 
-class AcknowledgementCampaign(ScopedModel):
+class AcknowledgementCampaign(ScopedModel, AudienceCampaign):
     REFERENCE_PREFIX = REFERENCE_PREFIXES["AcknowledgementCampaign"]
     LIFECYCLE_NAME = "acknowledgement_campaign"
+
+    # The audience engine (core/audience.py).
+    row_model = "documents.PolicyAcknowledgement"
+    rows_accessor = "acknowledgements"
+    status_choices = AcknowledgementStatus
+    done_status = AcknowledgementStatus.ACKNOWLEDGED
+    running_state = CAMPAIGN_RUNNING
 
     name = models.CharField(_("Name"), max_length=255)
     policy_version = models.ForeignKey(
@@ -44,19 +50,6 @@ class AcknowledgementCampaign(ScopedModel):
     )
     message = models.TextField(_("Message"), blank=True, default="")
     statement = models.CharField(_("Statement"), max_length=500, default=default_statement)
-    due_date = models.DateField(_("Due date"))
-    launched_at = models.DateTimeField(_("Launched at"), null=True, blank=True, editable=False)
-    closed_at = models.DateTimeField(_("Closed at"), null=True, blank=True, editable=False)
-    audience_users = models.ManyToManyField(
-        settings.AUTH_USER_MODEL, blank=True, related_name="acknowledgement_campaigns",
-        verbose_name=_("Users"),
-    )
-    audience_groups = models.ManyToManyField(
-        "accounts.Group", blank=True, related_name="acknowledgement_campaigns", verbose_name=_("Groups"),
-    )
-    audience_roles = models.ManyToManyField(
-        "context.Role", blank=True, related_name="acknowledgement_campaigns", verbose_name=_("Roles"),
-    )
     history = HistoricalRecords()
 
     # What a campaign needs before it is launched (core/completeness.py). The
@@ -80,12 +73,6 @@ class AcknowledgementCampaign(ScopedModel):
     def get_absolute_url(self):
         return reverse("documents:acknowledgementcampaign-detail", args=[self.pk])
 
-    def has_audience(self):
-        """Whether somebody is named : users, groups or roles."""
-        return (
-            self.audience_users.exists() or self.audience_groups.exists() or self.audience_roles.exists()
-        )
-
     def adopt_document_audience(self):
         """A new campaign with no audience takes the roles its document is
         addressed to (``Policy.applies_to_roles``) : the page shows them, and
@@ -102,63 +89,12 @@ class AcknowledgementCampaign(ScopedModel):
     def workflow_perm_namespace(self):
         return "documents.acknowledgement"
 
-    # --- Audience (RG-DOC-15) ---------------------------------------------
+    # --- Audience (RG-DOC-15, the engine) ---------------------------------
 
-    def resolve_audience(self):
-        """Active users named, members of the groups, assignees of the roles."""
-        User = get_user_model()
-        ids = set(self.audience_users.values_list("pk", flat=True))
-        for group in self.audience_groups.all():
-            ids |= set(group.users.values_list("pk", flat=True))
-        for role in self.audience_roles.all():
-            ids |= set(role.assigned_users.values_list("pk", flat=True))
-        return User.objects.filter(pk__in=ids, is_active=True)
+    def notify_requested(self, rows):
+        from documents.notifications import notify_acknowledgement_requested
 
-    def _create_rows(self, users):
-        from documents.models.acknowledgement import PolicyAcknowledgement
-
-        existing = set(self.acknowledgements.values_list("user_id", flat=True))
-        rows = [PolicyAcknowledgement(campaign=self, user=u) for u in users if u.pk not in existing]
-        # With history, so each row's creation is in its own audit trail.
-        from simple_history.utils import bulk_create_with_history
-
-        bulk_create_with_history(rows, PolicyAcknowledgement)
-        return rows
-
-    def add_newcomers(self, user):
-        """Re-resolve the audience of a running campaign and add the missing rows."""
-        from core.lifecycle import DomainRefusalError
-
-        if self.workflow_state != CAMPAIGN_RUNNING:
-            raise DomainRefusalError(_("Newcomers can only be added to a running campaign."))
-        rows = self._create_rows(self.resolve_audience())
-        if rows:
-            self._change_reason = gettext("%(n)d newcomers added") % {"n": len(rows)}
-            self.save()
-            from documents.notifications import notify_acknowledgement_requested
-
-            notify_acknowledgement_requested(self, [r.user for r in rows])
-        return rows
-
-    # --- Progress (RG-DOC-19) ---------------------------------------------
-
-    @property
-    def counts(self):
-        data = {s.value: 0 for s in AcknowledgementStatus}
-        for row in self.acknowledgements.values("status").annotate(n=models.Count("pk")):
-            data[row["status"]] = row["n"]
-        data["total"] = sum(data.values())
-        return data
-
-    @property
-    def completion_rate(self):
-        c = self.counts
-        denominator = c["total"] - c[AcknowledgementStatus.EXCUSED]
-        return round(100 * c[AcknowledgementStatus.ACKNOWLEDGED] / denominator) if denominator else 0
-
-    @property
-    def is_overdue(self):
-        return self.workflow_state == CAMPAIGN_RUNNING and self.due_date < timezone.localdate()
+        notify_acknowledgement_requested(self, [r.user for r in rows])
 
     def statement_for(self):
         version = self.policy_version
@@ -194,13 +130,7 @@ class AcknowledgementCampaign(ScopedModel):
                 self.closed_at = timezone.now()
             result = super().transition_to(target, user, comment=comment, enforce_permission=enforce_permission, save=save)
             if audience is not None:
-                rows = self._create_rows(audience)
-                from documents.notifications import notify_acknowledgement_requested
-
-                notify_acknowledgement_requested(self, [r.user for r in rows])
+                self.launch_rows(audience)
             if target == CAMPAIGN_CLOSED:
-                # One save per row (not a bulk update) so each expiry is in the
-                # row's history.
-                for row in self.acknowledgements.filter(status=AcknowledgementStatus.PENDING):
-                    row.expire()
+                self.expire_pending_rows()
         return result
