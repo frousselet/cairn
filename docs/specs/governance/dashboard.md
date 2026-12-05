@@ -40,6 +40,30 @@ work is done.
   and the overall compliance shows no rate (and no red) before a framework is
   followed.
 
+## Scope tenancy
+
+Every figure, list and matrix of the dashboard holds the records of the
+reader's scopes alone, on the page (`GeneralDashboardView`), in its live
+refresh (`DashboardConsumer`) and in the indicator partials, through the one
+resolver of `core/scoping.py` : a record filed under the scopes of its parent
+(a risk under its assessment, a requirement under its framework, a dependency
+under its asset) is restricted like the others. A superuser, and a member of a
+group that allows every scope, read the whole instance.
+
+- **Single points of failure** are detected on the whole dependency graph (a
+  dependency is the only way to an asset or not whatever the reader reaches),
+  and only the flagged dependencies the reader reaches are counted
+  (`reachable_spof_detail`).
+- **The risk matrices** are drawn on criteria the reader reaches or that one of
+  their risk assessments names (`dashboard_risk_criteria`) : the default one
+  first, then a validated one, else the generic 5x5 matrix.
+- **An indicator** is offered, and its widget filled, only when the reader
+  reaches it : an indicator placed on the dashboard and since moved out of
+  reach leaves its widget empty.
+- Instance-wide on purpose : the first steps (they describe the instance, see
+  above) and the count of supplier types (a configuration catalogue filed under
+  no scope).
+
 ## Layout model
 
 The dashboard has **two zones**: a **main area** (normal width, directly below
