@@ -6,7 +6,7 @@
 
 Cairn does not use Django's per-model `add`/`change`/`delete` permissions. It declares its own flat codenames shaped `module.feature.action`, and every web view, REST endpoint and MCP tool is gated on one of them.
 
-There are **352 permissions** across **11 modules**. They are created by a data migration from the registry below, so adding an entry there and migrating is the whole of adding a permission.
+There are **372 permissions** across **12 modules**. They are created by a data migration from the registry below, so adding an entry there and migrating is the whole of adding a permission.
 
 ## Actions
 
@@ -127,6 +127,15 @@ There are **352 permissions** across **11 modules**. They are created by a data 
 | `control` | Controls | `controls.control.create`, `controls.control.read`, `controls.control.update`, `controls.control.delete`, `controls.control.approve` |
 | `test` | Control tests | `controls.test.create`, `controls.test.read`, `controls.test.update`, `controls.test.delete`, `controls.test.approve` |
 
+## Business continuity (`continuity`)
+
+| Feature | Label | Codenames |
+| --- | --- | --- |
+| `bia` | Business impact analyses | `continuity.bia.create`, `continuity.bia.read`, `continuity.bia.update`, `continuity.bia.delete`, `continuity.bia.approve` |
+| `plan` | Continuity plans | `continuity.plan.create`, `continuity.plan.read`, `continuity.plan.update`, `continuity.plan.delete`, `continuity.plan.approve` |
+| `exercise` | Continuity exercises | `continuity.exercise.create`, `continuity.exercise.read`, `continuity.exercise.update`, `continuity.exercise.delete`, `continuity.exercise.approve` |
+| `activation` | Plan activations | `continuity.activation.create`, `continuity.activation.read`, `continuity.activation.update`, `continuity.activation.delete`, `continuity.activation.approve` |
+
 ## Reports (`reports`)
 
 | Feature | Label | Codenames |
@@ -168,9 +177,9 @@ Six groups ship with the platform and are kept in sync by the same data migratio
 
 | Group | Permissions | Description |
 | --- | --- | --- |
-| Super Administrateur | 352 | Full technical administration of the platform. All permissions. |
-| Administrateur | 351 | Full functional administration. All permissions except Django admin access. |
-| RSSI / DPO | 280 | GRC system steering. Read, create, update, approve. No deletion or system configuration. |
-| Auditeur | 82 | Platform consultation and audit. Read-only access to all modules. |
-| Contributeur | 200 | GRC content contribution. Read, create, update. No deletion or system access. |
-| Lecteur | 73 | Read-only access. Read on all modules except system. |
+| Super Administrateur | 372 | Full technical administration of the platform. All permissions. |
+| Administrateur | 371 | Full functional administration. All permissions except Django admin access. |
+| RSSI / DPO | 296 | GRC system steering. Read, create, update, approve. No deletion or system configuration. |
+| Auditeur | 86 | Platform consultation and audit. Read-only access to all modules. |
+| Contributeur | 212 | GRC content contribution. Read, create, update. No deletion or system access. |
+| Lecteur | 77 | Read-only access. Read on all modules except system. |

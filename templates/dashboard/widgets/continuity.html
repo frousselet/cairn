@@ -1,0 +1,126 @@
+{% load i18n ui workflow_tags %}
+{% comment %}
+Widget: continuity (module 10, README §8). The plans activated now come
+first, then the active plans whose recovery time exceeds a covered RTO
+(RG-BCM-10) and those whose exercise is overdue (RG-BCM-13). Hidden via
+has_data while no plan is active and no activation runs.
+
+Expects `continuity_active_activations`, `continuity_rto_not_met`,
+`continuity_exercise_overdue` (rows of {plan, days_late}) and
+`continuity_active_plan_count`, set by GeneralDashboardView through
+`continuity.integrations.continuity_dashboard_context()`, already
+scope-filtered and permission-gated.
+{% endcomment %}
+<div class="card h-100">
+  <div class="card-body">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+      <h2 class="card-title mb-0"><i class="bi bi-life-preserver me-1 text-accent" aria-hidden="true"></i> {% trans "Business continuity" %}</h2>
+      <a href="{% url 'continuity:plan-list' %}" class="upcoming-toggle">{% trans "Continuity plans" %}</a>
+    </div>
+
+    <div class="bcmw-stats mb-3">
+      <a class="bcmw-stat{% if continuity_active_activations %} bcmw-stat--late{% endif %}" href="{% url 'continuity:activation-list' %}">
+        <span class="bcmw-stat__value">{{ continuity_active_activations|length }}</span>
+        <span class="bcmw-stat__label">{% trans "Activated now" %}</span>
+      </a>
+      <a class="bcmw-stat" href="{% url 'continuity:plan-list' %}">
+        <span class="bcmw-stat__value">{{ continuity_active_plan_count }}</span>
+        <span class="bcmw-stat__label">{% trans "Active plans" %}</span>
+      </a>
+      <a class="bcmw-stat{% if continuity_rto_not_met %} bcmw-stat--gap{% endif %}" href="{% url 'continuity:plan-list' %}">
+        <span class="bcmw-stat__value">{{ continuity_rto_not_met|length }}</span>
+        <span class="bcmw-stat__label">{% trans "Recovery time objective not met" %}</span>
+      </a>
+      <a class="bcmw-stat{% if continuity_exercise_overdue %} bcmw-stat--late{% endif %}" href="{% url 'continuity:plan-list' %}">
+        <span class="bcmw-stat__value">{{ continuity_exercise_overdue|length }}</span>
+        <span class="bcmw-stat__label">{% trans "Exercises overdue" %}</span>
+      </a>
+    </div>
+
+    {% if continuity_active_activations or continuity_rto_not_met or continuity_exercise_overdue %}
+    <ul class="bcmw-list">
+      {% for activation in continuity_active_activations %}
+      <li>
+        <a href="{% url 'continuity:activation-detail' activation.pk %}" class="bcmw-item bcmw-item--danger">
+          <span class="bcmw-item__head">
+            <span class="bcmw-item__name" title="{{ activation.plan.name }}">{{ activation.plan.name }}</span>
+            <span class="flex-shrink-0">{% workflow_badge activation %}</span>
+          </span>
+          <span class="bcmw-item__meta">
+            <span class="ref">{{ activation.reference }}</span>
+            <span class="text-nowrap" title="{% trans 'Activated at' %}"><i class="bi bi-clock" aria-hidden="true"></i> {{ activation.activated_at|date:"SHORT_DATETIME_FORMAT" }}</span>
+            {% if activation.incident %}<span class="bcmw-item__owner">{{ activation.incident.reference }}</span>{% endif %}
+          </span>
+        </a>
+      </li>
+      {% endfor %}
+      {% for plan in continuity_rto_not_met %}
+      <li>
+        <a href="{% url 'continuity:plan-detail' plan.pk %}" class="bcmw-item bcmw-item--warning">
+          <span class="bcmw-item__head">
+            <span class="bcmw-item__name" title="{{ plan.name }}">{{ plan.name }}</span>
+            <span class="badge-dot warning flex-shrink-0 text-nowrap">{% trans "Recovery time objective not met" %}</span>
+          </span>
+          <span class="bcmw-item__meta">
+            <span class="ref">{{ plan.reference }}</span>
+            {% if plan.owner %}<span class="bcmw-item__owner">{{ plan.owner.display_name }}</span>{% endif %}
+          </span>
+        </a>
+      </li>
+      {% endfor %}
+      {% for row in continuity_exercise_overdue %}
+      <li>
+        <a href="{% url 'continuity:plan-detail' row.plan.pk %}" class="bcmw-item bcmw-item--danger">
+          <span class="bcmw-item__head">
+            <span class="bcmw-item__name" title="{{ row.plan.name }}">{{ row.plan.name }}</span>
+            <span class="badge-dot danger flex-shrink-0 text-nowrap">{% blocktrans count days=row.days_late %}Late by {{ days }} day{% plural %}Late by {{ days }} days{% endblocktrans %}</span>
+          </span>
+          <span class="bcmw-item__meta">
+            <span class="ref">{{ row.plan.reference }}</span>
+            <span>{% trans "Exercise overdue" %}</span>
+            {% if row.plan.owner %}<span class="bcmw-item__owner">{{ row.plan.owner.display_name }}</span>{% endif %}
+          </span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="text-muted small mb-0">{% trans "No plan activated, no recovery time above its RTO and no exercise overdue." %}</p>
+    {% endif %}
+  </div>
+</div>
+<style>
+  .bcmw-stats { display:flex; flex-wrap:wrap; gap:.5rem; }
+  .bcmw-stat {
+    display:flex; align-items:baseline; gap:.375rem; padding:.375rem .625rem;
+    border-radius:var(--radius-sm); background:var(--surface-subtle);
+    border:1px solid var(--border-light); text-decoration:none; color:inherit;
+    transition:border-color .15s var(--ease-out), background-color .15s var(--ease-out);
+  }
+  .bcmw-stat:hover { border-color:var(--accent); background:var(--accent-soft); color:inherit; }
+  .bcmw-stat__value { font-size:1.125rem; font-weight:700; font-variant-numeric:tabular-nums; color:var(--text-primary); line-height:1; }
+  .bcmw-stat__label { font-size:.6875rem; color:var(--text-muted); }
+  .bcmw-stat--late .bcmw-stat__value { color:var(--danger-text); }
+  .bcmw-stat--gap .bcmw-stat__value { color:var(--warning-text); }
+  .bcmw-list { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(16rem, 1fr)); gap:.5rem; }
+  .bcmw-item {
+    display:flex; flex-direction:column; gap:.375rem; padding:.625rem .875rem;
+    border-radius:var(--radius-sm); background:var(--surface-raised);
+    border:1px solid var(--border-light); border-left:3px solid var(--border-light);
+    text-decoration:none; color:inherit;
+    transition:border-color .2s var(--ease-out), background-color .2s var(--ease-out);
+  }
+  .bcmw-item--danger { border-left-color:var(--danger); }
+  .bcmw-item--warning { border-left-color:var(--warning); }
+  .bcmw-item:hover { border-color:var(--accent); background:var(--accent-soft); color:inherit; }
+  .bcmw-item__head { display:flex; align-items:flex-start; justify-content:space-between; gap:.5rem; min-width:0; }
+  .bcmw-item__name { font-size:.875rem; font-weight:600; color:var(--text-primary); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
+  .bcmw-item__meta { display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; font-size:.6875rem; color:var(--text-muted); min-width:0; }
+  .bcmw-item__owner { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; max-width:100%; }
+  @media (prefers-reduced-motion: reduce) {
+    .bcmw-stat, .bcmw-item { transition:none; }
+  }
+  @media (max-width: 575.98px) {
+    .bcmw-item__head { flex-direction:column; align-items:flex-start; }
+  }
+</style>

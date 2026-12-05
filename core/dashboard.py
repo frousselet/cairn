@@ -169,6 +169,7 @@ CATEGORY_INCIDENTS = _("Incidents")
 CATEGORY_DOCUMENTS = _("Documents")
 CATEGORY_TRAINING = _("Training")
 CATEGORY_CONTROLS = _("Controls")
+CATEGORY_CONTINUITY = _("Business continuity")
 CATEGORY_LAYOUT = _("Layout")
 
 
@@ -418,6 +419,20 @@ DASHBOARD_WIDGETS: list[DashboardWidget] = [
         description=_(
             "Implemented controls and their effective rate, the control tests"
             " overdue, and the failed runs still awaiting a finding."
+        ),
+    ),
+    DashboardWidget(
+        id="continuity",
+        title=_("Business continuity"),
+        icon="life-preserver",
+        template="dashboard/widgets/continuity.html",
+        category=CATEGORY_CONTINUITY,
+        sizes=("2x2", "2x3", "3x2", "4x2"),
+        default_size="2x2",
+        default_order=69,
+        description=_(
+            "The plans activated now, the active plans whose recovery time exceeds"
+            " a covered RTO, and those whose exercise is overdue."
         ),
     ),
     DashboardWidget(

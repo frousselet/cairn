@@ -258,6 +258,7 @@ class FindingSource(models.TextChoices):
     MONITORING = "monitoring", pgettext_lazy("finding source", "Monitoring")
     COMPLAINT = "complaint", pgettext_lazy("finding source", "Complaint")
     CONTROL_TEST = "control_test", pgettext_lazy("finding source", "Control test")
+    CONTINUITY_EXERCISE = "continuity_exercise", pgettext_lazy("finding source", "Continuity exercise")
 
 
 class EffectivenessVerdict(models.TextChoices):

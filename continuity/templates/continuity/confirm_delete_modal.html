@@ -1,0 +1,10 @@
+{% extends delete_shell|default:"includes/confirm_delete_modal.html" %}
+{% load i18n %}
+{% comment %}
+  Delete a record of the continuity module. An analysis, a plan or an exercise
+  is deletable in its draft step only; an entry or a recovery step while its
+  parent is a draft. Anything else goes through its lifecycle, which keeps
+  its history.
+{% endcomment %}
+{% block delete_title %}{% trans "Delete" %}{% endblock %}
+{% block delete_message %}{% blocktrans with name=object %}Are you sure you want to delete <strong>{{ name }}</strong>?{% endblocktrans %}{% endblock %}

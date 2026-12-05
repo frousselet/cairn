@@ -15,9 +15,10 @@ scheduled the data silently ages instead of failing loudly.
 | `documents_sweep` | Sends the document review reminders (due within 30 days, overdue) and the acknowledgement reminders (7 days before a campaign's due date and the day after it), each once | Daily |
 | `controls_sweep` | Sends the control test reminders (due within 14 days once per cycle, overdue once then every 7 days) and recomputes the derived effectiveness of every planned or implemented control | Daily |
 | `training_sweep` | Sends the training reminders (7 days before a campaign's due date and the day after it) and tells each person whose required competency expires within 60 days, with the competency owner in copy, once per completion | Daily |
+| `continuity_sweep` | Sends the continuity reminders : exercises due within 30 days once per cycle, exercises overdue and impact analyses past their review date once then every 7 days | Daily |
 | `rebuild_semantic_index` | Refreshes the Ask Cairn requirement embeddings | Daily, only if semantic search is on |
 
-The lifecycle commands, `documents_sweep`, `controls_sweep` and `training_sweep` accept `--dry-run`.
+The lifecycle commands, `documents_sweep`, `controls_sweep`, `training_sweep` and `continuity_sweep` accept `--dry-run`.
 
 ```cron
 # /etc/cron.d/cairn
@@ -26,6 +27,7 @@ The lifecycle commands, `documents_sweep`, `controls_sweep` and `training_sweep`
 22 2 * * * cd /opt/cairn && docker compose exec -T web python manage.py documents_sweep
 23 2 * * * cd /opt/cairn && docker compose exec -T web python manage.py controls_sweep
 24 2 * * * cd /opt/cairn && docker compose exec -T web python manage.py training_sweep
+26 2 * * * cd /opt/cairn && docker compose exec -T web python manage.py continuity_sweep
 25 2 * * * cd /opt/cairn && docker compose exec -T web python manage.py rebuild_semantic_index
 ```
 

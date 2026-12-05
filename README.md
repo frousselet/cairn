@@ -39,6 +39,7 @@ the image carries. See the [installation guide](docs/technical/installation.md).
 | **Documents** | Policies, procedures, standards and charters : approved versions with one in force at a time, review reminders, and acknowledgement campaigns kept as evidence |
 | **Controls** | The security controls the organisation operates, linked to requirements, risks and assets, with effectiveness derived from independently validated test runs and their evidence, feeding the Statement of Applicability |
 | **Training** | Training courses with their validity, the competencies each role or group must hold, training campaigns completed by the trainer, by the person or by a CSV import, and a competency matrix of who is up to date |
+| **Business continuity** | Impact analyses with recovery objectives (MTD, RTO, RPO), continuity plans with recovery steps checked against those objectives, exercises, and plan activations with their log |
 | **Trust Center** | A public, curated page for your security posture, optionally on its own domain |
 | **Steering** | A configurable widget dashboard, a unified tasks board, management reviews, and PDF / DOCX / PPTX / XLSX reports |
 

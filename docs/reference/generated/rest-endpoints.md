@@ -6,7 +6,7 @@
 
 The complete route table under `/api/v1/`. Authentication, pagination, filtering and the error contract are documented in [../rest-api.md](../rest-api.md); the field-level contract of each resource is in its [specification](../../specs/README.md).
 
-**504 routes** are published across **27 groups**. Every route also answers at a `.<format>` suffix (`.json`, `.api`), which is omitted here.
+**527 routes** are published across **28 groups**. Every route also answers at a `.<format>` suffix (`.json`, `.api`), which is omitted here.
 
 ## Groups
 
@@ -20,6 +20,7 @@ The complete route table under `/api/v1/`. Authentication, pagination, filtering
 | [`company-settings`](#company-settings) | 1 |
 | [`compliance`](#compliance) | 36 |
 | [`context`](#context) | 68 |
+| [`continuity`](#continuity) | 23 |
 | [`controls`](#controls) | 18 |
 | [`dashboard-layout`](#dashboard-layout) | 1 |
 | [`dependencies`](#dependencies) | 1 |
@@ -266,6 +267,34 @@ The complete route table under `/api/v1/`. Authentication, pagination, filtering
 | `/api/v1/context/swot-analyses/<uuid:analysis_pk>/strategies/reorder/` | PATCH | `context.api.views.SwotStrategyViewSet` | `swot-strategies-reorder` |
 | `/api/v1/context/tags/` | GET, POST | `context.api.views.TagViewSet` | `tag-list` |
 | `/api/v1/context/tags/<pk>/` | DELETE, GET, PATCH, PUT | `context.api.views.TagViewSet` | `tag-detail` |
+
+## continuity
+
+| Path | Methods | View | URL name |
+| --- | --- | --- | --- |
+| `/api/v1/continuity/` | GET, OPTIONS | `rest_framework.routers.APIRootView` | `api-root` |
+| `/api/v1/continuity/activations/` | GET, POST | `continuity.api.views.PlanActivationViewSet` | `planactivation-list` |
+| `/api/v1/continuity/activations/<pk>/` | GET | `continuity.api.views.PlanActivationViewSet` | `planactivation-detail` |
+| `/api/v1/continuity/activations/<pk>/history/` | GET | `continuity.api.views.PlanActivationViewSet` | `planactivation-history` |
+| `/api/v1/continuity/activations/<pk>/log/` | GET, POST | `continuity.api.views.PlanActivationViewSet` | `planactivation-log` |
+| `/api/v1/continuity/activations/<pk>/transition/` | GET, POST | `continuity.api.views.PlanActivationViewSet` | `planactivation-transition` |
+| `/api/v1/continuity/analyses/` | GET, POST | `continuity.api.views.BusinessImpactAnalysisViewSet` | `businessimpactanalysis-list` |
+| `/api/v1/continuity/analyses/<pk>/` | DELETE, GET, PATCH, PUT | `continuity.api.views.BusinessImpactAnalysisViewSet` | `businessimpactanalysis-detail` |
+| `/api/v1/continuity/analyses/<pk>/history/` | GET | `continuity.api.views.BusinessImpactAnalysisViewSet` | `businessimpactanalysis-history` |
+| `/api/v1/continuity/analyses/<pk>/transition/` | GET, POST | `continuity.api.views.BusinessImpactAnalysisViewSet` | `businessimpactanalysis-transition` |
+| `/api/v1/continuity/bia-entries/` | GET, POST | `continuity.api.views.BiaEntryViewSet` | `biaentry-list` |
+| `/api/v1/continuity/bia-entries/<pk>/` | DELETE, GET, PATCH, PUT | `continuity.api.views.BiaEntryViewSet` | `biaentry-detail` |
+| `/api/v1/continuity/exercises/` | GET, POST | `continuity.api.views.ContinuityExerciseViewSet` | `continuityexercise-list` |
+| `/api/v1/continuity/exercises/<pk>/` | DELETE, GET, PATCH, PUT | `continuity.api.views.ContinuityExerciseViewSet` | `continuityexercise-detail` |
+| `/api/v1/continuity/exercises/<pk>/history/` | GET | `continuity.api.views.ContinuityExerciseViewSet` | `continuityexercise-history` |
+| `/api/v1/continuity/exercises/<pk>/raise-finding/` | POST | `continuity.api.views.ContinuityExerciseViewSet` | `continuityexercise-raise-finding` |
+| `/api/v1/continuity/exercises/<pk>/transition/` | GET, POST | `continuity.api.views.ContinuityExerciseViewSet` | `continuityexercise-transition` |
+| `/api/v1/continuity/plans/` | GET, POST | `continuity.api.views.ContinuityPlanViewSet` | `continuityplan-list` |
+| `/api/v1/continuity/plans/<pk>/` | DELETE, GET, PATCH, PUT | `continuity.api.views.ContinuityPlanViewSet` | `continuityplan-detail` |
+| `/api/v1/continuity/plans/<pk>/history/` | GET | `continuity.api.views.ContinuityPlanViewSet` | `continuityplan-history` |
+| `/api/v1/continuity/plans/<pk>/transition/` | GET, POST | `continuity.api.views.ContinuityPlanViewSet` | `continuityplan-transition` |
+| `/api/v1/continuity/recovery-steps/` | GET, POST | `continuity.api.views.RecoveryStepViewSet` | `recoverystep-list` |
+| `/api/v1/continuity/recovery-steps/<pk>/` | DELETE, GET, PATCH, PUT | `continuity.api.views.RecoveryStepViewSet` | `recoverystep-detail` |
 
 ## controls
 

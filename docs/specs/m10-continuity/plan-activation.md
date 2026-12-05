@@ -6,7 +6,7 @@ A real use of a [plan](continuity-plan.md), declared from the plan or from an in
 
 File: `continuity/models/activation.py`
 
-`BaseModel` : `reference` (prefix **`BCAC`**), history; scopes through `plan__scopes`. `LIFECYCLE_NAME = "plan_activation"` (initial step `active`). `workflow_perm_namespace = "continuity.activation"`.
+`BaseModel` : `reference` (prefix **`BCAC`**), history; scopes through `plan__scopes`. `LIFECYCLE_NAME = "plan_activation"` (initial step `draft`, crossed to `active` at creation). `workflow_perm_namespace = "continuity.activation"`.
 
 ## Fields
 

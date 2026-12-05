@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load i18n ui help_tags table_tags accounts_tags %}
+
+{% comment %}
+Every exercise of a continuity plan (ISO 22301 clause 8.5), planned or conducted, with its outcome.
+The list view answers its own HTMX table refresh (no table-body route).
+{% endcomment %}
+
+{% block title %}{% trans "Exercises" %} - Cairn{% endblock %}
+
+{% block content %}
+{% has_perm "continuity.exercise.create" as can_create %}
+{% page_header _("Exercises") nav="continuity:exercise-list" accent="continuity" %}
+  {% if can_create %}
+  <a href="{% url 'continuity:exercise-create' %}" class="btn btn-primary" hx-get="{% url 'continuity:exercise-create' %}" hx-target="#drawer-form-content" hx-swap="innerHTML"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>{% trans "New exercise" %}</a>
+  {% endif %}
+{% endpage_header %}
+{% help_modal "continuity.exercise_list" %}
+
+<div class="list-layout">
+  <div class="list-main">
+    <div class="card">
+      {% include "includes/list_toolbar.html" %}
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              {% sortable_th "reference" "Ref." col="reference" %}
+              {% sortable_th "name" "Name" col="name" %}
+              {% sortable_th "plan" "Continuity plan" col="plan" %}
+              {% sortable_th "type" "Type" col="type" %}
+              {% sortable_th "scheduled_on" "Scheduled on" col="scheduled_on" %}
+              {% sortable_th "outcome" "Outcome" col="outcome" %}
+              {% sortable_th "status" "Status" col="status" %}
+              <th class="text-end" data-col="actions">{% trans "Actions" %}</th>
+            </tr>
+          </thead>
+          <tbody id="item-table-body"
+                 hx-get="{{ request.path }}"
+                 hx-trigger="refreshTable"
+                 hx-include=".list-filter-form"
+                 hx-swap="innerHTML swap:0.12s">
+            {% include "continuity/exercise_table_body.html" %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    {% include "includes/pagination.html" %}
+  </div>
+  <aside class="list-rail list-rail--kpi">
+    {% include "includes/list_rail_kpis.html" %}
+  </aside>
+</div>
+
+{% include "includes/list_filter_offcanvas.html" with filter_list_url=request.path %}
+{% endblock %}

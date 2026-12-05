@@ -8,7 +8,7 @@ Cairn's MCP server exposes the whole platform to AI assistants and scripts over 
 
 Transport, authentication and client setup are in [../mcp-server.md](../mcp-server.md).
 
-**861 tools** are registered, across **12 modules**. Most entities carry the same surface : `list_*`, `get_*`, `create_*`, `batch_create_*`, `update_*`, `delete_*`, plus `*_transition`, `*_allowed_transitions` and `*_history` when the entity runs a lifecycle.
+**906 tools** are registered, across **13 modules**. Most entities carry the same surface : `list_*`, `get_*`, `create_*`, `batch_create_*`, `update_*`, `delete_*`, plus `*_transition`, `*_allowed_transitions` and `*_history` when the entity runs a lifecycle.
 
 ## Modules
 
@@ -17,6 +17,7 @@ Transport, authentication and client setup are in [../mcp-server.md](../mcp-serv
 | Assets | 138 | [mcp-tools-assets.md](mcp-tools-assets.md) |
 | Compliance | 64 | [mcp-tools-compliance.md](mcp-tools-compliance.md) |
 | Governance and context | 130 | [mcp-tools-context.md](mcp-tools-context.md) |
+| Business continuity | 45 | [mcp-tools-continuity.md](mcp-tools-continuity.md) |
 | Controls | 34 | [mcp-tools-controls.md](mcp-tools-controls.md) |
 | Documents | 33 | [mcp-tools-documents.md](mcp-tools-documents.md) |
 | General | 23 | [mcp-tools-general.md](mcp-tools-general.md) |
@@ -374,6 +375,56 @@ Transport, authentication and client setup are in [../mcp-server.md](../mcp-serv
 | `update_swot_item` | `context.swot.update` | Update an existing swot item |
 | `update_swot_strategy` | `context.swot.update` | Update an existing swot strategy |
 
+## Business continuity
+
+| Tool | Permission | Description |
+| --- | --- | --- |
+| `activate_continuity_plan` | `continuity.activation.create` | Activate an active continuity plan (RG-BCM-16) : opens the activation log and notifies the plan owner and the users of the steps' roles (RG-BCM-19). A plan has at most one active activation. |
+| `add_activation_log_entry` | `continuity.activation.update` | Append a line to the log of an active activation (RG-BCM-17). Give step_id to mark a recovery step reached, once. The log is never edited. |
+| `add_bia_entry` | `continuity.bia.update` | Add an entry to a draft business impact analysis : one activity or one essential asset (RG-BCM-01), its impact scores, MTD, RTO, RPO and dependencies. Requires continuity.bia.update : an entry is part of its analysis. |
+| `add_recovery_step` | `continuity.plan.update` | Add a recovery step to a draft plan (RG-BCM-07, RG-BCM-08). Target times grow with the order. Requires continuity.plan.update. |
+| `business_impact_analysis_allowed_transitions` | `continuity.bia.read` | List the lifecycle transitions the caller may perform on a business impact analysis from its current state. |
+| `continuity_exercise_allowed_transitions` | `continuity.exercise.read` | List the lifecycle transitions the caller may perform on a continuity exercise from its current state. |
+| `continuity_plan_allowed_transitions` | `continuity.plan.read` | List the lifecycle transitions the caller may perform on a continuity plan from its current state. |
+| `create_business_impact_analysis` | `continuity.bia.create` | Create a draft business impact analysis. Only the name is required; add its entries with add_bia_entry, then submit it with transition_business_impact_analysis(target_state='in_review'). Validating it (target_state='validated') writes the MTD, RTO and RPO of its essential assets (RG-BCM-05). |
+| `create_continuity_exercise` | `continuity.exercise.create` | Plan an exercise of an active plan. Record its results with update_continuity_exercise, then freeze them with transition_continuity_exercise(target_state='conducted'); validating it (target_state='validated') moves the next exercise date of the plan (RG-BCM-13). |
+| `create_continuity_plan` | `continuity.plan.create` | Create a draft continuity plan. The name and the type are required; add its steps with add_recovery_step, then submit it with transition_continuity_plan(target_state='in_review') and approve it (target_state='active'). An active plan is changed by revising it (target_state='draft', comment). |
+| `delete_bia_entry` | `continuity.bia.update` | Remove an entry while its analysis is a draft (RG-BCM-04). |
+| `delete_business_impact_analysis` | `continuity.bia.delete` | Delete a draft business impact analysis and its entries. Past its draft it is archived instead. |
+| `delete_continuity_exercise` | `continuity.exercise.delete` | Delete a planned exercise. Once conducted it is kept; a planned one can also be cancelled. |
+| `delete_continuity_plan` | `continuity.plan.delete` | Delete a draft continuity plan and its steps. Past its draft it is retired instead. |
+| `delete_recovery_step` | `continuity.plan.update` | Remove a recovery step while its plan is a draft (RG-BCM-08). |
+| `get_activation_log` | `continuity.activation.read` | Read the write-once log of an activation, oldest first (RG-BCM-17). |
+| `get_business_impact_analysis` | `continuity.bia.read` | Get a business impact analysis with its figures and what it still needs before it is submitted ('completeness'). List its entries with list_bia_entries(analysis_id=...). |
+| `get_business_impact_analysis_history` | `continuity.bia.read` | Return the change history of a business impact analysis : field changes and lifecycle transitions with their comments. |
+| `get_continuity_exercise` | `continuity.exercise.read` | Get a continuity exercise with its results, whether the objective was met and the finding raised from it. |
+| `get_continuity_exercise_history` | `continuity.exercise.read` | Return the change history of a continuity exercise : field changes and lifecycle transitions with their comments. |
+| `get_continuity_plan` | `continuity.plan.read` | Get a continuity plan with its ordered recovery steps, its coverage, its feasibility and what it still needs before it is submitted ('completeness'). |
+| `get_continuity_plan_history` | `continuity.plan.read` | Return the change history of a continuity plan : field changes and lifecycle transitions with their comments. |
+| `get_plan_activation` | `continuity.activation.read` | Get an activation of a continuity plan. Read its log with get_activation_log. |
+| `get_plan_activation_history` | `continuity.activation.read` | Return the change history of a plan activation : field changes and lifecycle transitions with their comments. |
+| `get_plan_feasibility` | `continuity.plan.read` | Compare the recovery time of a plan (the latest step target, in minutes) with the smallest RTO of the targets it covers in the latest validated analysis (RG-BCM-10). |
+| `list_bia_entries` | `continuity.bia.read` | List the entries of the business impact analyses : target, MTD, RTO, RPO, worst impact and suggested MTD. |
+| `list_business_impact_analyses` | `continuity.bia.read` | List the business impact analyses (BIA) : status, owner, number of entries, validation and review dates. |
+| `list_continuity_exercises` | `continuity.exercise.read` | List the continuity exercises : plan, type, dates, outcome and whether the objective was met. |
+| `list_continuity_plans` | `continuity.plan.read` | List the continuity plans : type, owner, recovery time, next exercise date, exercise overdue and RTO not met flags. |
+| `list_exercise_overdue_plans` | `continuity.plan.read` | List the active plans whose next exercise date has passed (RG-BCM-13). |
+| `list_plan_activations` | `continuity.activation.read` | List the activations of the continuity plans : plan, incident, when, by whom, stand-down and achieved recovery time. |
+| `list_recovery_steps` | `continuity.plan.read` | List the recovery steps of the plans, in order. |
+| `plan_activation_allowed_transitions` | `continuity.activation.read` | List the lifecycle transitions the caller may perform on a plan activation from its current state. |
+| `raise_finding_from_exercise` | `continuity.exercise.approve` | Raise a finding from a validated exercise whose outcome is partial or fail (RG-BCM-15), its lessons learned as the description. Once per exercise. Requires continuity.exercise.approve. |
+| `reorder_recovery_steps` | `continuity.plan.update` | Put the steps of a draft plan in a new order : give every step of the plan, once, first to last. |
+| `stand_down_activation` | `continuity.activation.update` | Stand an activation down (RG-BCM-18) : stamps who and when and the achieved recovery time (activation to the last step reached). |
+| `transition_business_impact_analysis` | `continuity.bia.read` | Change the lifecycle state of a business impact analysis. The transition is checked against its lifecycle : required permission, mandatory comment and the gates of module 10 (what the record still needs). |
+| `transition_continuity_exercise` | `continuity.exercise.read` | Change the lifecycle state of a continuity exercise. The transition is checked against its lifecycle : required permission, mandatory comment and the gates of module 10 (what the record still needs). |
+| `transition_continuity_plan` | `continuity.plan.read` | Change the lifecycle state of a continuity plan. The transition is checked against its lifecycle : required permission, mandatory comment and the gates of module 10 (what the record still needs). |
+| `transition_plan_activation` | `continuity.activation.read` | Change the lifecycle state of a plan activation. The transition is checked against its lifecycle : required permission, mandatory comment and the gates of module 10 (what the record still needs). |
+| `update_bia_entry` | `continuity.bia.update` | Update an entry while its analysis is a draft (RG-BCM-04). |
+| `update_business_impact_analysis` | `continuity.bia.update` | Update a draft business impact analysis (RG-BCM-04). Past its draft it is refused : send it back with transition_business_impact_analysis first. |
+| `update_continuity_exercise` | `continuity.exercise.update` | Update an exercise. Its results are frozen once recorded (RG-BCM-12). |
+| `update_continuity_plan` | `continuity.plan.update` | Update a draft continuity plan (RG-BCM-08). On an active plan only exercise_frequency_months is accepted : revise the plan first. |
+| `update_recovery_step` | `continuity.plan.update` | Update a recovery step while its plan is a draft (RG-BCM-08). |
+
 ## Controls
 
 | Tool | Permission | Description |
@@ -464,7 +515,7 @@ Transport, authentication and client setup are in [../mcp-server.md](../mcp-serv
 | `get_dashboard_layout` | - | Get the currently authenticated user's home-dashboard widget layout (ordered list of {key, id, size, visible, zone, params}) and the catalogue of available widgets with their allowed sizes. `id` is the widget type and `key` is the per-instance id. A size is a 'WxH' tile token: width W in 1..4 quarter-columns (1=1/4 .. 4=full width) by height H in 1..4 fixed row units, e.g. '2x1' or '4x2'. A widget with `multiple: true` (e.g. 'indicator') can appear several times, each instance carrying its own `params` (the indicator widget takes `{indicator: <id>, show_chart: bool}`). |
 | `get_glossary` | - | The vocabulary of the application : each notion under the one name the interface gives it (essential asset, stakeholder, control...), a plain definition, the other names people know it by, and the acronyms spelled out (ISMS, RTO, SPOF...). Use it to speak the words the user sees on screen, and to map a word they use (asset, audit, CIA) to the name the product uses. No permission required : it holds no record. |
 | `get_me` | - | Get information about the currently authenticated user, including capability flags: 'can_override_import_dates' (may set created_at / updated_at on import) and 'can_create_users'. |
-| `help` | - | Get usage documentation for the Cairn MCP server. Call without arguments for the full guide, or with a topic for focused help. Topics: context, assets, compliance, risks, incidents, documents, training, controls, batch, workflow, permissions, examples, users |
+| `help` | - | Get usage documentation for the Cairn MCP server. Call without arguments for the full guide, or with a topic for focused help. Topics: context, assets, compliance, risks, incidents, documents, training, controls, continuity, batch, workflow, permissions, examples, users |
 | `kanban_board` | - | Get the unified To do / Doing / Done board aggregating action plans, treatment actions, audits and risk assessments (read-only) |
 | `list_dependencies` | - | List the third-party open source components this Cairn instance is built on : name, owner (the organisation publishing it), resolved version, official repository URL and what each one is used for. Same registry as the About modal. Optionally filtered by group. |
 | `list_my_pending_acknowledgements` | - | List the documents the authenticated user has been asked to acknowledge and has not yet, soonest deadline first: the campaign, the document and version, the due date, and the exact statement to confirm. Needs no permission: every user sees their own requests. Read the text with get_policy_version(policy_version_id) before acknowledging. |
