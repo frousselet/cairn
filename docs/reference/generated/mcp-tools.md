@@ -8,7 +8,7 @@ Cairn's MCP server exposes the whole platform to AI assistants and scripts over 
 
 Transport, authentication and client setup are in [../mcp-server.md](../mcp-server.md).
 
-**825 tools** are registered, across **11 modules**. Most entities carry the same surface : `list_*`, `get_*`, `create_*`, `batch_create_*`, `update_*`, `delete_*`, plus `*_transition`, `*_allowed_transitions` and `*_history` when the entity runs a lifecycle.
+**861 tools** are registered, across **12 modules**. Most entities carry the same surface : `list_*`, `get_*`, `create_*`, `batch_create_*`, `update_*`, `delete_*`, plus `*_transition`, `*_allowed_transitions` and `*_history` when the entity runs a lifecycle.
 
 ## Modules
 
@@ -19,11 +19,12 @@ Transport, authentication and client setup are in [../mcp-server.md](../mcp-serv
 | Governance and context | 130 | [mcp-tools-context.md](mcp-tools-context.md) |
 | Controls | 34 | [mcp-tools-controls.md](mcp-tools-controls.md) |
 | Documents | 33 | [mcp-tools-documents.md](mcp-tools-documents.md) |
-| General | 20 | [mcp-tools-general.md](mcp-tools-general.md) |
+| General | 23 | [mcp-tools-general.md](mcp-tools-general.md) |
 | Incidents | 103 | [mcp-tools-incidents.md](mcp-tools-incidents.md) |
 | Reports and management review | 19 | [mcp-tools-reports.md](mcp-tools-reports.md) |
 | Risks | 223 | [mcp-tools-risks.md](mcp-tools-risks.md) |
 | System and administration | 19 | [mcp-tools-system.md](mcp-tools-system.md) |
+| Training and awareness | 33 | [mcp-tools-training.md](mcp-tools-training.md) |
 | Trust Center | 42 | [mcp-tools-trust-center.md](mcp-tools-trust-center.md) |
 
 ## Assets
@@ -463,15 +464,18 @@ Transport, authentication and client setup are in [../mcp-server.md](../mcp-serv
 | `get_dashboard_layout` | - | Get the currently authenticated user's home-dashboard widget layout (ordered list of {key, id, size, visible, zone, params}) and the catalogue of available widgets with their allowed sizes. `id` is the widget type and `key` is the per-instance id. A size is a 'WxH' tile token: width W in 1..4 quarter-columns (1=1/4 .. 4=full width) by height H in 1..4 fixed row units, e.g. '2x1' or '4x2'. A widget with `multiple: true` (e.g. 'indicator') can appear several times, each instance carrying its own `params` (the indicator widget takes `{indicator: <id>, show_chart: bool}`). |
 | `get_glossary` | - | The vocabulary of the application : each notion under the one name the interface gives it (essential asset, stakeholder, control...), a plain definition, the other names people know it by, and the acronyms spelled out (ISMS, RTO, SPOF...). Use it to speak the words the user sees on screen, and to map a word they use (asset, audit, CIA) to the name the product uses. No permission required : it holds no record. |
 | `get_me` | - | Get information about the currently authenticated user, including capability flags: 'can_override_import_dates' (may set created_at / updated_at on import) and 'can_create_users'. |
-| `help` | - | Get usage documentation for the Cairn MCP server. Call without arguments for the full guide, or with a topic for focused help. Topics: context, assets, compliance, risks, incidents, documents, controls, batch, workflow, permissions, examples, users |
+| `help` | - | Get usage documentation for the Cairn MCP server. Call without arguments for the full guide, or with a topic for focused help. Topics: context, assets, compliance, risks, incidents, documents, training, controls, batch, workflow, permissions, examples, users |
 | `kanban_board` | - | Get the unified To do / Doing / Done board aggregating action plans, treatment actions, audits and risk assessments (read-only) |
 | `list_dependencies` | - | List the third-party open source components this Cairn instance is built on : name, owner (the organisation publishing it), resolved version, official repository URL and what each one is used for. Same registry as the About modal. Optionally filtered by group. |
 | `list_my_pending_acknowledgements` | - | List the documents the authenticated user has been asked to acknowledge and has not yet, soonest deadline first: the campaign, the document and version, the due date, and the exact statement to confirm. Needs no permission: every user sees their own requests. Read the text with get_policy_version(policy_version_id) before acknowledging. |
+| `list_my_trainings` | - | List the trainings of the authenticated user: the enrolments still to complete (soonest deadline first, with the statement to confirm when the course allows self-attestation), the competencies their roles and groups require with their status and validity, and their last 50 completed, failed, excused or expired enrolments. Needs no permission: every user sees their own. |
 | `list_notifications` | - | List the currently authenticated user's in-app notifications (most recent first), with the unread count. Set unread_only=true to only return unread notifications. |
 | `list_policy_acknowledgements` | - | List acknowledgement rows (one per addressee and campaign): the caller's own rows, plus the rows of the campaigns within their scopes when they hold documents.acknowledgement.read. Rows are write-once evidence and have no update or delete tool. |
 | `list_saved_filters` | - | List the current user's saved list filters (own + shared). Optional view_key (e.g. 'context.issue') narrows to one list. |
+| `list_training_enrolments` | - | List training enrolments (one per person and campaign): the caller's own, plus those of the campaigns within their scopes when they hold training.campaign.read. Enrolments are evidence and have no create, update or delete tool: record_training_completion, self_attest_training, excuse_enrolment and import_training_completions are their only write paths. |
 | `mark_all_notifications_read` | - | Mark all of the authenticated user's unread notifications as read. |
 | `mark_notification_read` | - | Mark one of the authenticated user's notifications as read. |
+| `self_attest_training` | - | Declare, as the authenticated user, that one has completed a training one is enrolled in (RG-TRN-08), when its course allows self-attestation. Records today's date, the confirmed statement and the 'self' channel on a write-once enrolment. Only the addressee can self-attest. Only act on the user's explicit confirmation that they completed it. |
 | `update_dashboard_layout` | - | Replace the currently authenticated user's home-dashboard widget layout. Pass `layout` as an ordered list of {key, id, size, visible, zone, params} instances; use get_dashboard_layout first to discover widget ids, allowed sizes and which widgets are 'multiple'. Give each instance of a 'multiple' widget a distinct key. The payload is sanitised against the registry. |
 | `update_me` | - | Update the currently authenticated user's profile (self-service). Accepts first_name, last_name, phone, language, timezone, theme_preference. |
 
@@ -858,6 +862,44 @@ Transport, authentication and client setup are in [../mcp-server.md](../mcp-serv
 | `transition_mcp_skill` | `system.mcp_skill.read` | Change the lifecycle state of a mcp skill (e.g. draft -> pending -> validated -> archived). The transition is validated against the entity's workflow: required permission, mandatory comment, and side effects (owner notification on submit, validation stamping). |
 | `update_company_settings` | `system.config.update` | Update company settings (name, application name, AI assistant name, address, accent colour, and/or whether the company logo replaces the Cairn logo) |
 | `update_mcp_skill` | `system.mcp_skill.update` | Update an existing mcp skill |
+
+## Training and awareness
+
+| Tool | Permission | Description |
+| --- | --- | --- |
+| `add_training_campaign_newcomers` | `training.campaign.update` | Re-resolve the audience of a running training campaign (RG-TRN-05): creates an enrolment, and sends the request, for every user, group member or role assignee who has none yet. Existing enrolments are never touched. Recorded in the campaign history. |
+| `batch_create_competencys` | `training.competency.create` | Create or upsert multiple competencys in one call (max 500). Non-atomic: valid items are applied even if others fail. Pass 'match_on' (a list of field names, e.g. ["name"]) to make the call idempotent: each item whose match_on values already exist is UPDATED in place instead of duplicated, so a failed import can be safely replayed. Returns per-item status (created / updated / error) with created, updated and error counts. |
+| `batch_create_training_campaigns` | `training.campaign.create` | Create or upsert multiple training campaigns in one call (max 500). Non-atomic: valid items are applied even if others fail. Pass 'match_on' (a list of field names, e.g. ["name"]) to make the call idempotent: each item whose match_on values already exist is UPDATED in place instead of duplicated, so a failed import can be safely replayed. Returns per-item status (created / updated / error) with created, updated and error counts. |
+| `batch_create_training_courses` | `training.course.create` | Create or upsert multiple training courses in one call (max 500). Non-atomic: valid items are applied even if others fail. Pass 'match_on' (a list of field names, e.g. ["name"]) to make the call idempotent: each item whose match_on values already exist is UPDATED in place instead of duplicated, so a failed import can be safely replayed. Returns per-item status (created / updated / error) with created, updated and error counts. |
+| `competency_allowed_transitions` | `training.competency.read` | List the lifecycle transitions the caller may perform on a competency from its current state. |
+| `create_competency` | `training.competency.create` | Create a new competency |
+| `create_training_campaign` | `training.campaign.create` | Create a draft training campaign asking an audience (users, groups, roles) to complete one course by a due date. Nothing is sent until the campaign is launched with transition_training_campaign(target_state='running'), which requires an active course, an audience and a due date not yet past, and resolves the audience once into one enrolment per active person; get_training_campaign lists what is still missing ('completeness'). |
+| `create_training_course` | `training.course.create` | Create a new training course |
+| `delete_competency` | `training.competency.delete` | Delete a competency |
+| `delete_training_campaign` | `training.campaign.delete` | Delete a training campaign |
+| `delete_training_course` | `training.course.delete` | Delete a training course |
+| `excuse_enrolment` | `training.campaign.update` | Excuse a pending training enrolment (a leaver, a long absence) with a mandatory reason (RG-TRN-07). The enrolment leaves the completion rate's denominator and keeps its history; it can never be changed again. |
+| `get_competency` | `training.competency.read` | Get a competency by ID |
+| `get_competency_history` | `training.competency.read` | Return the change history of a competency: field-level diffs, approval events and lifecycle transitions (with comments where recorded) merged into one reverse-chronological timeline. |
+| `get_competency_matrix` | `training.competency.read` | Read the competency matrix (RG-TRN-14, RG-TRN-15): for every active person required to hold an active competency (through their roles or groups), one cell per required competency with its status (up_to_date, expiring within 60 days, expired, missing), the latest valid completion and its end of validity. Only completed enrolments count: a later fail does not remove a valid competency. |
+| `get_training_campaign` | `training.campaign.read` | Get a training campaign by ID |
+| `get_training_campaign_history` | `training.campaign.read` | Return the change history of a training campaign: field-level diffs, approval events and lifecycle transitions (with comments where recorded) merged into one reverse-chronological timeline. |
+| `get_training_campaign_progress` | `training.campaign.read` | Read the progress of a training campaign: enrolments by status (pending, completed, failed, excused, expired, total) and the completion rate, an integer percentage computed as completed / (all enrolments - excused ones) (RG-TRN-11), frozen once the campaign closes. |
+| `get_training_course` | `training.course.read` | Get a training course by ID |
+| `get_training_course_history` | `training.course.read` | Return the change history of a training course: field-level diffs, approval events and lifecycle transitions (with comments where recorded) merged into one reverse-chronological timeline. |
+| `import_training_completions` | `training.campaign.update` | Import completions into a running training campaign from a CSV given as text (RG-TRN-12, RG-TRN-13), for an export of a learning platform or a phishing simulation tool. Columns: email, completed_on (YYYY-MM-DD), optional score (0 to 100) and result (pass / fail). dry_run defaults to true and changes nothing: it reports what each line would do (complete, fail, already_done, unknown_person, not_in_audience, invalid). Call it again with dry_run=false, on the user's confirmation, to apply: only pending enrolments of people in the audience change, each keeping the file name and its SHA-256. |
+| `list_competencys` | `training.competency.read` | List competencys with optional search and filters |
+| `list_training_campaigns` | `training.campaign.read` | List training campaigns with optional search and filters |
+| `list_training_courses` | `training.course.read` | List training courses with optional search and filters |
+| `record_training_completion` | `training.campaign.update` | Record that a person completed a training (RG-TRN-08 to RG-TRN-10), as the trainer or the training manager: the date, an optional score, the 'mcp' channel and the caller as recorder, on a write-once enrolment. A score below the course's pass mark records a fail. The campaign must be running and the enrolment pending; the date can be at most 90 days before the launch and never in the future. |
+| `training_campaign_allowed_transitions` | `training.campaign.read` | List the lifecycle transitions the caller may perform on a training campaign from its current state. |
+| `training_course_allowed_transitions` | `training.course.read` | List the lifecycle transitions the caller may perform on a training course from its current state. |
+| `transition_competency` | `training.competency.read` | Change the lifecycle state of a competency (e.g. draft -> pending -> validated -> archived). The transition is validated against the entity's workflow: required permission, mandatory comment, and side effects (owner notification on submit, validation stamping). |
+| `transition_training_campaign` | `training.campaign.read` | Change the lifecycle state of a training campaign (e.g. draft -> pending -> validated -> archived). The transition is validated against the entity's workflow: required permission, mandatory comment, and side effects (owner notification on submit, validation stamping). |
+| `transition_training_course` | `training.course.read` | Change the lifecycle state of a training course (e.g. draft -> pending -> validated -> archived). The transition is validated against the entity's workflow: required permission, mandatory comment, and side effects (owner notification on submit, validation stamping). |
+| `update_competency` | `training.competency.update` | Update an existing competency |
+| `update_training_campaign` | `training.campaign.update` | Update a training campaign. Everything is editable in draft; once launched, the course and the audience are fixed (RG-TRN-05) and only the name, message, due date, session details, trainer and scopes may change. |
+| `update_training_course` | `training.course.update` | Update an existing training course |
 
 ## Trust Center
 

@@ -4,7 +4,7 @@
 
 # MCP tool parameters : General
 
-Input schemas for the 20 `general` tools. The index of every module is in [mcp-tools.md](mcp-tools.md); a live server answers the same thing authoritatively through the `tools/list` JSON-RPC method.
+Input schemas for the 23 `general` tools. The index of every module is in [mcp-tools.md](mcp-tools.md); a live server answers the same thing authoritatively through the `tools/list` JSON-RPC method.
 
 ## `acknowledge_policy_version`
 
@@ -77,11 +77,11 @@ No parameters.
 
 ## `help`
 
-Get usage documentation for the Cairn MCP server. Call without arguments for the full guide, or with a topic for focused help. Topics: context, assets, compliance, risks, incidents, documents, controls, batch, workflow, permissions, examples, users
+Get usage documentation for the Cairn MCP server. Call without arguments for the full guide, or with a topic for focused help. Topics: context, assets, compliance, risks, incidents, documents, training, controls, batch, workflow, permissions, examples, users
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
-| `topic` | `string` | - | Optional topic: context, assets, compliance, risks, incidents, documents, controls, batch, workflow, permissions, examples, users |
+| `topic` | `string` | - | Optional topic: context, assets, compliance, risks, incidents, documents, training, controls, batch, workflow, permissions, examples, users |
 
 ## `kanban_board`
 
@@ -105,6 +105,12 @@ List the documents the authenticated user has been asked to acknowledge and has 
 | --- | --- | --- | --- |
 | `limit` | `integer` | - | Max items to return (default 25, max 100) |
 | `offset` | `integer` | - | Offset for pagination |
+
+## `list_my_trainings`
+
+List the trainings of the authenticated user: the enrolments still to complete (soonest deadline first, with the statement to confirm when the course allows self-attestation), the competencies their roles and groups require with their status and validity, and their last 50 completed, failed, excused or expired enrolments. Needs no permission: every user sees their own.
+
+No parameters.
 
 ## `list_notifications`
 
@@ -139,6 +145,19 @@ List the current user's saved list filters (own + shared). Optional view_key (e.
 | `offset` | `integer` | - | Offset for pagination |
 | `view_key` | `string` | - | List key, e.g. context.issue |
 
+## `list_training_enrolments`
+
+List training enrolments (one per person and campaign): the caller's own, plus those of the campaigns within their scopes when they hold training.campaign.read. Enrolments are evidence and have no create, update or delete tool: record_training_completion, self_attest_training, excuse_enrolment and import_training_completions are their only write paths.
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| `campaign_id` | `string` | - | Restrict to one campaign. |
+| `course_id` | `string` | - | Restrict to the campaigns of one course. |
+| `user_id` | `string` | - | Restrict to one person. |
+| `status` | `string` | - | Restrict to one status. |
+| `limit` | `integer` | - | Max items to return (default 25, max 100) |
+| `offset` | `integer` | - | Offset for pagination |
+
 ## `mark_all_notifications_read`
 
 Mark all of the authenticated user's unread notifications as read.
@@ -152,6 +171,14 @@ Mark one of the authenticated user's notifications as read.
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
 | `id` | `string` | yes | UUID of the notification |
+
+## `self_attest_training`
+
+Declare, as the authenticated user, that one has completed a training one is enrolled in (RG-TRN-08), when its course allows self-attestation. Records today's date, the confirmed statement and the 'self' channel on a write-once enrolment. Only the addressee can self-attest. Only act on the user's explicit confirmation that they completed it.
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| `enrolment_id` | `string` | yes | UUID of the caller's own pending enrolment, from list_my_trainings. |
 
 ## `update_dashboard_layout`
 

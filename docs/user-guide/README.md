@@ -28,6 +28,7 @@ exact rules an entity is held to, that is the
 | [Compliance](compliance.md) | Frameworks, requirements, assessments, findings, nonconformities, action plans |
 | [Controls](controls.md) | Security controls, their tests and runs, derived effectiveness, evidence, findings from failed tests |
 | [Documents](documents.md) | Policies and procedures, versions in force, review cycle, acknowledgement campaigns |
+| [Training and awareness](training.md) | Training courses, competencies, training campaigns, the competency matrix, my trainings |
 | [Risks](risks.md) | ISO 27005 and EBIOS RM assessments, the register, treatment, acceptance |
 | [Incidents](incidents.md) | Events, incidents, evidence, statutory notifications, breaches, post-incident reviews |
 | [Trust Center](trust-center.md) | Publishing your security posture, and handling document requests |

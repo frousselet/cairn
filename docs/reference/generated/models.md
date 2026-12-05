@@ -8,7 +8,7 @@ Every persisted model in the project, with the platform-wide behaviours it inher
 
 The field-by-field contract of each entity lives in its [specification](../../specs/README.md); this page is the inventory.
 
-**126 models** are registered.
+**130 models** are registered.
 
 ## Inventory
 
@@ -134,6 +134,10 @@ The field-by-field contract of each entity lives in its [specification](../../sp
 | risks | `Threat` | `risks_threat` | `THRT` | `default` | yes | yes | 15 |
 | risks | `TreatmentAction` | `risks_treatmentaction` | - | - | - | - | 10 |
 | risks | `Vulnerability` | `risks_vulnerability` | `VULN` | `vulnerability` | yes | yes | 15 |
+| training | `Competency` | `training_competency` | `CMPT` | `competency` | yes | yes | 10 |
+| training | `TrainingCampaign` | `training_trainingcampaign` | `TRCA` | `training_campaign` | yes | yes | 17 |
+| training | `TrainingCourse` | `training_trainingcourse` | `CRSE` | `training_course` | yes | yes | 19 |
+| training | `TrainingEnrolment` | `training_trainingenrolment` | - | - | - | yes | 17 |
 | trust_center | `DocumentRequest` | `trust_center_documentrequest` | `DREQ` | `trust_center_document_request` | - | yes | 22 |
 | trust_center | `TrustCenterCertification` | `trust_center_trustcentercertification` | `TCCE` | `trust_center_publication` | - | yes | 12 |
 | trust_center | `TrustCenterDocument` | `trust_center_trustcenterdocument` | `TCDO` | `trust_center_publication` | - | yes | 17 |

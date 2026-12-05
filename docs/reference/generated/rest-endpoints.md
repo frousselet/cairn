@@ -6,7 +6,7 @@
 
 The complete route table under `/api/v1/`. Authentication, pagination, filtering and the error contract are documented in [../rest-api.md](../rest-api.md); the field-level contract of each resource is in its [specification](../../specs/README.md).
 
-**478 routes** are published across **26 groups**. Every route also answers at a `.<format>` suffix (`.json`, `.api`), which is omitted here.
+**504 routes** are published across **27 groups**. Every route also answers at a `.<format>` suffix (`.json`, `.api`), which is omitted here.
 
 ## Groups
 
@@ -35,6 +35,7 @@ The complete route table under `/api/v1/`. Authentication, pagination, filtering
 | [`risks`](#risks) | 115 |
 | [`root`](#root) | 2 |
 | [`saved-filters`](#saved-filters) | 2 |
+| [`training`](#training) | 26 |
 | [`trust-center`](#trust-center) | 14 |
 | [`update-check`](#update-check) | 1 |
 | [`users`](#users) | 5 |
@@ -611,6 +612,37 @@ The complete route table under `/api/v1/`. Authentication, pagination, filtering
 | --- | --- | --- | --- |
 | `/api/v1/saved-filters/` | GET, POST | `accounts.api.views.SavedFilterViewSet` | `saved-filter-list` |
 | `/api/v1/saved-filters/<pk>/` | DELETE, GET, PATCH, PUT | `accounts.api.views.SavedFilterViewSet` | `saved-filter-detail` |
+
+## training
+
+| Path | Methods | View | URL name |
+| --- | --- | --- | --- |
+| `/api/v1/training/` | GET, OPTIONS | `rest_framework.routers.APIRootView` | `api-root` |
+| `/api/v1/training/campaigns/` | GET, POST | `training.api.views.TrainingCampaignViewSet` | `trainingcampaign-list` |
+| `/api/v1/training/campaigns/<pk>/` | DELETE, GET, PATCH, PUT | `training.api.views.TrainingCampaignViewSet` | `trainingcampaign-detail` |
+| `/api/v1/training/campaigns/<pk>/add-newcomers/` | POST | `training.api.views.TrainingCampaignViewSet` | `trainingcampaign-add-newcomers` |
+| `/api/v1/training/campaigns/<pk>/history/` | GET | `training.api.views.TrainingCampaignViewSet` | `trainingcampaign-history` |
+| `/api/v1/training/campaigns/<pk>/import/` | POST | `training.api.views.TrainingCampaignViewSet` | `trainingcampaign-import-completions` |
+| `/api/v1/training/campaigns/<pk>/transition/` | GET, POST | `training.api.views.TrainingCampaignViewSet` | `trainingcampaign-transition` |
+| `/api/v1/training/campaigns/batch/` | POST | `training.api.views.TrainingCampaignViewSet` | `trainingcampaign-batch-create` |
+| `/api/v1/training/competencies/` | GET, POST | `training.api.views.CompetencyViewSet` | `competency-list` |
+| `/api/v1/training/competencies/<pk>/` | DELETE, GET, PATCH, PUT | `training.api.views.CompetencyViewSet` | `competency-detail` |
+| `/api/v1/training/competencies/<pk>/history/` | GET | `training.api.views.CompetencyViewSet` | `competency-history` |
+| `/api/v1/training/competencies/<pk>/matrix/` | GET | `training.api.views.CompetencyViewSet` | `competency-matrix` |
+| `/api/v1/training/competencies/<pk>/transition/` | GET, POST | `training.api.views.CompetencyViewSet` | `competency-transition` |
+| `/api/v1/training/competencies/batch/` | POST | `training.api.views.CompetencyViewSet` | `competency-batch-create` |
+| `/api/v1/training/courses/` | GET, POST | `training.api.views.TrainingCourseViewSet` | `trainingcourse-list` |
+| `/api/v1/training/courses/<pk>/` | DELETE, GET, PATCH, PUT | `training.api.views.TrainingCourseViewSet` | `trainingcourse-detail` |
+| `/api/v1/training/courses/<pk>/history/` | GET | `training.api.views.TrainingCourseViewSet` | `trainingcourse-history` |
+| `/api/v1/training/courses/<pk>/transition/` | GET, POST | `training.api.views.TrainingCourseViewSet` | `trainingcourse-transition` |
+| `/api/v1/training/courses/batch/` | POST | `training.api.views.TrainingCourseViewSet` | `trainingcourse-batch-create` |
+| `/api/v1/training/enrolments/` | GET | `training.api.views.TrainingEnrolmentViewSet` | `trainingenrolment-list` |
+| `/api/v1/training/enrolments/<pk>/` | GET | `training.api.views.TrainingEnrolmentViewSet` | `trainingenrolment-detail` |
+| `/api/v1/training/enrolments/<pk>/complete/` | POST | `training.api.views.TrainingEnrolmentViewSet` | `trainingenrolment-complete` |
+| `/api/v1/training/enrolments/<pk>/excuse/` | POST | `training.api.views.TrainingEnrolmentViewSet` | `trainingenrolment-excuse` |
+| `/api/v1/training/enrolments/<pk>/self-attest/` | POST | `training.api.views.TrainingEnrolmentViewSet` | `trainingenrolment-self-attest` |
+| `/api/v1/training/enrolments/mine/` | GET | `training.api.views.TrainingEnrolmentViewSet` | `trainingenrolment-mine` |
+| `/api/v1/training/matrix/` | GET, OPTIONS | `training.api.views.MatrixView` | `matrix` |
 
 ## trust-center
 

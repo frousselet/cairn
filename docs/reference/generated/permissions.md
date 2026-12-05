@@ -6,7 +6,7 @@
 
 Cairn does not use Django's per-model `add`/`change`/`delete` permissions. It declares its own flat codenames shaped `module.feature.action`, and every web view, REST endpoint and MCP tool is gated on one of them.
 
-There are **337 permissions** across **10 modules**. They are created by a data migration from the registry below, so adding an entry there and migrating is the whole of adding a permission.
+There are **352 permissions** across **11 modules**. They are created by a data migration from the registry below, so adding an entry there and migrating is the whole of adding a permission.
 
 ## Actions
 
@@ -112,6 +112,14 @@ There are **337 permissions** across **10 modules**. They are created by a data 
 | `policy` | Documents | `documents.policy.create`, `documents.policy.read`, `documents.policy.update`, `documents.policy.delete`, `documents.policy.approve` |
 | `acknowledgement` | Acknowledgement campaigns | `documents.acknowledgement.create`, `documents.acknowledgement.read`, `documents.acknowledgement.update`, `documents.acknowledgement.delete`, `documents.acknowledgement.approve` |
 
+## Training (`training`)
+
+| Feature | Label | Codenames |
+| --- | --- | --- |
+| `course` | Training courses | `training.course.create`, `training.course.read`, `training.course.update`, `training.course.delete`, `training.course.approve` |
+| `competency` | Competencies | `training.competency.create`, `training.competency.read`, `training.competency.update`, `training.competency.delete`, `training.competency.approve` |
+| `campaign` | Training campaigns | `training.campaign.create`, `training.campaign.read`, `training.campaign.update`, `training.campaign.delete`, `training.campaign.approve` |
+
 ## Controls (`controls`)
 
 | Feature | Label | Codenames |
@@ -160,9 +168,9 @@ Six groups ship with the platform and are kept in sync by the same data migratio
 
 | Group | Permissions | Description |
 | --- | --- | --- |
-| Super Administrateur | 337 | Full technical administration of the platform. All permissions. |
-| Administrateur | 336 | Full functional administration. All permissions except Django admin access. |
-| RSSI / DPO | 268 | GRC system steering. Read, create, update, approve. No deletion or system configuration. |
-| Auditeur | 79 | Platform consultation and audit. Read-only access to all modules. |
-| Contributeur | 191 | GRC content contribution. Read, create, update. No deletion or system access. |
-| Lecteur | 70 | Read-only access. Read on all modules except system. |
+| Super Administrateur | 352 | Full technical administration of the platform. All permissions. |
+| Administrateur | 351 | Full functional administration. All permissions except Django admin access. |
+| RSSI / DPO | 280 | GRC system steering. Read, create, update, approve. No deletion or system configuration. |
+| Auditeur | 82 | Platform consultation and audit. Read-only access to all modules. |
+| Contributeur | 200 | GRC content contribution. Read, create, update. No deletion or system access. |
+| Lecteur | 73 | Read-only access. Read on all modules except system. |

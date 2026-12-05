@@ -14,7 +14,7 @@ Every domain record runs a registered lifecycle. A lifecycle is an ordered set o
 
 The engine is specified in [governance/lifecycle.md](../../specs/governance/lifecycle.md); the governance contract is in [governance/workflow.md](../../specs/governance/workflow.md).
 
-**36 lifecycles** are declared in code. An administrator can override any of them from `/config/lifecycles/`; this page documents the shipped defaults.
+**39 lifecycles** are declared in code. An administrator can override any of them from `/config/lifecycles/`; this page documents the shipped defaults.
 
 ## Summary
 
@@ -23,6 +23,7 @@ The engine is specified in [governance/lifecycle.md](../../specs/governance/life
 | [`acknowledgement_campaign`](#acknowledgement-campaign) | 4 | 4 | graph | `documents.AcknowledgementCampaign` |
 | [`action_plan`](#action-plan) | 10 | 17 | graph | `compliance.ComplianceActionPlan` |
 | [`certificate`](#certificate) | 7 | 7 | graph | `assets.Certificate` |
+| [`competency`](#competency) | 3 | 3 | graph | `training.Competency` |
 | [`compliance_assessment`](#compliance-assessment) | 7 | 8 | graph | `compliance.ComplianceAssessment` |
 | [`contract`](#contract) | 7 | 7 | graph | `assets.Contract` |
 | [`control`](#control) | 4 | 7 | graph | `controls.Control` |
@@ -53,6 +54,8 @@ The engine is specified in [governance/lifecycle.md](../../specs/governance/life
 | [`site`](#site) | 6 | 7 | graph | `context.Site` |
 | [`supplier`](#supplier) | 8 | 10 | cycle | `assets.Supplier` |
 | [`support_asset`](#support-asset) | 8 | 10 | graph | `assets.SupportAsset` |
+| [`training_campaign`](#training-campaign) | 4 | 4 | graph | `training.TrainingCampaign` |
+| [`training_course`](#training-course) | 3 | 3 | graph | `training.TrainingCourse` |
 | [`trust_center_document_request`](#trust-center-document-request) | 5 | 6 | graph | `trust_center.DocumentRequest` |
 | [`trust_center_publication`](#trust-center-publication) | 4 | 6 | graph | `trust_center.TrustCenterCertification`, `trust_center.TrustCenterDocument`, `trust_center.TrustCenterMeasure`, `trust_center.TrustCenterSubprocessor` |
 | [`vulnerability`](#vulnerability) | 7 | 9 | graph | `risks.Vulnerability` |
@@ -147,6 +150,26 @@ Run by `assets.Certificate`.
 | `under_renewal` | `suspended` | Suspend | - | - | - |
 | `under_renewal` | `expired` | Expire | - | - | - |
 | any | `archived` | Archive | - | - | - |
+
+## competency
+
+Run by `training.Competency`.
+
+### Steps
+
+| Code | Label | Kind | In reports | Linkable | Deletable |
+| --- | --- | --- | --- | --- | --- |
+| `draft` | Draft | draft | - | - | yes |
+| `active` | Active | intermediate | yes | yes | - |
+| `archived` | Retired | archived | - | - | - |
+
+### Transitions
+
+| From | To | Label | Comment required | Permission | Restricted to roles |
+| --- | --- | --- | --- | --- | --- |
+| `draft` | `active` | Activate | - | `approve` | - |
+| `active` | `archived` | Retire | yes | `approve` | - |
+| `draft` | `archived` | Retire | yes | `update` | - |
 
 ## compliance_assessment
 
@@ -990,6 +1013,48 @@ Run by `assets.SupportAsset`.
 | `decommissioned` | `disposed` | Dispose | - | - | - |
 | `disposed` | `archived` | Archive | - | - | - |
 | `archived` | `draft` | Restore | - | - | - |
+
+## training_campaign
+
+Run by `training.TrainingCampaign`.
+
+### Steps
+
+| Code | Label | Kind | In reports | Linkable | Deletable |
+| --- | --- | --- | --- | --- | --- |
+| `draft` | Draft | draft | - | - | yes |
+| `running` | Running | intermediate | yes | - | - |
+| `closed` | Closed | intermediate | yes | - | - |
+| `archived` | Archived | archived | - | - | - |
+
+### Transitions
+
+| From | To | Label | Comment required | Permission | Restricted to roles |
+| --- | --- | --- | --- | --- | --- |
+| `draft` | `running` | Launch | - | `approve` | - |
+| `running` | `closed` | Close | - | `update` | - |
+| `closed` | `archived` | Archive | yes | `approve` | - |
+| `draft` | `archived` | Archive | yes | `approve` | - |
+
+## training_course
+
+Run by `training.TrainingCourse`.
+
+### Steps
+
+| Code | Label | Kind | In reports | Linkable | Deletable |
+| --- | --- | --- | --- | --- | --- |
+| `draft` | Draft | draft | - | - | yes |
+| `active` | Active | intermediate | yes | yes | - |
+| `archived` | Retired | archived | - | - | - |
+
+### Transitions
+
+| From | To | Label | Comment required | Permission | Restricted to roles |
+| --- | --- | --- | --- | --- | --- |
+| `draft` | `active` | Activate | - | `approve` | - |
+| `active` | `archived` | Retire | yes | `approve` | - |
+| `draft` | `archived` | Retire | yes | `update` | - |
 
 ## trust_center_document_request
 

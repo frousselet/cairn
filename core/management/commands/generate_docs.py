@@ -32,7 +32,7 @@ from django.urls import URLPattern, URLResolver, get_resolver
 # third-party dependency). Used to keep the generated inventories on-topic.
 PROJECT_APPS = (
     "accounts", "assets", "assistant", "compliance", "context", "controls", "core",
-    "documents", "helpers", "incidents", "mcp", "reports", "risks", "trust_center",
+    "documents", "helpers", "incidents", "mcp", "reports", "risks", "training", "trust_center",
 )
 
 OUTPUT_SUBDIR = Path("docs") / "reference" / "generated"
@@ -268,6 +268,7 @@ MCP_MODULE_TITLES = {
     "reports": "Reports and management review",
     "risks": "Risks",
     "system": "System and administration",
+    "training": "Training and awareness",
     "trust_center": "Trust Center",
 }
 

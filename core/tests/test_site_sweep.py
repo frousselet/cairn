@@ -140,7 +140,7 @@ class SiteSweepTests(TestCase):
         pass every other test of this class while checking nothing."""
         reached = {page_type(url).split("/")[1] for url in self.pages}
         expected = {"context", "assets", "risks", "compliance", "incidents", "documents",
-                    "controls", "reports", "accounts", "kanban", "calendar"}
+                    "controls", "training", "reports", "accounts", "kanban", "calendar"}
         assert expected <= reached, f"not reached : {sorted(expected - reached)}"
         assert len(self.pages) > 300, f"only {len(self.pages)} pages crawled"
 
