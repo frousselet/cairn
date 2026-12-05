@@ -329,6 +329,10 @@ class Indicator(ScopedModel):
             return self._compute_control_effectiveness_rate()
         elif source == PredefinedIndicatorSource.CONTROL_TESTS_OVERDUE:
             return self._compute_control_tests_overdue()
+        elif source == PredefinedIndicatorSource.TRAINING_COMPLETION_RATE:
+            return self._compute_training_completion_rate()
+        elif source == PredefinedIndicatorSource.COMPETENCY_COVERAGE:
+            return self._compute_competency_coverage()
         return None
 
     def _compute_global_compliance_rate(self):
@@ -424,6 +428,37 @@ class Indicator(ScopedModel):
             return "0"
         acknowledged = rows.filter(status=AcknowledgementStatus.ACKNOWLEDGED).count()
         return str(round(acknowledged / denominator * 100, 1))
+
+    def _compute_training_completion_rate(self):
+        # RG-TRN-11 over every campaign that counts in reports (running and
+        # closed) : completed enrolments / (all enrolments - excused ones).
+        from core.lifecycle import reportable
+        from training.constants import EnrolmentStatus
+        from training.models import TrainingCampaign, TrainingEnrolment
+
+        campaigns = reportable(TrainingCampaign.objects.all())
+        rows = TrainingEnrolment.objects.filter(campaign__in=campaigns.values("pk"))
+        denominator = rows.exclude(status=EnrolmentStatus.EXCUSED).count()
+        if denominator == 0:
+            return "0"
+        completed = rows.filter(status=EnrolmentStatus.COMPLETED).count()
+        return str(round(completed / denominator * 100, 1))
+
+    def _compute_competency_coverage(self):
+        # RG-TRN-15 over every active competency : the share of the (person,
+        # required competency) pairs held up to date or expiring.
+        from core.lifecycle import reportable
+        from training.matrix import build_matrix
+        from training.models import Competency
+
+        competencies = reportable(Competency.objects.all()).prefetch_related(
+            "required_for_roles", "required_for_groups", "satisfied_by",
+        )
+        cells = [cell for row in build_matrix(competencies) for cell in row.cells.values()]
+        if not cells:
+            return "0"
+        covered = sum(1 for cell in cells if cell.covered)
+        return str(round(covered / len(cells) * 100, 1))
 
     def _compute_control_effectiveness_rate(self):
         # RG-CTL-14 / RG-CTL-17 : effective controls over tested controls,

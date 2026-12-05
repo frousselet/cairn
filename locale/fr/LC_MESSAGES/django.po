@@ -23731,11 +23731,11 @@ msgstr "Chaque personne peut déclarer elle-même avoir suivi la formation, en c
 msgid "The sentence each person confirms. {title} is replaced by the title of the course."
 msgstr "La phrase que chaque personne confirme. {title} est remplacé par le titre de la formation."
 
-msgid "The team or the organisation that delivers it."
-msgstr "L'équipe ou l'organisme qui la dispense."
+msgid "An internal team or a training company, for example \"Security team\"."
+msgstr "Une équipe interne ou une entreprise de formation, par exemple « Équipe sécurité »."
 
-msgid "When the provider is a supplier of the register."
-msgstr "Quand l'organisme de formation est un fournisseur du registre."
+msgid "Choose it when a company of the supplier register delivers the course."
+msgstr "Choisissez-le quand une entreprise du registre des fournisseurs dispense la formation."
 
 msgid "The requirements this course answers, for example A.6.3 or NIS2 article 20.2."
 msgstr "Les exigences auxquelles répond cette formation, par exemple A.6.3 ou l'article 20.2 de NIS2."
@@ -23794,8 +23794,8 @@ msgstr "Affiché à chaque personne avec la demande."
 msgid "For a classroom or a webinar : when the session starts."
 msgstr "Pour une session en salle ou un webinaire : quand la session commence."
 
-msgid "When the session ends."
-msgstr "Quand la session se termine."
+msgid "Never before the start of the session."
+msgstr "Jamais avant le début de la session."
 
 msgid "A room or a meeting link."
 msgstr "Une salle ou un lien de réunion."
@@ -24184,3 +24184,43 @@ msgstr[1] "%(n)d inscriptions mises à jour depuis le fichier."
 
 msgid "Thank you : your completion of %(title)s is recorded."
 msgstr "Merci : votre suivi de %(title)s est enregistré."
+
+msgid "Closed on"
+msgstr "Clôturée le"
+
+msgid "Competencies expired"
+msgstr "Compétences expirées"
+
+msgid "Competencies missing"
+msgstr "Compétences manquantes"
+
+msgid "Competency coverage"
+msgstr "Couverture des compétences"
+
+msgid "No training campaign running."
+msgstr "Aucune campagne de formation en cours."
+
+msgid "No training campaign was closed in this period."
+msgstr "Aucune campagne de formation n'a été clôturée sur cette période."
+
+msgid "People with an expired competency"
+msgstr "Personnes avec une compétence expirée"
+
+msgid "The training campaigns running with their completion rate, the coverage of the competencies and the competencies expired."
+msgstr "Les campagnes de formation en cours avec leur taux de réalisation, la couverture des compétences et les compétences expirées."
+
+msgid "Training campaigns closed in the period"
+msgstr "Campagnes de formation clôturées sur la période"
+
+msgid "Training completion rate"
+msgstr "Taux de réalisation des formations"
+
+msgid "Training session: "
+msgstr "Session de formation : "
+
+msgid "Training: "
+msgstr "Formation : "
+
+msgctxt "kanban"
+msgid "Training"
+msgstr "Formation"

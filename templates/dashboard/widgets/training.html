@@ -1,0 +1,91 @@
+{% load i18n ui %}
+{% comment %}
+Widget: training (module 9). The training campaigns running with their
+completion rate, the share of the required competencies that are held, and
+the competencies expired or missing. Hidden via has_data when no campaign
+runs and no active competency is required of anyone.
+
+Expects `training_running_campaigns` (rows of {campaign, rate, completed,
+pending, is_overdue}), `training_running_campaign_count`, `training_coverage`
+(a percentage, or None), `training_required_people`, `training_expired_count`
+and `training_missing_count`, all set by GeneralDashboardView through
+`training_dashboard_context()`, already scope-filtered and permission-gated.
+{% endcomment %}
+<div class="card h-100">
+  <div class="card-body">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+      <h2 class="card-title mb-0"><i class="bi bi-mortarboard me-1 text-accent" aria-hidden="true"></i> {% trans "Training" %}</h2>
+      <a href="{% url 'training:matrix' %}" class="upcoming-toggle">{% trans "Competency matrix" %}</a>
+    </div>
+
+    <div class="trw-stats mb-3">
+      {% if training_coverage is not None %}
+      <a class="trw-stat" href="{% url 'training:matrix' %}">
+        <span class="trw-stat__value">{{ training_coverage }} %</span>
+        <span class="trw-stat__label">{% trans "Competency coverage" %}</span>
+      </a>
+      <a class="trw-stat{% if training_expired_count %} trw-stat--late{% endif %}" href="{% url 'training:matrix' %}?status=expired">
+        <span class="trw-stat__value">{{ training_expired_count }}</span>
+        <span class="trw-stat__label">{% trans "Competencies expired" %}</span>
+      </a>
+      <a class="trw-stat{% if training_missing_count %} trw-stat--gap{% endif %}" href="{% url 'training:matrix' %}?status=missing">
+        <span class="trw-stat__value">{{ training_missing_count }}</span>
+        <span class="trw-stat__label">{% trans "Competencies missing" %}</span>
+      </a>
+      {% endif %}
+      <a class="trw-stat" href="{% url 'training:campaign-list' %}">
+        <span class="trw-stat__value">{{ training_running_campaign_count }}</span>
+        <span class="trw-stat__label">{% trans "Campaigns running" %}</span>
+      </a>
+    </div>
+
+    {% if training_running_campaigns %}
+    <ul class="trw-campaigns">
+      {% for row in training_running_campaigns %}
+      <li>
+        <a href="{% url 'training:campaign-detail' row.campaign.pk %}" class="trw-campaign">
+          <span class="trw-campaign__head">
+            <span class="trw-campaign__name" title="{{ row.campaign.name }}">{{ row.campaign.name }}</span>
+            <span class="trw-campaign__due text-nowrap{% if row.is_overdue %} text-danger{% endif %}" title="{% trans 'Due date' %}"><i class="bi bi-clock" aria-hidden="true"></i> {{ row.campaign.due_date|date:"SHORT_DATE_FORMAT" }}</span>
+          </span>
+          {% progress_bar row.rate scheme="score" count=row.completed total=row.completed|add:row.pending %}
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="text-muted small mb-0">{% trans "No training campaign running." %}</p>
+    {% endif %}
+  </div>
+</div>
+<style>
+  .trw-stats { display:flex; flex-wrap:wrap; gap:.5rem; }
+  .trw-stat {
+    display:flex; align-items:baseline; gap:.375rem; padding:.375rem .625rem;
+    border-radius:var(--radius-sm); background:var(--surface-subtle);
+    border:1px solid var(--border-light); text-decoration:none; color:inherit;
+    transition:border-color .15s var(--ease-out), background-color .15s var(--ease-out);
+  }
+  .trw-stat:hover { border-color:var(--accent); background:var(--accent-soft); color:inherit; }
+  .trw-stat__value { font-size:1.125rem; font-weight:700; font-variant-numeric:tabular-nums; color:var(--text-primary); line-height:1; }
+  .trw-stat__label { font-size:.6875rem; color:var(--text-muted); }
+  .trw-stat--late .trw-stat__value { color:var(--danger-text); }
+  .trw-stat--gap .trw-stat__value { color:var(--warning-text); }
+  .trw-campaigns { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(16rem, 1fr)); gap:.5rem; }
+  .trw-campaign {
+    display:flex; flex-direction:column; gap:.375rem; padding:.625rem .875rem;
+    border-radius:var(--radius-sm); background:var(--surface-raised);
+    border:1px solid var(--border-light); text-decoration:none; color:inherit;
+    transition:border-color .2s var(--ease-out), background-color .2s var(--ease-out);
+  }
+  .trw-campaign:hover { border-color:var(--accent); background:var(--accent-soft); color:inherit; }
+  .trw-campaign__head { display:flex; align-items:flex-start; justify-content:space-between; gap:.5rem; min-width:0; }
+  .trw-campaign__name { font-size:.875rem; font-weight:600; color:var(--text-primary); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
+  .trw-campaign__due { font-size:.6875rem; color:var(--text-muted); font-variant-numeric:tabular-nums; }
+  @media (prefers-reduced-motion: reduce) {
+    .trw-stat, .trw-campaign { transition:none; }
+  }
+  @media (max-width: 575.98px) {
+    .trw-campaign__head { flex-direction:column; align-items:flex-start; }
+  }
+</style>

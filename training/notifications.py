@@ -61,3 +61,20 @@ def notify_competency_expiring(competency, user, cell, campaigns=()):
 
     recipients = [user] + ([competency.owner] if competency.owner else [])
     return _send(recipients, NotificationType.COMPETENCY_EXPIRING, competency, url, render)
+
+
+def competency_expiring_sent(competency, user, since):
+    """RG-TRN-19 : once per completion. Whether ``user`` was already told that
+    ``competency`` expires on or after ``since``, the date of the completion
+    that holds it : a new completion starts a new cycle."""
+    from django.contrib.contenttypes.models import ContentType
+
+    from accounts.models import Notification
+
+    return Notification.objects.filter(
+        recipient=user,
+        notification_type=NotificationType.COMPETENCY_EXPIRING,
+        target_content_type=ContentType.objects.get_for_model(type(competency)),
+        target_object_id=str(competency.pk),
+        created_at__date__gte=since,
+    ).exists()
