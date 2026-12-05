@@ -5386,7 +5386,10 @@ def _register_compliance_tools(server):
         Aggregates action plans, treatment actions, audits (compliance
         assessments) and risk assessments into three columns. Only the entity
         types the user is allowed to read are included, and cancelled / archived
-        items are omitted. The board is read-only.
+        items are omitted. The board is read-only. Each card carries its
+        reference, title, type, status, owner, due date, overdue flag and
+        progress (the item's own completion percentage, 0-100, or null when the
+        item keeps none).
         """
         from core.kanban import build_kanban_columns, serialize_card
 

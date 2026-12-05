@@ -1,74 +1,133 @@
 {% extends "base.html" %}
-{% load i18n ui %}
+{% load i18n ui accounts_tags %}
 
 {% block title %}{% trans "Tasks" %} - Cairn{% endblock %}
 
 {% block extra_css %}
 <style>
-  .kanban-board { display:flex; flex-direction:column; gap:1rem; }
+  /* The board : one well per column (stone, inset), white cards on top. */
+  .kanban-board {
+    display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:.75rem;
+    align-items:start;
+  }
+  @media (max-width: 991.98px) {
+    .kanban-board { grid-template-columns:minmax(0, 1fr); }
+  }
   @media (min-width: 992px) {
-    .kanban-board { flex-direction:row; align-items:flex-start; }
     /* Cap each column to the viewport; scroll happens inside the column.
        --kanban-h is computed by the fit script below; the calc() is a fallback. */
-    .kanban-col { max-height:var(--kanban-h, calc(100vh - 16rem)); }
+    .kanban-col { max-height:var(--kanban-h, calc(100vh - 22rem)); }
     .kanban-col-body { overflow-y:auto; min-height:0; }
   }
   .kanban-col {
-    flex:1 1 0; min-width:0;
-    background:var(--surface-muted);
-    border:1px solid var(--border-light);
-    border-radius:var(--radius-md);
-    display:flex; flex-direction:column;
+    display:flex; flex-direction:column; min-width:0;
+    background:var(--surface-well);
+    border-radius:var(--radius-lg);
+    box-shadow:inset 0 0 0 1px var(--border-light);
+    padding:.5rem;
   }
-  .kanban-col-header { flex:0 0 auto; }
   .kanban-col-header {
+    flex:0 0 auto;
     display:flex; align-items:center; justify-content:space-between; gap:.5rem;
-    padding:.75rem 1rem; border-bottom:1px solid var(--border-light);
-    font-weight:650; font-size:.9rem; color:var(--text-primary);
-    letter-spacing:normal;
+    padding:.25rem .375rem .5rem;
+    font-weight:550; font-size:.875rem; color:var(--text-secondary);
   }
-  .kanban-count {
-    display:inline-flex; align-items:center; justify-content:center;
-    min-width:1.5rem; height:1.5rem; padding:0 .4rem; border-radius:100px;
-    background:var(--surface); border:1px solid var(--border-light);
-    font-size:.75rem; font-weight:600; color:var(--text-secondary);
-  }
+  .kanban-count { font-family:var(--font-mono); font-size:.75rem; font-weight:400; color:var(--text-muted); font-variant-numeric:tabular-nums; }
   .kanban-col-body {
-    padding:.75rem; display:flex; flex-direction:column; gap:.625rem;
-    min-height:3.5rem;
+    display:flex; flex-direction:column; gap:.5rem;
+    min-height:3.5rem; padding:.125rem;
   }
   .kanban-card {
-    display:block; background:var(--surface);
-    border:1px solid var(--border-light); border-radius:var(--radius-sm);
-    padding:.625rem .75rem; text-decoration:none; color:inherit;
-    transition:border-color .15s var(--ease-out), box-shadow .15s var(--ease-out);
+    display:flex; flex-direction:column; gap:.625rem;
+    padding:.75rem .75rem .625rem;
+    background:var(--surface); color:inherit; text-decoration:none;
+    border-radius:var(--radius-md);
+    box-shadow:var(--shadow-sm);
+    transition:box-shadow var(--transition-fast);
   }
-  .kanban-card:hover { border-color:var(--accent); box-shadow:var(--shadow-sm); }
-  .kanban-card.is-overdue, .kanban-card.is-overdue:hover { border-color:var(--danger); }
+  .kanban-card:hover { box-shadow:var(--shadow-md); color:inherit; }
+  .kanban-card:focus-visible { outline:2px solid var(--focus-ring); outline-offset:2px; }
+  .kanban-card[aria-current="true"] { box-shadow:0 0 0 2px var(--accent), var(--shadow-md); }
+  .kanban-card.is-overdue { box-shadow:inset 3px 0 0 var(--danger), var(--shadow-sm); }
+  .kanban-card.is-overdue[aria-current="true"] { box-shadow:inset 3px 0 0 var(--danger), 0 0 0 2px var(--accent), var(--shadow-md); }
   .kanban-card-head {
     display:flex; align-items:center; justify-content:space-between; gap:.5rem;
-    font-size:.7rem;
+    font-size:.75rem; color:var(--text-muted);
   }
-  .kanban-card-type {
-    display:inline-flex; align-items:center; gap:.3rem;
-    color:var(--text-secondary); font-weight:500;
-  }
-  .kanban-card-ref { color:var(--text-secondary); font-variant-numeric:tabular-nums; }
+  .kanban-card-type { display:inline-flex; align-items:center; gap:.375rem; min-width:0; font-weight:500; color:var(--text-secondary); }
+  .kanban-card-ref { font-family:var(--font-mono); color:var(--text-muted); white-space:nowrap; font-variant-numeric:tabular-nums; }
   .kanban-card-title {
-    font-weight:550; font-size:.85rem; color:var(--text-primary);
-    margin:.3rem 0 .45rem; line-height:1.3;
+    margin:0; font-weight:550; font-size:.875rem; line-height:1.35; color:var(--text-primary);
     display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
   }
-  .kanban-card-meta {
-    display:flex; align-items:center; gap:.5rem; flex-wrap:wrap;
-    font-size:.72rem; color:var(--text-secondary);
+  .kanban-card-meta { display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; font-size:.75rem; color:var(--text-secondary); }
+  .kanban-avatar {
+    display:inline-flex; align-items:center; justify-content:center; flex:0 0 1.5rem;
+    width:1.5rem; height:1.5rem; margin-left:auto; border-radius:50%;
+    background:var(--surface-subtle); color:var(--text-secondary);
+    font-size:.625rem; font-weight:650; letter-spacing:.04em;
   }
-  .kanban-card-owner, .kanban-card-due { display:inline-flex; align-items:center; gap:.25rem; }
-  .kanban-card-due.is-overdue { color:var(--danger-text); font-weight:600; }
-  .kanban-empty {
-    color:var(--text-secondary); font-size:.8rem; text-align:center;
-    padding:1.5rem .5rem; margin:0;
+  .kanban-avatar--inline { margin-left:0; }
+  .kanban-card-foot { display:flex; align-items:center; justify-content:space-between; gap:.5rem; min-height:1rem; }
+  /* Progress : five segments of 20 %, filled in navy. */
+  .kanban-segments { display:inline-flex; gap:3px; align-items:center; }
+  .kanban-segments span { display:block; width:.75rem; height:.25rem; border-radius:2px; background:var(--surface-subtle); }
+  .kanban-segments span.is-on { background:var(--accent); }
+  [data-bs-theme="dark"] .kanban-segments span.is-on { background:var(--accent-text); }
+  .kanban-due { display:inline-flex; align-items:center; gap:.3rem; margin-left:auto; font-family:var(--font-mono); font-size:.75rem; color:var(--text-secondary); font-variant-numeric:tabular-nums; }
+  .kanban-due.is-overdue { color:var(--danger-text); font-weight:600; }
+  .kanban-empty { color:var(--text-muted); font-size:.8125rem; text-align:center; padding:1.5rem .5rem; margin:0; }
+
+  /* The preview of the selected card, under the board. */
+  .kanban-preview { margin-top:1.5rem; }
+  .kanban-preview__hint {
+    margin:0; padding:1.25rem 1.5rem; border-radius:var(--radius-lg);
+    background:var(--surface-well); box-shadow:inset 0 0 0 1px var(--border-light);
+    color:var(--text-muted); font-size:.875rem;
   }
+  .kanban-preview__item { display:flex; flex-wrap:wrap; gap:1rem; align-items:stretch; }
+  .kanban-preview__item[hidden] { display:none; }
+  .kanban-preview__card {
+    background:var(--surface); border-radius:var(--radius-lg); box-shadow:var(--shadow-sm);
+    padding:1.25rem 1.375rem; min-width:0; display:flex; flex-direction:column; gap:1rem;
+  }
+  .kanban-preview__steps-card { flex:1 1 18rem; }
+  .kanban-preview__summary { flex:2 1 28rem; }
+  .kanban-preview .kanban-preview__heading { margin:0; font-size:.9375rem; font-weight:650; color:var(--text-primary); }
+  .kanban-preview__due { display:flex; align-items:flex-start; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
+  .kanban-preview__due-text { display:flex; flex-direction:column; gap:.125rem; }
+  .kanban-preview__due-label { font-size:.8125rem; color:var(--text-muted); }
+  .kanban-preview__due.is-overdue .kanban-preview__due-label { color:var(--danger-text); font-weight:600; }
+  .kanban-digits { display:inline-flex; align-items:flex-end; gap:.25rem; }
+  .kanban-digit {
+    display:inline-flex; align-items:center; justify-content:center; min-width:1.875rem; height:2.5rem; padding:0 .375rem;
+    border-radius:var(--radius-sm); background:var(--surface-well); box-shadow:inset 0 0 0 1px var(--border-light);
+    font-family:var(--font-mono); font-size:1.25rem; font-weight:500; color:var(--text-primary); font-variant-numeric:tabular-nums;
+  }
+  .kanban-digits__unit { padding-bottom:.25rem; margin-left:.25rem; font-family:var(--font-mono); font-size:.75rem; color:var(--text-muted); }
+  .kanban-steps { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; }
+  .kanban-step { position:relative; display:flex; align-items:center; gap:.75rem; padding:.5rem .625rem; border-radius:var(--radius-md); }
+  .kanban-step.is-current { background:var(--surface-well); }
+  .kanban-step__dot {
+    position:relative; z-index:1; display:inline-flex; align-items:center; justify-content:center; flex:0 0 1.5rem;
+    width:1.5rem; height:1.5rem; border-radius:50%; font-size:.75rem;
+    background:var(--surface); box-shadow:inset 0 0 0 1.5px var(--border-light); color:transparent;
+  }
+  .kanban-step.is-done .kanban-step__dot { background:var(--accent); box-shadow:none; color:var(--accent-contrast); }
+  .kanban-step.is-current .kanban-step__dot { box-shadow:inset 0 0 0 2px var(--accent), 0 0 0 3px var(--accent-soft); }
+  .kanban-step:not(:last-child)::after {
+    content:''; position:absolute; left:1.3125rem; top:2.125rem; bottom:-.375rem; width:2px; background:var(--border-light);
+  }
+  .kanban-step.is-done:not(:last-child)::after { background:var(--accent); }
+  .kanban-step__name { font-size:.875rem; font-weight:550; color:var(--text-primary); }
+  .kanban-step.is-done .kanban-step__name { font-weight:450; color:var(--text-secondary); }
+  .kanban-preview__eyebrow { display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; font-size:.8125rem; color:var(--text-secondary); }
+  .kanban-preview .kanban-preview__title { margin:0; font-size:1.125rem; font-weight:650; line-height:1.35; color:var(--text-primary); }
+  .kanban-preview__meta { display:grid; grid-template-columns:max-content minmax(0, 1fr); column-gap:1.25rem; row-gap:.625rem; margin:0; font-size:.875rem; }
+  .kanban-preview__meta dt { color:var(--text-muted); font-weight:450; }
+  .kanban-preview__meta dd { margin:0; display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; color:var(--text-primary); }
+  .kanban-preview__actions { margin-top:auto; display:flex; gap:.5rem; flex-wrap:wrap; }
+  @media (max-width: 991.98px) { .kanban-preview { display:none; } }
 </style>
 {% endblock %}
 
@@ -93,30 +152,131 @@
   </section>
   {% endfor %}
 </div>
+
+<section class="kanban-preview" id="kanbanPreview" aria-label="{% trans 'Summary of the selected card' %}" aria-live="polite">
+  <p class="kanban-preview__hint" data-preview-hint>{% trans "Select a card to see its summary here; select it again to open it." %}</p>
+  {% for col in columns %}
+  {% for card in col.cards %}
+  <div class="kanban-preview__item" data-preview="{{ col.key }}-{{ forloop.counter0 }}" hidden>
+    <div class="kanban-preview__card kanban-preview__steps-card">
+      <div class="kanban-preview__due{% if card.is_overdue %} is-overdue{% endif %}">
+        <div class="kanban-preview__due-text">
+          <h2 class="kanban-preview__heading">{% trans "Deadline" %}</h2>
+          {% if card.days_to_due is None %}
+            <span class="kanban-preview__due-label">{% trans "No due date" %}</span>
+          {% elif card.column == "done" %}
+            <span class="kanban-preview__due-label">{% trans "Done" context "kanban" %}</span>
+          {% elif card.days_to_due == 0 %}
+            <span class="kanban-preview__due-label">{% trans "Due today" %}</span>
+          {% else %}
+            <span class="kanban-preview__due-label">{% if card.days_to_due < 0 %}{% trans "Overdue by" %}{% else %}{% trans "Due in" %}{% endif %}</span>
+          {% endif %}
+        </div>
+      {% if card.days_to_due and card.column != "done" %}
+      {% with days=card.days_to_due|stringformat:"d"|cut:"-" %}
+      <span class="kanban-digits" role="img" aria-label="{% blocktrans count counter=days|add:0 %}{{ counter }} day{% plural %}{{ counter }} days{% endblocktrans %}">
+        {% for digit in days|add:0|stringformat:"02d" %}<span class="kanban-digit" aria-hidden="true">{{ digit }}</span>{% endfor %}
+        <span class="kanban-digits__unit" aria-hidden="true">{% blocktrans count counter=days|add:0 %}day{% plural %}days{% endblocktrans %}</span>
+      </span>
+      {% endwith %}
+      {% endif %}
+      </div>
+      <ol class="kanban-steps" aria-label="{% trans 'Columns of the board' %}">
+        {% for step in card.steps %}
+        <li class="kanban-step is-{{ step.state }}"{% if step.state == "current" %} aria-current="step"{% endif %}>
+          <span class="kanban-step__dot" aria-hidden="true">{% if step.state == "done" %}<i class="bi bi-check-lg"></i>{% endif %}</span>
+          <span class="kanban-step__name">{{ step.label }}</span>
+        </li>
+        {% endfor %}
+      </ol>
+    </div>
+    <div class="kanban-preview__card kanban-preview__summary">
+      <div class="kanban-preview__eyebrow">
+        <i class="bi {{ card.type_icon }}" aria-hidden="true"></i><span>{{ card.type_label }}</span>
+        {% if card.reference %}<span class="ref">{{ card.reference }}</span>{% endif %}
+      </div>
+      <h2 class="kanban-preview__title">{{ card.title }}</h2>
+      <dl class="kanban-preview__meta">
+        <dt>{% trans "Status" %}</dt>
+        <dd><span class="badge-dot {{ card.badge_variant|default:'secondary' }}">{{ card.status_label }}</span></dd>
+        {% if card.owner %}
+        <dt>{% trans "Owner" %}</dt>
+        <dd><span class="kanban-avatar kanban-avatar--inline" aria-hidden="true">{{ card.owner|initials }}</span>{{ card.owner }}</dd>
+        {% endif %}
+        {% if card.due_date %}
+        <dt>{% trans "Due date" %}</dt>
+        <dd><time class="text-mono" datetime="{{ card.due_date|date:'Y-m-d' }}">{{ card.due_date|date:"SHORT_DATE_FORMAT" }}</time></dd>
+        {% endif %}
+        {% if card.progress is not None %}
+        <dt>{% trans "Progress" %}</dt>
+        <dd>
+          <span class="kanban-segments" aria-hidden="true">{% for on in card.progress_segments %}<span{% if on %} class="is-on"{% endif %}></span>{% endfor %}</span>
+          <span class="text-mono">{{ card.progress }} %</span>
+        </dd>
+        {% endif %}
+      </dl>
+      <div class="kanban-preview__actions">
+        <a href="{{ card.url }}" class="btn btn-primary"><i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i>{% trans "Open the record" %}</a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+  {% endfor %}
+</section>
 {% endblock %}
 
 {% block extra_js %}
 <script nonce="{% csp_nonce %}">
   (function () {
     var board = document.getElementById("kanbanBoard");
+    var preview = document.getElementById("kanbanPreview");
     if (!board) return;
+    var narrow = window.matchMedia("(max-width: 991.98px)");
 
-    // Cap the columns to the available viewport height so the page itself
-    // never scrolls: only the column bodies do. Disabled on stacked (mobile)
-    // layouts, where the page scrolls normally.
+    // Cap the columns to the viewport so the top of the preview stays in
+    // sight: only the column bodies scroll. Disabled on stacked (mobile)
+    // layouts, where the page scrolls normally and a card opens directly.
     function fit() {
-      if (window.innerWidth < 992) {
+      if (narrow.matches) {
         board.style.removeProperty("--kanban-h");
         return;
       }
-      var top = board.getBoundingClientRect().top;
-      // Leave room for the main content's bottom padding (~5rem) plus slack.
-      var height = window.innerHeight - top - 96;
-      board.style.setProperty("--kanban-h", Math.max(height, 240) + "px");
+      var top = board.getBoundingClientRect().top + window.scrollY;
+      var height = window.innerHeight - top - 220;
+      board.style.setProperty("--kanban-h", Math.max(height, 280) + "px");
     }
-
     fit();
     window.addEventListener("resize", fit);
+
+    // A first click on a card selects it and shows its summary under the
+    // board; a click on the selected card follows its link. A modified
+    // click (new tab, new window) always follows the link.
+    if (!preview) return;
+    var hint = preview.querySelector("[data-preview-hint]");
+    // Captured on the board, before the boosted link's own handler, which
+    // would otherwise open the record at once.
+    board.addEventListener("click", function (e) {
+      var card = e.target instanceof Element && e.target.closest(".kanban-card[data-card]");
+      if (!card || narrow.matches) return;
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (card.getAttribute("aria-current") === "true") return;
+      e.preventDefault();
+      e.stopPropagation();
+      board.querySelectorAll('.kanban-card[aria-current="true"]').forEach(function (other) {
+        other.removeAttribute("aria-current");
+      });
+      card.setAttribute("aria-current", "true");
+      var key = card.getAttribute("data-card");
+      preview.querySelectorAll("[data-preview]").forEach(function (item) {
+        item.hidden = item.getAttribute("data-preview") !== key;
+      });
+      if (hint) hint.hidden = true;
+      var rect = preview.getBoundingClientRect();
+      if (rect.top > window.innerHeight - 120) {
+        var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        preview.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
+      }
+    }, true);
   })();
 </script>
 {% endblock %}

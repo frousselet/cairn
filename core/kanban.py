@@ -190,8 +190,13 @@ def _status_labels(model):
 
 
 def _make_card(*, column, type_key, reference, title, url, owner, due_date,
-               status_label, status_tone):
-    """Build a plain-dict card. ``due_date`` is a ``date`` or ``None``."""
+               status_label, status_tone, progress=None):
+    """Build a plain-dict card. ``due_date`` is a ``date`` or ``None``.
+
+    ``progress`` is the item's own completion percentage (0-100) when it keeps
+    one (action plans), ``None`` otherwise : the board never derives a progress
+    the item does not state.
+    """
     is_overdue = bool(
         due_date and column != DONE and due_date < timezone.localdate()
     )
@@ -209,6 +214,7 @@ def _make_card(*, column, type_key, reference, title, url, owner, due_date,
         "status_label": str(status_label),
         "status_tone": status_tone,
         "badge_variant": _BADGE_DOT_VARIANTS.get(status_tone, status_tone),
+        "progress": None if progress is None else max(0, min(100, int(progress))),
     }
 
 
@@ -237,6 +243,7 @@ def _build_action_plans(scope_ids):
             due_date=ap.target_date,
             status_label=labels.get(ap.status, ap.status),
             status_tone=tone,
+            progress=ap.progress_percentage,
         ))
     return cards
 

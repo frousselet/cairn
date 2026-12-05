@@ -481,7 +481,7 @@ The Django admin access button is displayed **only** if the user holds the `syst
 
 ### 7.8 "About" dialog
 
-Opened from the foot of the sidebar, available to any authenticated user.
+Opened from the account menu at the foot of the module rail, available to any authenticated user.
 
 - **Identity:** logo, application name, running version, link to the GitHub repository.
 - **Licence:** AGPL-3.0-or-later, copyright, and the source-code offer required by

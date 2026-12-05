@@ -67,10 +67,10 @@
   color: var(--text-primary);
 }
 .search-input-wrap input::placeholder { color: var(--text-muted); font-weight: 400; }
-.search-input-wrap .search-kbd,
-.sidebar-search-field .search-kbd {
+.search-input-wrap .search-kbd {
+  font-family: var(--font-mono);
   font-size: .6875rem;
-  font-weight: 600;
+  font-weight: 500;
   padding: .15rem .4rem;
   border-radius: .25rem;
   border: 1px solid var(--border-light);
@@ -78,10 +78,6 @@
   background: var(--surface-muted);
   line-height: 1;
   flex-shrink: 0;
-}
-.sidebar-search-field .search-kbd {
-  font-size: .625rem;
-  background: transparent;
 }
 .search-results {
   max-height: min(65vh, 560px);

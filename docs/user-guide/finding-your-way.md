@@ -1,12 +1,15 @@
 # Finding your way
 
-## The sidebar
+## The module rail and the panel
 
-Three links you use every day (the dashboard, the calendar, your tasks), then
-one section per area of work. A section opens on its pages : there is nothing
-nested inside it. What you see depends on your permissions : a page you cannot
-open is absent rather than disabled, and a section with nothing for you is not
-shown at all.
+The navigation has two columns. **The module rail**, the narrow column on the
+far left, holds the search, three entries you use every day (the dashboard,
+the calendar, your tasks), then one button per area of work, and at its foot
+your notifications and your account. Hover a button, or reach it with `Tab`,
+and its name shows beside it. **The panel**, next to it, lists the pages of
+the area shown, under its name. What you see depends on your permissions : a
+page you cannot open is absent rather than disabled, and an area with nothing
+for you is not shown at all.
 
 | Section | Pages |
 | --- | --- |
@@ -18,11 +21,16 @@ shown at all.
 | **Reference data** | What the registers draw on, set up once and rarely opened : asset groups, supplier types, risk criteria, threats, vulnerabilities, requirement mappings, reporting authorities, obligation templates |
 | **Administration** | Company, users, groups, permissions, tags, lifecycles, calendar subscriptions, Trust Center, Ask Cairn, the access and action logs |
 
-Sections are **folded by default**, and only one is open at a time : the one
-holding the page you are on, which stays marked while you are on one of its
-records. Opening another folds the previous one, so the menu never grows back
-to the whole product tree. There is nothing to set up and nothing to remember :
-the open section always follows where you are.
+The panel shows **the area of the page you are on**, and the page itself
+stays marked while you are on one of its records. Click another area in the
+rail and the panel shows its pages without leaving yours; click the area
+already shown and the panel folds away, leaving more room to the page (the
+rail keeps a navy mark on the area you are in, and the device remembers the
+choice). The dashboard, the calendar and the tasks belong to no area : they
+show the rail alone.
+
+On a phone or a tablet, a bar at the bottom of the screen holds the dashboard,
+the tasks, the search and **Menu**, which opens the rail and the panel.
 
 Two entries cover several lists of the same subject. **Indicators** opens on
 the organizational ones and **Dependencies** on those between assets; a row of
@@ -35,7 +43,7 @@ STKH-1`.
 
 ## Global search
 
-The search box in the header looks across every module you have access to :
+The search (the magnifier at the top of the rail, or `Ctrl K`) looks across every module you have access to :
 scopes, assets, risks, requirements, incidents, suppliers, and the rest. Results
 are grouped by type, and they are filtered by your permissions and scopes, so
 search never reveals a record a list would have hidden.
@@ -147,7 +155,7 @@ in French for an English user; only the interface changes.
 ## Keyboard and readability
 
 The first press of `Tab` on any page offers **Skip to main content**, which
-jumps over the sidebar, and the element that has the focus is always outlined.
+jumps over the rail and the panel, and the element that has the focus is always outlined.
 Links, buttons, menus and forms work from the keyboard; on the dashboard, the
 arrow buttons of a tile do what dragging does. Texts meet the WCAG 2.2 AA
 contrast level in both themes, status badges included, whatever accent colour
@@ -155,7 +163,7 @@ your organisation has chosen.
 
 ## About this instance
 
-**About**, at the foot of the sidebar, opens a small dialog stating the version
+**About**, in the account menu at the foot of the rail, opens a small dialog stating the version
 you are running, the licence (AGPL-3.0-or-later) and where the source code is.
 
 Under **Accessibility**, the same dialog says what Cairn claims and what it
