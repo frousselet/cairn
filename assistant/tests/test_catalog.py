@@ -98,7 +98,9 @@ def test_signatures_fit_in_a_small_prompt():
     # module to re-state the prompt budget rather than drift past it. Restated
     # at 7500 for module 9 (training : the catalogue, the competencies and the
     # progress of a campaign, about 300 characters).
-    assert len(text) < 7500
+    # Raised to 8000 for module 10 (business continuity, four read tools at
+    # about 140 chars each, well under the mean).
+    assert len(text) < 8000
     assert text.count("\n") == len(specs) - 1
 
 

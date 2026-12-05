@@ -661,6 +661,9 @@ class IncidentDetailView(
         if incident.is_terminal_state:
             # A closed or reclassified file lists nothing left to complete.
             ctx["completeness"] = None
+        from continuity.integrations import continuity_card_context
+
+        ctx["continuity"] = continuity_card_context(user, incident=incident)
         return ctx
 
 

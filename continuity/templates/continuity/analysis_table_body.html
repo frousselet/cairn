@@ -1,0 +1,26 @@
+{% load i18n ui workflow_tags accounts_tags %}
+{% has_perm "continuity.bia.update" as can_update %}
+{% has_perm "continuity.bia.delete" as can_delete %}
+{% for a in analyses %}
+<tr>
+  <td data-col="reference" class="text-nowrap"><a href="{% url 'continuity:analysis-detail' a.pk %}" class="ref">{{ a.reference }}</a></td>
+  <td data-col="name"><a href="{% url 'continuity:analysis-detail' a.pk %}" class="cell-link">{{ a.name }}</a></td>
+  <td data-col="owner">{% if a.owner %}{% user_badge a.owner size=24 link=True %}{% else %}{% dash %}{% endif %}</td>
+  <td data-col="entries" class="tabular-nums">{{ a.entry_count }}</td>
+  <td data-col="validated_at" class="text-nowrap">{% if a.validated_at %}{{ a.validated_at|date:"SHORT_DATE_FORMAT" }}{% else %}{% dash %}{% endif %}</td>
+  <td data-col="status">{% workflow_badge a %}</td>
+  <td class="text-end" data-col="actions">
+    <div class="d-inline-flex gap-1">
+      {% if can_update and a.workflow_state == "draft" %}
+      <a href="{% url 'continuity:analysis-update' a.pk %}" class="btn btn-sm btn-outline-primary" hx-get="{% url 'continuity:analysis-update' a.pk %}" hx-target="#drawer-form-content" hx-swap="innerHTML" title="{% trans 'Edit' %}" aria-label="{% trans 'Edit' %}"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+      {% endif %}
+      {% if can_delete and a.is_deletable %}
+      <a href="{% url 'continuity:analysis-delete' a.pk %}" class="btn btn-sm btn-outline-danger" hx-get="{% url 'continuity:analysis-delete' a.pk %}" hx-target="#drawer-form-content" hx-swap="innerHTML" title="{% trans 'Delete' %}" aria-label="{% trans 'Delete' %}"><i class="bi bi-trash" aria-hidden="true"></i></a>
+      {% endif %}
+    </div>
+  </td>
+</tr>
+{% empty %}
+{% url 'continuity:analysis-create' as create_url %}
+{% list_empty title=_("No impact analysis yet.") message=_("A business impact analysis says, for each critical activity or essential asset, how much a disruption hurts as it lasts and how fast it must come back. Start with the activities the organisation cannot do without for a day.") colspan=7 create_url=create_url create_label=_("New impact analysis") permission="continuity.bia.create" %}
+{% endfor %}

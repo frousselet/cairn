@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - A Training and awareness module (ISO 27001 clause 7.2, 7.3, A.6.3; NIS2 articles 20 and 21) : a course catalogue with validity, the competencies each role or group must hold, training campaigns whose completions are recorded by the trainer, self-attested or imported from a CSV, a derived competency matrix and *My trainings*, on the web, the REST API and MCP.
+- A Business continuity module (ISO 27001 A.5.29, A.5.30, ISO 22301 clause 8) : impact analyses whose validated recovery objectives reach the essential assets, continuity plans with ordered recovery steps and an RTO feasibility check, exercises that move the next exercise date and raise findings, and plan activations with a write-once log, on the web, the REST API and MCP.
 
 ## [0.37.0] - 2026-12-05
 

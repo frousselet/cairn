@@ -24224,3 +24224,1093 @@ msgstr "Formation : "
 msgctxt "kanban"
 msgid "Training"
 msgstr "Formation"
+
+
+msgid "Continuity plan activated"
+msgstr "Plan de continuité activé"
+
+msgid "Continuity exercise due"
+msgstr "Exercice de continuité à venir"
+
+msgid "Continuity exercise overdue"
+msgstr "Exercice de continuité en retard"
+
+msgid "Business impact analysis review due"
+msgstr "Revue de l'analyse d'impact sur l'activité à faire"
+
+msgid "Business impact analyses"
+msgstr "Analyses d'impact sur l'activité"
+
+msgid "Continuity plans"
+msgstr "Plans de continuité"
+
+msgid "Continuity exercises"
+msgstr "Exercices de continuité"
+
+msgid "Plan activations"
+msgstr "Activations de plan"
+
+msgid "Impact analyses"
+msgstr "Analyses d'impact"
+
+msgid "Exercises"
+msgstr "Exercices"
+
+msgid "Activations"
+msgstr "Activations"
+
+msgctxt "finding source"
+msgid "Continuity exercise"
+msgstr "Exercice de continuité"
+
+msgid "Continuity exercise"
+msgstr "Exercice de continuité"
+
+msgid "The continuity exercise that raised this nonconformity."
+msgstr "L'exercice de continuité qui a relevé cette non-conformité."
+
+msgid "Continuity plans exercised on time"
+msgstr "Plans de continuité exercés dans les délais"
+
+msgid "Critical activities covered by a plan"
+msgstr "Activités critiques couvertes par un plan"
+
+msgid "An analysis is edited while it is a draft : send it back to change it."
+msgstr "Une analyse se modifie à l'étape de brouillon : renvoyez-la pour la modifier."
+
+msgid "A plan is edited while it is a draft : revise it first."
+msgstr "Un plan se modifie à l'étape de brouillon : révisez-le d'abord."
+
+msgid "The results of a conducted exercise are frozen."
+msgstr "Les résultats d'un exercice réalisé sont figés."
+
+msgid "This step belongs to another plan."
+msgstr "Cette étape appartient à un autre plan."
+
+msgctxt "impact category"
+msgid "Financial"
+msgstr "Financier"
+
+msgctxt "impact category"
+msgid "Operational"
+msgstr "Opérationnel"
+
+msgctxt "impact category"
+msgid "Legal and regulatory"
+msgstr "Juridique et réglementaire"
+
+msgctxt "impact category"
+msgid "Reputational"
+msgstr "Réputation"
+
+msgctxt "impact category"
+msgid "Health and safety"
+msgstr "Santé et sécurité des personnes"
+
+msgctxt "impact score"
+msgid "1 : negligible"
+msgstr "1 : négligeable"
+
+msgctxt "impact score"
+msgid "2 : moderate"
+msgstr "2 : modéré"
+
+msgctxt "impact score"
+msgid "3 : serious"
+msgstr "3 : grave"
+
+msgctxt "impact score"
+msgid "4 : critical"
+msgstr "4 : critique"
+
+msgctxt "plan type"
+msgid "Business continuity plan"
+msgstr "Plan de continuité d'activité"
+
+msgctxt "plan type"
+msgid "Disaster recovery plan"
+msgstr "Plan de reprise d'activité"
+
+msgctxt "plan type"
+msgid "Crisis management plan"
+msgstr "Plan de gestion de crise"
+
+msgctxt "plan type"
+msgid "Information systems continuity plan"
+msgstr "Plan de continuité informatique"
+
+msgctxt "exercise type"
+msgid "Tabletop"
+msgstr "Exercice sur table"
+
+msgctxt "exercise type"
+msgid "Walkthrough"
+msgstr "Revue pas à pas"
+
+msgctxt "exercise type"
+msgid "Simulation"
+msgstr "Simulation"
+
+msgctxt "exercise type"
+msgid "Technical recovery"
+msgstr "Reprise technique"
+
+msgctxt "exercise type"
+msgid "Full interruption"
+msgstr "Interruption réelle"
+
+msgctxt "exercise outcome"
+msgid "Success"
+msgstr "Réussi"
+
+msgctxt "exercise outcome"
+msgid "Partial"
+msgstr "Partiel"
+
+msgctxt "exercise outcome"
+msgid "Fail"
+msgstr "Échec"
+
+msgctxt "activation log"
+msgid "Plan activated"
+msgstr "Plan activé"
+
+msgctxt "activation log"
+msgid "Note"
+msgstr "Note"
+
+msgctxt "activation log"
+msgid "Step reached"
+msgstr "Étape atteinte"
+
+msgctxt "activation log"
+msgid "Stood down"
+msgstr "Fin d'activation"
+
+msgctxt "impact analysis"
+msgid "Validated"
+msgstr "Validée"
+
+msgctxt "impact analysis"
+msgid "Superseded"
+msgstr "Remplacée"
+
+msgctxt "impact analysis"
+msgid "Send back"
+msgstr "Renvoyer"
+
+msgctxt "impact analysis"
+msgid "Validate"
+msgstr "Valider"
+
+msgctxt "impact analysis"
+msgid "Archive"
+msgstr "Archiver"
+
+msgctxt "continuity plan"
+msgid "Active"
+msgstr "Actif"
+
+msgctxt "continuity plan"
+msgid "Retired"
+msgstr "Retiré"
+
+msgctxt "continuity plan"
+msgid "Send back"
+msgstr "Renvoyer"
+
+msgctxt "continuity plan"
+msgid "Approve"
+msgstr "Approuver"
+
+msgctxt "continuity plan"
+msgid "Revise"
+msgstr "Réviser"
+
+msgctxt "continuity plan"
+msgid "Retire"
+msgstr "Retirer"
+
+msgctxt "continuity exercise"
+msgid "Planned"
+msgstr "Planifié"
+
+msgctxt "continuity exercise"
+msgid "Conducted"
+msgstr "Réalisé"
+
+msgctxt "continuity exercise"
+msgid "Validated"
+msgstr "Validé"
+
+msgctxt "continuity exercise"
+msgid "Archived"
+msgstr "Archivé"
+
+msgctxt "continuity exercise"
+msgid "Record results"
+msgstr "Enregistrer les résultats"
+
+msgctxt "continuity exercise"
+msgid "Send back"
+msgstr "Renvoyer"
+
+msgctxt "continuity exercise"
+msgid "Validate"
+msgstr "Valider"
+
+msgctxt "continuity exercise"
+msgid "Cancel"
+msgstr "Annuler"
+
+msgctxt "continuity exercise"
+msgid "Archive"
+msgstr "Archiver"
+
+msgctxt "plan activation"
+msgid "Declared"
+msgstr "Déclarée"
+
+msgctxt "plan activation"
+msgid "Active"
+msgstr "En cours"
+
+msgctxt "plan activation"
+msgid "Stood down"
+msgstr "Terminée"
+
+msgctxt "plan activation"
+msgid "Archived"
+msgstr "Archivée"
+
+msgctxt "plan activation"
+msgid "Activate"
+msgstr "Activer"
+
+msgctxt "plan activation"
+msgid "Stand down"
+msgstr "Mettre fin à l'activation"
+
+msgctxt "plan activation"
+msgid "Archive"
+msgstr "Archiver"
+
+msgid "Time windows"
+msgstr "Durées d'interruption"
+
+msgid "The durations of disruption the impacts are scored at, separated by commas : h for hours, d for days, w for weeks, m for months, for example 4h, 24h, 72h, 1w, 1m."
+msgstr "Les durées d'interruption auxquelles les impacts sont notés, séparées par des virgules : h pour heures, d pour jours, w pour semaines, m pour mois, par exemple 4h, 24h, 72h, 1w, 1m."
+
+msgid "Each entry scores the impact of a disruption at each of these durations, from 1 (negligible) to 4 (critical)."
+msgstr "Chaque entrée note l'impact d'une interruption à chacune de ces durées, de 1 (négligeable) à 4 (critique)."
+
+msgid "For example \"Impact analysis 2026 : operations\"."
+msgstr "Par exemple « Analyse d'impact 2026 : exploitation »."
+
+msgid "The method, who took part and the assumptions made."
+msgstr "La méthode, les participants et les hypothèses retenues."
+
+msgid "The person who runs the analysis. They receive the reminder when it is due for review."
+msgstr "La personne qui conduit l'analyse. Elle reçoit le rappel quand la revue est due."
+
+msgid "Months between two reviews, from 1 to 36, counted from the validation."
+msgstr "Nombre de mois entre deux revues, de 1 à 36, compté à partir de la validation."
+
+msgid "Validating the analysis supersedes the one validated before it for the same scopes."
+msgstr "La validation de l'analyse remplace celle validée avant elle pour les mêmes périmètres."
+
+msgid "Free words to find and group records, for example \"ISO 22301\"."
+msgstr "Des mots libres pour retrouver et regrouper les enregistrements, par exemple « ISO 22301 »."
+
+msgid "Choose one activity or one essential asset."
+msgstr "Choisissez une activité ou un bien essentiel."
+
+msgid "Recovery objectives"
+msgstr "Objectifs de reprise"
+
+msgid "Leave empty when the entry assesses an essential asset."
+msgstr "Laissez vide quand l'entrée évalue un bien essentiel."
+
+msgid "Leave empty when the entry assesses an activity. Validating the analysis writes its figures on the essential asset."
+msgstr "Laissez vide quand l'entrée évalue une activité. La validation de l'analyse reporte ses valeurs sur le bien essentiel."
+
+msgid "How long the disruption can last before the harm is unacceptable, for example 24."
+msgstr "Combien de temps l'interruption peut durer avant que le préjudice soit inacceptable, par exemple 24."
+
+msgid "How fast it must come back. It cannot exceed the maximum tolerable downtime."
+msgstr "En combien de temps l'activité doit reprendre. Il ne peut pas dépasser la durée maximale d'interruption tolérable."
+
+msgid "How much data, counted in hours of work, may be lost, for example 4."
+msgstr "Combien de données, comptées en heures de travail, peuvent être perdues, par exemple 4."
+
+msgid "What must still work during the disruption, for example \"Emergency interventions only\"."
+msgstr "Ce qui doit encore fonctionner pendant l'interruption, par exemple « Interventions d'urgence seulement »."
+
+msgid "When a disruption hurts most, for example \"Month-end closing\"."
+msgstr "Quand une interruption fait le plus de mal, par exemple « Clôture mensuelle »."
+
+msgid "The systems, the premises or the teams it depends on."
+msgstr "Les systèmes, les locaux ou les équipes dont elle dépend."
+
+msgid "For example the cloud host or the payment provider : a failure on their side stops it too."
+msgstr "Par exemple l'hébergeur ou le prestataire de paiement : une panne chez eux l'arrête aussi."
+
+msgid "Where it is carried out. A site lost means this entry is disrupted."
+msgstr "Là où elle est exercée. La perte d'un site interrompt cette entrée."
+
+msgid "Anything the reviewer should know about the figures."
+msgstr "Ce que la personne qui relit doit savoir sur ces valeurs."
+
+msgid "The entries of an analysis are edited while it is a draft."
+msgstr "Les entrées d'une analyse se modifient à l'étape de brouillon."
+
+msgid "%(category)s at %(window)s"
+msgstr "%(category)s à %(window)s"
+
+msgid "Impacts"
+msgstr "Impacts"
+
+msgid "Score the harm of a disruption that lasts each duration, from 1 (negligible) to 4 (critical). A score never goes down as the disruption lasts."
+msgstr "Notez le préjudice d'une interruption qui dure chacune de ces durées, de 1 (négligeable) à 4 (critique). Une note ne baisse jamais quand l'interruption se prolonge."
+
+msgid "What the plan brings back. Its recovery time is compared with the recovery time objectives of the activities and essential assets it covers."
+msgstr "Ce que le plan rétablit. Son délai de reprise est comparé aux délais de reprise visés des activités et des biens essentiels qu'il couvre."
+
+msgid "Plan document"
+msgstr "Document du plan"
+
+msgid "For example \"Recovery of the main data centre\"."
+msgstr "Par exemple « Reprise du centre de données principal »."
+
+msgid "Business continuity keeps the activities going, disaster recovery brings the systems back, crisis management steers the response."
+msgstr "La continuité d'activité maintient les activités, la reprise d'activité rétablit les systèmes, la gestion de crise pilote la réponse."
+
+msgid "The person accountable for the plan. They are told when it is activated and when an exercise falls due."
+msgstr "La personne qui répond du plan. Elle est prévenue quand il est activé et quand un exercice arrive à échéance."
+
+msgid "How the activities come back, for example \"Fail over to the secondary site, then restore from the nightly backups\"."
+msgstr "Comment les activités reprennent, par exemple « Bascule sur le site de secours, puis restauration des sauvegardes de la nuit »."
+
+msgid "When to activate the plan, for example \"Main site unreachable for more than one hour\"."
+msgstr "Quand activer le plan, par exemple « Site principal injoignable depuis plus d'une heure »."
+
+msgid "The activities the plan keeps going or brings back."
+msgstr "Les activités que le plan maintient ou rétablit."
+
+msgid "The information and the processes the plan brings back."
+msgstr "Les informations et les processus que le plan rétablit."
+
+msgid "The systems, the premises or the teams the plan restores."
+msgstr "Les systèmes, les locaux ou les équipes que le plan rétablit."
+
+msgid "For example the head office and the data centre : the plan applies when one of them is lost."
+msgstr "Par exemple le siège et le centre de données : le plan s'applique quand l'un d'eux est perdu."
+
+msgid "The requirements the plan answers, for example ISO 27001 A.5.30."
+msgstr "Les exigences auxquelles le plan répond, par exemple ISO 27001 A.5.30."
+
+msgid "The approved document of the plan, from the documents module."
+msgstr "Le document approuvé du plan, issu du module Documents."
+
+msgid "Months between two exercises, from 1 to 36. The next exercise falls due this long after the last one validated."
+msgstr "Nombre de mois entre deux exercices, de 1 à 36. Le prochain exercice est dû ce délai après le dernier exercice validé."
+
+msgid "A plan is changed while it is a draft : revise it first."
+msgstr "Un plan se modifie à l'étape de brouillon : révisez-le d'abord."
+
+msgid "Recovery step"
+msgstr "Étape de reprise"
+
+msgid "What is done, for example \"Start the standby servers\"."
+msgstr "Ce qui est fait, par exemple « Démarrer les serveurs de secours »."
+
+msgid "The role that carries it out. The people assigned to it are told when the plan is activated."
+msgstr "Le rôle qui la réalise. Les personnes affectées à ce rôle sont prévenues quand le plan est activé."
+
+msgid "When it must be done, counted from the activation, for example 120 for two hours."
+msgstr "Quand elle doit être faite, comptée depuis l'activation, par exemple 120 pour deux heures."
+
+msgid "How it is done : the procedure, the tools, who to call."
+msgstr "Comment elle se fait : la procédure, les outils, qui appeler."
+
+msgid "The steps of a plan are changed while it is a draft : revise it first."
+msgstr "Les étapes d'un plan se modifient à l'étape de brouillon : révisez-le d'abord."
+
+msgid "Results"
+msgstr "Résultats"
+
+msgid "The date and the outcome are asked before the results are recorded, and the lessons learned when the outcome is partial or a fail."
+msgstr "La date et le résultat sont demandés avant d'enregistrer les résultats, et les enseignements quand le résultat est partiel ou un échec."
+
+msgid "For example \"Failover of the data centre, spring 2026\"."
+msgstr "Par exemple « Bascule du centre de données, printemps 2026 »."
+
+msgid "A tabletop talks the plan through, a technical recovery restores real systems, a full interruption stops production."
+msgstr "Un exercice sur table déroule le plan en discussion, une reprise technique restaure de vrais systèmes, une interruption réelle arrête la production."
+
+msgid "The planned date. It appears in the calendar."
+msgstr "La date prévue. Elle apparaît dans le calendrier."
+
+msgid "The person who runs the exercise."
+msgstr "La personne qui anime l'exercice."
+
+msgid "The people who take part."
+msgstr "Les personnes qui y prennent part."
+
+msgid "The disruption played, for example \"Fire in the server room at 9 a.m. on a Monday\"."
+msgstr "L'interruption jouée, par exemple « Incendie dans la salle serveurs un lundi à 9 h »."
+
+msgid "What the exercise must show, for example that billing restarts within 8 hours."
+msgstr "Ce que l'exercice doit montrer, par exemple que la facturation reprend en moins de 8 heures."
+
+msgid "The date it took place. It cannot be in the future."
+msgstr "La date à laquelle il a eu lieu. Elle ne peut pas être dans le futur."
+
+msgid "How long recovery took, in minutes. It is compared with the smallest recovery time objective the plan covers."
+msgstr "Le temps qu'a pris la reprise, en minutes. Il est comparé au plus petit délai de reprise visé que le plan couvre."
+
+msgid "Whether the plan worked : a success, partly, or a fail."
+msgstr "Si le plan a fonctionné : réussi, en partie, ou un échec."
+
+msgid "What did not work and what to change. It becomes the description of a finding raised from the exercise."
+msgstr "Ce qui n'a pas fonctionné et ce qu'il faut changer. Cela devient la description d'un constat relevé à partir de l'exercice."
+
+msgid "The results of a conducted exercise are frozen : send it back to change them."
+msgstr "Les résultats d'un exercice réalisé sont figés : renvoyez-le pour les modifier."
+
+msgid "Only an active plan can be exercised."
+msgstr "Seul un plan actif peut être exercé."
+
+msgid "Activation"
+msgstr "Activation"
+
+msgid "Continuity plan"
+msgstr "Plan de continuité"
+
+msgid "Only an active plan that is not already activated is offered."
+msgstr "Seuls les plans actifs qui ne sont pas déjà activés sont proposés."
+
+msgid "What happened, for example \"Main data centre flooded at 6 a.m.\". It opens the activation log."
+msgstr "Ce qui s'est passé, par exemple « Centre de données principal inondé à 6 h ». Cela ouvre le journal d'activation."
+
+msgid "The incident that calls for the plan, when there is one."
+msgstr "L'incident qui appelle le plan, s'il y en a un."
+
+msgid "Log entry"
+msgstr "Entrée du journal"
+
+msgid "Entry"
+msgstr "Entrée"
+
+msgid "What happened, for example \"Standby servers started, checks under way\". Leave empty when you only mark a step reached."
+msgstr "Ce qui s'est passé, par exemple « Serveurs de secours démarrés, vérifications en cours ». Laissez vide si vous marquez seulement une étape atteinte."
+
+msgid "Recovery step reached"
+msgstr "Étape de reprise atteinte"
+
+msgid "Its time is recorded and counts in the achieved recovery time."
+msgstr "Son heure est enregistrée et compte dans le délai de reprise atteint."
+
+msgid "Write the entry or choose the step reached."
+msgstr "Écrivez l'entrée ou choisissez l'étape atteinte."
+
+msgid "What should be done to close the gap. The lessons learned become the description of the finding."
+msgstr "Ce qu'il faut faire pour combler l'écart. Les enseignements deviennent la description du constat."
+
+msgid "Activated at"
+msgstr "Activé le"
+
+msgid "Activated by"
+msgstr "Activé par"
+
+msgid "Stood down at"
+msgstr "Fin le"
+
+msgid "Stood down by"
+msgstr "Fin par"
+
+msgid "Achieved recovery time (minutes)"
+msgstr "Délai de reprise atteint (minutes)"
+
+msgid "Plan activation"
+msgstr "Activation de plan"
+
+msgid "Stood down"
+msgstr "Fin d'activation"
+
+msgid "Logged at"
+msgstr "Écrit le"
+
+msgid "Text"
+msgstr "Texte"
+
+msgid "Activation log entry"
+msgstr "Entrée du journal d'activation"
+
+msgid "Activation log entries"
+msgstr "Entrées du journal d'activation"
+
+msgid "An activation log entry is never edited."
+msgstr "Une entrée du journal d'activation n'est jamais modifiée."
+
+msgid "An activation log entry is never deleted."
+msgstr "Une entrée du journal d'activation n'est jamais supprimée."
+
+msgid "List at least one time window."
+msgstr "Indiquez au moins une durée d'interruption."
+
+msgid "List at most %(max)d time windows."
+msgstr "Indiquez au plus %(max)d durées d'interruption."
+
+msgid "%(code)s is not a time window : write a number followed by h, d, w or m (4h, 3d, 1w, 1m)."
+msgstr "%(code)s n'est pas une durée d'interruption : écrivez un nombre suivi de h, d, w ou m (4h, 3d, 1w, 1m)."
+
+msgid "The time windows must grow from the shortest to the longest."
+msgstr "Les durées d'interruption doivent aller de la plus courte à la plus longue."
+
+msgid "%(n)d day"
+msgid_plural "%(n)d days"
+msgstr[0] "%(n)d jour"
+msgstr[1] "%(n)d jours"
+
+msgid "add an entry"
+msgstr "ajouter une entrée"
+
+msgid "set the recovery objectives of every entry"
+msgstr "fixer les objectifs de reprise de chaque entrée"
+
+msgid "Business impact analysis"
+msgstr "Analyse d'impact sur l'activité"
+
+msgid "The time windows are changed while the analysis is a draft."
+msgstr "Les durées d'interruption se modifient à l'étape de brouillon de l'analyse."
+
+msgid "Clear the impacts of the entries before changing the time windows."
+msgstr "Effacez les impacts des entrées avant de modifier les durées d'interruption."
+
+msgid "From %(ref)s"
+msgstr "D'après %(ref)s"
+
+msgid "Maximum tolerable downtime (MTD), in hours"
+msgstr "Durée maximale d'interruption tolérable (DMT), en heures"
+
+msgid "Recovery time objective (RTO), in hours"
+msgstr "Délai de reprise visé (RTO), en heures"
+
+msgid "Recovery point objective (RPO), in hours"
+msgstr "Perte de données maximale admissible (RPO), en heures"
+
+msgid "Minimum service level"
+msgstr "Niveau de service minimal"
+
+msgid "Peak periods"
+msgstr "Périodes critiques"
+
+msgctxt "impact analysis"
+msgid "Entry"
+msgstr "Entrée"
+
+msgctxt "impact analysis"
+msgid "Entries"
+msgstr "Entrées"
+
+msgid "The impacts are a score per category and time window."
+msgstr "Les impacts sont une note par catégorie et par durée d'interruption."
+
+msgid "%(category)s is not an impact category."
+msgstr "%(category)s n'est pas une catégorie d'impact."
+
+msgid "Give one score per time window."
+msgstr "Donnez une note par durée d'interruption."
+
+msgid "An impact is scored from 1 (negligible) to 4 (critical)."
+msgstr "Un impact se note de 1 (négligeable) à 4 (critique)."
+
+msgid "An impact never decreases as the disruption lasts : %(category)s goes down."
+msgstr "Un impact ne baisse jamais quand l'interruption se prolonge : %(category)s diminue."
+
+msgid "Choose an activity or an essential asset, not both."
+msgstr "Choisissez une activité ou un bien essentiel, pas les deux."
+
+msgid "The recovery time objective (RTO) cannot exceed the maximum tolerable downtime (MTD)."
+msgstr "Le délai de reprise visé (RTO) ne peut pas dépasser la durée maximale d'interruption tolérable (DMT)."
+
+msgid "This activity is already assessed in this analysis."
+msgstr "Cette activité est déjà évaluée dans cette analyse."
+
+msgid "This essential asset is already assessed in this analysis."
+msgstr "Ce bien essentiel est déjà évalué dans cette analyse."
+
+msgid "Scheduled on"
+msgstr "Prévu le"
+
+msgid "Conducted on"
+msgstr "Réalisé le"
+
+msgid "Lessons learned"
+msgstr "Enseignements"
+
+msgid "describe the scenario"
+msgstr "décrire le scénario"
+
+msgid "set the conduct date"
+msgstr "indiquer la date de réalisation"
+
+msgid "record the outcome"
+msgstr "enregistrer le résultat"
+
+msgid "fill in the lessons learned"
+msgstr "rédiger les enseignements"
+
+msgid "record the achieved recovery time"
+msgstr "enregistrer le délai de reprise atteint"
+
+msgid "The exercise date cannot be in the future."
+msgstr "La date de l'exercice ne peut pas être dans le futur."
+
+msgid "An exercise tests an active plan."
+msgstr "Un exercice teste un plan actif."
+
+msgid "A finding is raised from a validated partial or failed exercise."
+msgstr "Un constat se relève à partir d'un exercice validé au résultat partiel ou en échec."
+
+msgid "A finding was already raised from this exercise."
+msgstr "Un constat a déjà été relevé à partir de cet exercice."
+
+msgid "Exercise %(ref)s of %(plan)s, conducted on %(date)s."
+msgstr "Exercice %(ref)s de %(plan)s, réalisé le %(date)s."
+
+msgid "Recovery strategy"
+msgstr "Stratégie de reprise"
+
+msgid "Activation criteria"
+msgstr "Critères d'activation"
+
+msgid "Exercise frequency (months)"
+msgstr "Fréquence des exercices (mois)"
+
+msgid "Last exercised on"
+msgstr "Dernier exercice le"
+
+msgid "Next exercise due"
+msgstr "Prochain exercice dû le"
+
+msgid "choose the activities, assets or sites covered"
+msgstr "choisir les activités, les biens ou les sites couverts"
+
+msgid "fill in the recovery strategy"
+msgstr "rédiger la stratégie de reprise"
+
+msgid "fill in the activation criteria"
+msgstr "rédiger les critères d'activation"
+
+msgid "add a recovery step"
+msgstr "ajouter une étape de reprise"
+
+msgid "order the recovery steps by their target time"
+msgstr "classer les étapes de reprise par délai cible"
+
+msgid "link the plan document"
+msgstr "lier le document du plan"
+
+msgid "Stand down the active activation of the plan before retiring it."
+msgstr "Mettez fin à l'activation en cours du plan avant de le retirer."
+
+msgid "Owner role"
+msgstr "Rôle propriétaire"
+
+msgid "Target time (minutes after activation)"
+msgstr "Délai cible (minutes après l'activation)"
+
+msgid "Recovery steps"
+msgstr "Étapes de reprise"
+
+msgid "Give every step of the plan, once."
+msgstr "Donnez chaque étape du plan, une seule fois."
+
+msgid "Continuity plan activated : %(plan)s"
+msgstr "Plan de continuité activé : %(plan)s"
+
+msgid "%(ref)s : %(reason)s"
+msgstr "%(ref)s : %(reason)s"
+
+msgid "Continuity exercise overdue : %(plan)s"
+msgstr "Exercice de continuité en retard : %(plan)s"
+
+msgid "%(plan)s was due to be exercised on %(date)s."
+msgstr "%(plan)s devait être exercé le %(date)s."
+
+msgid "Continuity exercise due : %(plan)s"
+msgstr "Exercice de continuité à venir : %(plan)s"
+
+msgid "%(plan)s is due to be exercised on %(date)s."
+msgstr "%(plan)s doit être exercé le %(date)s."
+
+msgid "Business impact analysis to review : %(name)s"
+msgstr "Analyse d'impact sur l'activité à revoir : %(name)s"
+
+msgid "%(name)s was due for review on %(date)s."
+msgstr "%(name)s devait être revue le %(date)s."
+
+msgid "Say why the plan is activated."
+msgstr "Indiquez pourquoi le plan est activé."
+
+msgid "Only an active plan can be activated."
+msgstr "Seul un plan actif peut être activé."
+
+msgid "This plan is already activated : stand the current activation down first."
+msgstr "Ce plan est déjà activé : mettez d'abord fin à l'activation en cours."
+
+msgid "The log of an activation is written while it is active."
+msgstr "Le journal d'une activation s'écrit tant qu'elle est en cours."
+
+msgid "This step is already marked as reached."
+msgstr "Cette étape est déjà marquée comme atteinte."
+
+msgid "Step reached : %(step)s"
+msgstr "Étape atteinte : %(step)s"
+
+msgid "Write the entry."
+msgstr "Écrivez l'entrée."
+
+msgid "Say why the activation is stood down."
+msgstr "Indiquez pourquoi l'activation prend fin."
+
+msgid "Only an active activation can be stood down."
+msgstr "Seule une activation en cours peut prendre fin."
+
+msgid "The coverage of a plan is changed while it is a draft : revise it first."
+msgstr "La couverture d'un plan se modifie à l'étape de brouillon : révisez-le d'abord."
+
+msgid "Add to the log"
+msgstr "Ajouter au journal"
+
+msgid "%(minutes)s min"
+msgstr "%(minutes)s min"
+
+msgid "Elapsed since activation"
+msgstr "Écoulé depuis l'activation"
+
+msgid "Duration"
+msgstr "Durée"
+
+msgid "Achieved recovery time"
+msgstr "Délai de reprise atteint"
+
+msgctxt "recovery step"
+msgid "Step"
+msgstr "Étape"
+
+msgid "Target time"
+msgstr "Délai cible"
+
+msgid "Reached at"
+msgstr "Atteinte le"
+
+msgid "Reached"
+msgstr "Atteinte"
+
+msgid "The plan has no recovery step."
+msgstr "Le plan n'a aucune étape de reprise."
+
+msgid "Activation log"
+msgstr "Journal d'activation"
+
+msgid "The log is empty."
+msgstr "Le journal est vide."
+
+msgid "The activation opens a log that records, with their time, every step reached until the plan is stood down. The owner of the plan and the people of the roles that own its steps are told."
+msgstr "L'activation ouvre un journal qui enregistre, avec leur heure, chaque étape atteinte jusqu'à la fin de l'activation. Le propriétaire du plan et les personnes des rôles propriétaires de ses étapes sont prévenus."
+
+msgid "Activate a plan"
+msgstr "Activer un plan"
+
+msgid "No activation yet."
+msgstr "Aucune activation pour l'instant."
+
+msgid "An activation records a real use of a continuity plan : why it was activated, every step reached with its time, and when it was stood down. Activate a plan from its page or from an incident."
+msgstr "Une activation enregistre un usage réel d'un plan de continuité : pourquoi il a été activé, chaque étape atteinte avec son heure, et quand l'activation a pris fin. Activez un plan depuis sa page ou depuis un incident."
+
+msgid "This analysis was superseded by"
+msgstr "Cette analyse a été remplacée par"
+
+msgid "This analysis was due for review on %(date)s."
+msgstr "Cette analyse devait être revue le %(date)s."
+
+msgid "Entries"
+msgstr "Entrées"
+
+msgid "Critical entries"
+msgstr "Entrées critiques"
+
+msgid "Add an entry"
+msgstr "Ajouter une entrée"
+
+msgid "Activity or essential asset"
+msgstr "Activité ou bien essentiel"
+
+msgid "Worst impact"
+msgstr "Impact le plus fort"
+
+msgid "Suggested maximum tolerable downtime : %(hours)s h"
+msgstr "Durée maximale d'interruption tolérable suggérée : %(hours)s h"
+
+msgid "Score the impacts"
+msgstr "Noter les impacts"
+
+msgid "No entry yet. Add the activities and the essential assets the organisation cannot do without, with how long each can stop."
+msgstr "Aucune entrée pour l'instant. Ajoutez les activités et les biens essentiels dont l'organisation ne peut pas se passer, avec la durée pendant laquelle chacun peut s'arrêter."
+
+msgid "Impact grid"
+msgstr "Grille des impacts"
+
+msgid "Impacts of a disruption of %(target)s"
+msgstr "Impacts d'une interruption de %(target)s"
+
+msgid "New impact analysis"
+msgstr "Nouvelle analyse d'impact"
+
+msgid "No impact analysis yet."
+msgstr "Aucune analyse d'impact pour l'instant."
+
+msgid "A business impact analysis says, for each critical activity or essential asset, how much a disruption hurts as it lasts and how fast it must come back. Start with the activities the organisation cannot do without for a day."
+msgstr "Une analyse d'impact sur l'activité indique, pour chaque activité critique ou bien essentiel, le préjudice d'une interruption à mesure qu'elle dure et le délai dans lequel il doit reprendre. Commencez par les activités dont l'organisation ne peut pas se passer une journée."
+
+msgid "Are you sure you want to delete <strong>%(name)s</strong>?"
+msgstr "Voulez-vous vraiment supprimer <strong>%(name)s</strong> ?"
+
+msgid "The results of this exercise are recorded : they are frozen. Send it back to change them."
+msgstr "Les résultats de cet exercice sont enregistrés : ils sont figés. Renvoyez-le pour les modifier."
+
+msgid "Recovery time objective"
+msgstr "Délai de reprise visé"
+
+msgid "Met"
+msgstr "Atteint"
+
+msgid "Not met"
+msgstr "Non atteint"
+
+msgid "%(hours)s h"
+msgstr "%(hours)s h"
+
+msgid "Smallest recovery time objective covered"
+msgstr "Plus petit délai de reprise visé couvert"
+
+msgid "No finding raised. A validated exercise whose outcome is partial or a fail raises one."
+msgstr "Aucun constat relevé. Un exercice validé au résultat partiel ou en échec en relève un."
+
+msgid "New exercise"
+msgstr "Nouvel exercice"
+
+msgid "No exercise yet."
+msgstr "Aucun exercice pour l'instant."
+
+msgid "An exercise tests a continuity plan : a tabletop talks it through, a technical recovery restores real systems. It records how long recovery took and what to change. Plan the first exercise of an active plan."
+msgstr "Un exercice teste un plan de continuité : un exercice sur table le déroule en discussion, une reprise technique restaure de vrais systèmes. Il enregistre le temps de reprise et ce qu'il faut changer. Planifiez le premier exercice d'un plan actif."
+
+msgid "No plan covers it."
+msgstr "Aucun plan ne le couvre."
+
+msgid "This plan is activated now."
+msgstr "Ce plan est activé en ce moment."
+
+msgid "Open the activation log %(ref)s"
+msgstr "Ouvrir le journal d'activation %(ref)s"
+
+msgid "Recovery takes %(minutes)s minutes, longer than the smallest recovery time objective it covers (%(hours)s h). Treat the gap : shorten the steps or change the strategy."
+msgstr "La reprise prend %(minutes)s minutes, plus que le plus petit délai de reprise visé qu'il couvre (%(hours)s h). Traitez l'écart : raccourcissez les étapes ou changez la stratégie."
+
+msgid "This plan was due to be exercised on %(date)s."
+msgstr "Ce plan devait être exercé le %(date)s."
+
+msgid "Recovery time"
+msgstr "Délai de reprise"
+
+msgid "Not activated"
+msgstr "Non activé"
+
+msgid "Exercise frequency"
+msgstr "Fréquence des exercices"
+
+msgid "Add a recovery step"
+msgstr "Ajouter une étape de reprise"
+
+msgid "Move up"
+msgstr "Monter"
+
+msgid "Move down"
+msgstr "Descendre"
+
+msgid "No recovery step yet. Add each step in the order it is carried out, with the role that owns it and its target time from the activation."
+msgstr "Aucune étape de reprise pour l'instant. Ajoutez chaque étape dans l'ordre où elle est réalisée, avec le rôle qui en est responsable et son délai cible depuis l'activation."
+
+msgid "No requirement linked yet, for example ISO 27001 A.5.30 or NIS2 article 21."
+msgstr "Aucune exigence liée pour l'instant, par exemple ISO 27001 A.5.30 ou NIS2 article 21."
+
+msgid "No document linked yet. Link the approved document of the plan from the documents module."
+msgstr "Aucun document lié pour l'instant. Liez le document approuvé du plan depuis le module Documents."
+
+msgid "Plan an exercise"
+msgstr "Planifier un exercice"
+
+msgid "No exercise yet. Plan the first one : a tabletop is a good start."
+msgstr "Aucun exercice pour l'instant. Planifiez le premier : un exercice sur table est un bon début."
+
+msgid "Exercises are planned once the plan is active."
+msgstr "Les exercices se planifient une fois le plan actif."
+
+msgid "The plan has never been activated."
+msgstr "Le plan n'a jamais été activé."
+
+msgid "New continuity plan"
+msgstr "Nouveau plan de continuité"
+
+msgid "Recovery time objective not met"
+msgstr "Délai de reprise visé non tenu"
+
+msgid "Exercise overdue"
+msgstr "Exercice en retard"
+
+msgid "No continuity plan yet."
+msgstr "Aucun plan de continuité pour l'instant."
+
+msgid "A continuity plan says how the organisation keeps going or comes back after a disruption : what it covers, when to activate it and the recovery steps, each owned by a role and timed from the activation."
+msgstr "Un plan de continuité indique comment l'organisation continue ou reprend après une interruption : ce qu'il couvre, quand l'activer et les étapes de reprise, chacune confiée à un rôle et datée depuis l'activation."
+
+msgid "The finding is created in the nonconformity register from exercise %(ref)s : its lessons learned become the description, and the requirements of the plan its related requirements."
+msgstr "Le constat est créé dans le registre des non-conformités à partir de l'exercice %(ref)s : ses enseignements deviennent la description, et les exigences du plan ses exigences liées."
+
+msgid "Validated analyses"
+msgstr "Analyses validées"
+
+msgid "Edit impact analysis"
+msgstr "Modifier l'analyse d'impact"
+
+msgid "Edit entry"
+msgstr "Modifier l'entrée"
+
+msgid "The impacts of %(target)s were saved."
+msgstr "Les impacts de %(target)s ont été enregistrés."
+
+msgid "Active plans"
+msgstr "Plans actifs"
+
+msgid "Activated now"
+msgstr "Activés en ce moment"
+
+msgid "Edit continuity plan"
+msgstr "Modifier le plan de continuité"
+
+msgid "New recovery step"
+msgstr "Nouvelle étape de reprise"
+
+msgid "Edit recovery step"
+msgstr "Modifier l'étape de reprise"
+
+msgid "Plan %(plan)s activated : %(ref)s."
+msgstr "Plan %(plan)s activé : %(ref)s."
+
+msgid "Planned exercises"
+msgstr "Exercices planifiés"
+
+msgid "Validated exercises"
+msgstr "Exercices validés"
+
+msgid "Partial or failed"
+msgstr "Partiels ou en échec"
+
+msgid "Edit exercise"
+msgstr "Modifier l'exercice"
+
+msgid "A finding is raised once, from a validated partial or failed exercise."
+msgstr "Un constat se relève une seule fois, à partir d'un exercice validé au résultat partiel ou en échec."
+
+msgid "Finding %(ref)s was raised from exercise %(exercise)s."
+msgstr "Le constat %(ref)s a été relevé à partir de l'exercice %(exercise)s."
+
+msgid "Active activations"
+msgstr "Activations en cours"
+
+msgid "Activations this year"
+msgstr "Activations cette année"
+
+msgid "The plans activated now, the active plans whose recovery time exceeds a covered RTO, and those whose exercise is overdue."
+msgstr "Les plans activés en ce moment, les plans actifs dont le délai de reprise dépasse un RTO couvert, et ceux dont l'exercice est en retard."
+
+msgctxt "kanban"
+msgid "Continuity exercise"
+msgstr "Exercice de continuité"
+
+msgctxt "kanban"
+msgid "Recovery step"
+msgstr "Étape de reprise"
+
+msgctxt "kanban"
+msgid "Exercise planned"
+msgstr "Exercice planifié"
+
+msgctxt "kanban"
+msgid "Step to carry out"
+msgstr "Étape à réaliser"
+
+msgid "Exercise due: "
+msgstr "Exercice dû : "
+
+msgid "Next exercise"
+msgstr "Prochain exercice"
+
+msgid "Exercise: "
+msgstr "Exercice : "
+
+msgid "Exercises overdue"
+msgstr "Exercices en retard"
+
+msgid "No plan activated, no recovery time above its RTO and no exercise overdue."
+msgstr "Aucun plan activé, aucun délai de reprise au-delà de son RTO et aucun exercice en retard."
+
+msgid "For each critical activity or essential asset, how much a disruption hurts as it lasts, and how fast it must come back : its maximum tolerable downtime, its recovery time objective and its recovery point objective."
+msgstr "Pour chaque activité critique ou bien essentiel, le préjudice d'une interruption qui dure et le délai dans lequel il doit reprendre : durée maximale d'interruption tolérable, délai de reprise visé, perte de données admissible."
+
+msgctxt "glossary : other names"
+msgid "BIA, impact assessment"
+msgstr "BIA, bilan d'impact sur l'activité, analyse d'impact métier"
+
+msgid "How the organisation keeps going or comes back after a disruption : what it covers, when to activate it, and the recovery steps, each owned by a role and timed from the activation."
+msgstr "Comment l'organisation continue ou reprend après une interruption : ce qu'il couvre, quand l'activer, et les étapes de reprise, chacune confiée à un rôle et datée depuis l'activation."
+
+msgctxt "glossary : other names"
+msgid "business continuity plan, disaster recovery plan, contingency plan"
+msgstr "PCA, PRA, plan de continuité d'activité, plan de reprise d'activité, plan de secours"
+
+msgid "One action of a continuity plan, carried out by a role within a target time from the activation : start the standby servers within two hours, for example."
+msgstr "Une action d'un plan de continuité, réalisée par un rôle dans un délai cible depuis l'activation : démarrer les serveurs de secours en moins de deux heures, par exemple."
+
+msgctxt "glossary : other names"
+msgid "runbook step"
+msgstr "étape de procédure, fiche réflexe"
+
+msgid "A test of a continuity plan, from a tabletop discussion to a real interruption, that records how long recovery took and what to change."
+msgstr "Un test d'un plan de continuité, de l'exercice sur table à l'interruption réelle, qui enregistre le temps de reprise et ce qu'il faut changer."
+
+msgctxt "glossary : other names"
+msgid "continuity test, drill"
+msgstr "test de PCA, test de PRA, simulation"
+
+msgid "A real use of a continuity plan : why it was activated, every step reached with its time in the activation log, and when it was stood down."
+msgstr "Un usage réel d'un plan de continuité : pourquoi il a été activé, chaque étape atteinte avec son heure dans le journal d'activation, et quand l'activation a pris fin."
+
+msgctxt "glossary : other names"
+msgid "plan invocation, crisis activation"
+msgstr "déclenchement du plan, déclenchement de crise"
+
+msgctxt "glossary : acronym"
+msgid "BIA"
+msgstr "BIA"
+
+msgid "business impact analysis"
+msgstr "analyse d'impact sur l'activité"
+
+msgid "The study that says how much a disruption of each activity hurts as it lasts, and how fast it must come back."
+msgstr "L'étude qui indique le préjudice d'une interruption de chaque activité à mesure qu'elle dure, et le délai dans lequel elle doit reprendre."
+

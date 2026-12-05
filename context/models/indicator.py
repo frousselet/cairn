@@ -333,6 +333,10 @@ class Indicator(ScopedModel):
             return self._compute_training_completion_rate()
         elif source == PredefinedIndicatorSource.COMPETENCY_COVERAGE:
             return self._compute_competency_coverage()
+        elif source == PredefinedIndicatorSource.PLANS_EXERCISED_ON_TIME:
+            return self._compute_plans_exercised_on_time()
+        elif source == PredefinedIndicatorSource.CRITICAL_ACTIVITIES_COVERED:
+            return self._compute_critical_activities_covered()
         return None
 
     def _compute_global_compliance_rate(self):
@@ -489,6 +493,44 @@ class Indicator(ScopedModel):
             next_due_date__isnull=False, next_due_date__lt=timezone.localdate(),
         ))
         return str(overdue.count())
+
+    def _compute_plans_exercised_on_time(self):
+        # RG-BCM-13 : the share of the active plans whose next exercise date
+        # has not passed. Overdue is derived, never a lifecycle step.
+        from django.utils import timezone
+
+        from continuity.models import ContinuityPlan
+        from core.lifecycle import reportable
+
+        plans = reportable(ContinuityPlan.objects.all())
+        denominator = plans.count()
+        if denominator == 0:
+            return "0"
+        late = plans.filter(next_exercise_due__isnull=False, next_exercise_due__lt=timezone.localdate()).count()
+        return str(round((denominator - late) / denominator * 100, 1))
+
+    def _compute_critical_activities_covered(self):
+        # The critical entries (MTD within the critical threshold) of the
+        # validated impact analyses whose activity or essential asset an
+        # active plan covers, over all those critical entries.
+        from django.db.models import Q
+
+        from continuity.constants import CRITICAL_MTD_HOURS
+        from continuity.models import BiaEntry, BusinessImpactAnalysis, ContinuityPlan
+        from core.lifecycle import reportable, reportable_states
+
+        entries = BiaEntry.objects.filter(
+            analysis__workflow_state__in=reportable_states(BusinessImpactAnalysis),
+            mtd_hours__lte=CRITICAL_MTD_HOURS,
+        )
+        denominator = entries.count()
+        if denominator == 0:
+            return "0"
+        plans = reportable(ContinuityPlan.objects.all())
+        covered = entries.filter(
+            Q(activity__in=plans.values("activities")) | Q(essential_asset__in=plans.values("essential_assets")),
+        ).count()
+        return str(round(covered / denominator * 100, 1))
 
     def record_measurement(self, value, recorded_by=None, notes=""):
         """Record a new measurement for this indicator."""

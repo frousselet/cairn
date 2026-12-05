@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load i18n ui help_tags table_tags accounts_tags %}
+
+{% comment %}
+The register of business impact analyses (ISO 22301 clause 8.2.2). Each row says who runs the analysis, how many activities and essential assets it assesses, and when it was validated.
+The list view answers its own HTMX table refresh (no table-body route).
+{% endcomment %}
+
+{% block title %}{% trans "Impact analyses" %} - Cairn{% endblock %}
+
+{% block content %}
+{% has_perm "continuity.bia.create" as can_create %}
+{% page_header _("Impact analyses") nav="continuity:analysis-list" accent="continuity" %}
+  {% if can_create %}
+  <a href="{% url 'continuity:analysis-create' %}" class="btn btn-primary" hx-get="{% url 'continuity:analysis-create' %}" hx-target="#drawer-form-content" hx-swap="innerHTML"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>{% trans "New impact analysis" %}</a>
+  {% endif %}
+{% endpage_header %}
+{% help_modal "continuity.analysis_list" %}
+
+<div class="list-layout">
+  <div class="list-main">
+    <div class="card">
+      {% include "includes/list_toolbar.html" %}
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              {% sortable_th "reference" "Ref." col="reference" %}
+              {% sortable_th "name" "Name" col="name" %}
+              {% sortable_th "owner" "Owner" col="owner" %}
+              {% sortable_th "entries" "Entries" col="entries" %}
+              {% sortable_th "validated_at" "Validated at" col="validated_at" %}
+              {% sortable_th "status" "Status" col="status" %}
+              <th class="text-end" data-col="actions">{% trans "Actions" %}</th>
+            </tr>
+          </thead>
+          <tbody id="item-table-body"
+                 hx-get="{{ request.path }}"
+                 hx-trigger="refreshTable"
+                 hx-include=".list-filter-form"
+                 hx-swap="innerHTML swap:0.12s">
+            {% include "continuity/analysis_table_body.html" %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    {% include "includes/pagination.html" %}
+  </div>
+  <aside class="list-rail list-rail--kpi">
+    {% include "includes/list_rail_kpis.html" %}
+  </aside>
+</div>
+
+{% include "includes/list_filter_offcanvas.html" with filter_list_url=request.path %}
+{% endblock %}

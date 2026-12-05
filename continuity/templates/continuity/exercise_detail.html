@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% load i18n ui help_tags workflow_tags accounts_tags %}
+
+{% comment %}
+One exercise of a continuity plan (ISO 22301 clause 8.5) : the scenario, who
+took part, how long recovery took against the objective, the outcome and the
+lessons learned. Results are recorded while it is planned, then frozen by
+*Record results* (RG-BCM-12); validating it moves the plan's next exercise
+date (RG-BCM-13). A partial or failed exercise raises one finding (RG-BCM-15).
+{% endcomment %}
+
+{% block title %}{{ exercise.name }} - Cairn{% endblock %}
+
+{% block content %}
+{% has_perm "continuity.exercise.delete" as can_delete %}
+{% has_perm "continuity.exercise.approve" as can_approve %}
+{% url 'continuity:plan-detail' plan.pk as plan_url %}
+{% page_header exercise.name reference=exercise.reference nav="continuity:exercise-list" parent_label=plan.reference parent_url=plan_url accent="continuity" %}
+  {% include "includes/history_trigger.html" %}
+  {% if can_delete and exercise.is_deletable %}
+  <a href="{% url 'continuity:exercise-delete' exercise.pk %}" class="btn btn-danger" hx-get="{% url 'continuity:exercise-delete' exercise.pk %}" hx-target="#drawer-form-content" hx-swap="innerHTML"><i class="bi bi-trash me-1" aria-hidden="true"></i>{% trans "Delete" %}</a>
+  {% endif %}
+  {% if can_approve and needs_finding %}
+  <a href="{% url 'continuity:exercise-raise-finding' exercise.pk %}" class="btn btn-secondary" hx-get="{% url 'continuity:exercise-raise-finding' exercise.pk %}" hx-target="#drawer-form-content" hx-swap="innerHTML"><i class="bi bi-exclamation-diamond me-1" aria-hidden="true"></i>{% trans "Raise a finding" %}</a>
+  {% endif %}
+  {% if can_edit %}<a href="{{ edit_url }}" class="btn btn-primary" hx-get="{{ edit_url }}" hx-target="#drawer-form-content" hx-swap="innerHTML"><i class="bi bi-pencil me-1" aria-hidden="true"></i>{% trans "Edit" %}</a>{% endif %}
+{% endpage_header %}
+{% include "includes/history_panel.html" %}
+{% help_modal "continuity.exercise_detail" %}
+
+{% include "includes/lifecycle_stepper.html" %}
+
+{% if not is_planned %}
+<div class="alert alert-info" role="status"><i class="bi bi-lock me-2" aria-hidden="true"></i>{% trans "The results of this exercise are recorded : they are frozen. Send it back to change them." %}</div>
+{% endif %}
+
+{% detail_layout %}
+  {% slot rail %}
+    {% kpi_tile _("Lifecycle stage") exercise.lifecycle_label icon="signpost-split" %}
+    {% if exercise.outcome %}
+    {% kpi_tile _("Outcome") exercise.get_outcome_display icon="clipboard-data" tone=exercise.outcome|badge_variant:"exercise_outcome" size="sm" %}
+    {% else %}
+    {% kpi_tile _("Outcome") None icon="clipboard-data" tone="neutral" %}
+    {% endif %}
+    {% if objective_met is True %}
+    {% kpi_tile _("Recovery time objective") _("Met") icon="stopwatch" tone="success" size="sm" %}
+    {% elif objective_met is False %}
+    {% kpi_tile _("Recovery time objective") _("Not met") icon="stopwatch" tone="danger" size="sm" %}
+    {% else %}
+    {% kpi_tile _("Recovery time objective") None icon="stopwatch" tone="neutral" %}
+    {% endif %}
+    {% kpi_tile _("Scheduled on") exercise.scheduled_on icon="calendar-event" tone="neutral" size="sm" %}
+  {% endslot %}
+
+  {% completeness_card completeness edit_url=edit_url %}
+
+  {% section_card _("Identity") icon="activity" %}
+    {% slot actions %}{% section_edit edit_url "identity" _("Identity") %}{% endslot %}
+    {% meta_list cols=2 %}
+      {% meta_item _("Continuity plan") %}{% ref_link plan url=plan_url %}{% endmeta_item %}
+      {% meta_item _("Type") exercise.get_exercise_type_display %}
+      {% meta_item _("Facilitator") %}{% if exercise.facilitator %}{% user_badge exercise.facilitator size=28 link=True block=True %}{% endif %}{% endmeta_item %}
+      {% meta_item _("Scheduled on") exercise.scheduled_on %}
+      {% meta_item _("Validated by") exercise.validated_by.display_name %}
+      {% meta_item _("Validated at") exercise.validated_at %}
+      {% meta_item _("Tags") wide=True hide_empty=True %}{% tag_list exercise.tags.all %}{% endmeta_item %}
+    {% endmeta_list %}
+  {% endsection_card %}
+
+  {% section_card _("Scenario") icon="journal-text" %}
+    {% slot actions %}{% section_edit edit_url "scenario" _("Scenario") %}{% endslot %}
+    {% meta_list %}
+      {% meta_item _("Scenario") wide=True %}{% if exercise.scenario %}<div class="ov-rich">{{ exercise.scenario|rich }}</div>{% endif %}{% endmeta_item %}
+      {% meta_item _("Objectives") wide=True %}{% if exercise.objectives %}<div class="ov-rich">{{ exercise.objectives|rich }}</div>{% endif %}{% endmeta_item %}
+      {% meta_item _("Participants") wide=True %}{% for u in exercise.participants.all %}{% user_badge u size=24 %}{% endfor %}{% endmeta_item %}
+    {% endmeta_list %}
+  {% endsection_card %}
+
+  {% section_card _("Results") icon="clipboard-data" %}
+    {% slot actions %}{% section_edit edit_url "results" _("Results") %}{% endslot %}
+    {% meta_list cols=2 %}
+      {% meta_item _("Conducted on") exercise.conducted_on %}
+      {% meta_item _("Achieved recovery time") %}{% if exercise.achieved_recovery_minutes is not None %}{% blocktrans with minutes=exercise.achieved_recovery_minutes %}{{ minutes }} min{% endblocktrans %}{% endif %}{% endmeta_item %}
+      {% if smallest_rto_hours is not None %}
+      {% blocktrans asvar rto with hours=smallest_rto_hours %}{{ hours }} h{% endblocktrans %}
+      {% meta_item _("Smallest recovery time objective covered") rto %}
+      {% endif %}
+      {% meta_item _("Outcome") %}{% if exercise.outcome %}{% choice_badge exercise "outcome" type="exercise_outcome" %}{% else %}{% trans "Not recorded yet" %}{% endif %}{% endmeta_item %}
+      {% meta_item _("Lessons learned") wide=True %}{% if exercise.lessons_learned %}<div class="ov-rich">{{ exercise.lessons_learned|rich }}</div>{% endif %}{% endmeta_item %}
+    {% endmeta_list %}
+  {% endsection_card %}
+
+  {% section_card _("Findings") icon="exclamation-diamond" count=findings|length %}
+    {% if findings %}
+    <div class="ref-links">{% for f in findings %}{% url 'compliance:finding-detail' f.pk as f_url %}{% ref_link f url=f_url label=f.get_finding_type_display %}{% endfor %}</div>
+    {% else %}
+    {% empty_state compact=True message=_("No finding raised. A validated exercise whose outcome is partial or a fail raises one.") %}
+    {% endif %}
+  {% endsection_card %}
+
+  {% record_card exercise %}
+{% enddetail_layout %}
+{% endblock %}

@@ -1547,6 +1547,9 @@ class ActivityDetailView(
         ctx["parent_activity"] = (
             get_scoped_object_or_none(user, Activity, pk=parent.pk) if parent is not None else None
         )
+        from continuity.integrations import continuity_card_context
+
+        ctx["continuity"] = continuity_card_context(user, activity=self.object)
         return ctx
 
 

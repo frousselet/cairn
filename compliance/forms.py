@@ -677,10 +677,18 @@ class FindingRegisterForm(SteppedFormMixin, forms.ModelForm):
         if source is not None:
             # RG-CTL-16 : a "control test" finding is raised from its run, never
             # declared by hand, and keeps that source once raised.
-            if self.instance.control_test_run_id or self.instance.source == FindingSource.CONTROL_TEST:
-                source.choices = [c for c in source.choices if c[0] == FindingSource.CONTROL_TEST]
+            # RG-BCM-15 : the same for a continuity exercise.
+            raised = (
+                (FindingSource.CONTROL_TEST, self.instance.control_test_run_id),
+                (FindingSource.CONTINUITY_EXERCISE, self.instance.continuity_exercise_id),
+            )
+            for raised_source, parent_id in raised:
+                if parent_id or self.instance.source == raised_source:
+                    source.choices = [c for c in source.choices if c[0] == raised_source]
+                    break
             else:
-                source.choices = [c for c in source.choices if c[0] != FindingSource.CONTROL_TEST]
+                excluded = {s for s, _parent in raised}
+                source.choices = [c for c in source.choices if c[0] not in excluded]
             # RG-FND-01 : an audit finding needs its audit, and this form carries no
             # audit field : such a finding is raised from inside its assessment. The
             # "Audit" source is therefore only kept for a finding that already has

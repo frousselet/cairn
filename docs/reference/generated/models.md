@@ -8,7 +8,7 @@ Every persisted model in the project, with the platform-wide behaviours it inher
 
 The field-by-field contract of each entity lives in its [specification](../../specs/README.md); this page is the inventory.
 
-**130 models** are registered.
+**137 models** are registered.
 
 ## Inventory
 
@@ -48,7 +48,7 @@ The field-by-field contract of each entity lives in its [specification](../../sp
 | compliance | `AssessmentResult` | `compliance_assessmentresult` | - | - | - | yes | 12 |
 | compliance | `ComplianceActionPlan` | `compliance_complianceactionplan` | `CAPL` | `action_plan` | yes | yes | 19 |
 | compliance | `ComplianceAssessment` | `compliance_complianceassessment` | `CAST` | `compliance_assessment` | yes | yes | 24 |
-| compliance | `Finding` | `compliance_finding` | - | `default` | - | yes | 19 |
+| compliance | `Finding` | `compliance_finding` | - | `default` | - | yes | 20 |
 | compliance | `Framework` | `compliance_framework` | `FWRK` | `default` | yes | yes | 32 |
 | compliance | `RequirementMapping` | `compliance_requirementmapping` | - | - | - | yes | 10 |
 | compliance | `Requirement` | `compliance_requirement` | `REQT` | `default` | - | yes | 27 |
@@ -69,6 +69,13 @@ The field-by-field contract of each entity lives in its [specification](../../sp
 | context | `SwotItem` | `context_swotitem` | - | - | - | yes | 8 |
 | context | `SwotStrategy` | `context_swotstrategy` | - | - | - | yes | 7 |
 | context | `Tag` | `context_tag` | - | - | - | - | 4 |
+| continuity | `ActivationLogEntry` | `continuity_activationlogentry` | - | - | - | yes | 7 |
+| continuity | `BiaEntry` | `continuity_biaentry` | - | - | - | yes | 14 |
+| continuity | `BusinessImpactAnalysis` | `continuity_businessimpactanalysis` | `BIAN` | `business_impact_analysis` | yes | yes | 16 |
+| continuity | `ContinuityExercise` | `continuity_continuityexercise` | `BCEX` | `continuity_exercise` | - | yes | 20 |
+| continuity | `ContinuityPlan` | `continuity_continuityplan` | `BCPL` | `continuity_plan` | yes | yes | 19 |
+| continuity | `PlanActivation` | `continuity_planactivation` | `BCAC` | `plan_activation` | - | yes | 15 |
+| continuity | `RecoveryStep` | `continuity_recoverystep` | - | - | - | yes | 9 |
 | controls | `ControlTestEvidence` | `controls_controltestevidence` | - | - | - | yes | 9 |
 | controls | `ControlTestRun` | `controls_controltestrun` | `CTRN` | `control_test_run` | - | yes | 17 |
 | controls | `ControlTest` | `controls_controltest` | `CTST` | `control_test` | - | yes | 19 |

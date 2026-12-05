@@ -971,6 +971,7 @@ def register_all_tools(server):
     _register_documents_tools(server)
     _register_training_tools(server)
     _register_controls_tools(server)
+    _register_continuity_tools(server)
     _register_accounts_tools(server)
     _register_reports_tools(server)
     _register_trust_center_tools(server)
@@ -1409,7 +1410,7 @@ Cairn is a Governance, Risk & Compliance (GRC) platform. This MCP server
 exposes its full API as tools organized by module.
 
 Call `help` with a topic for detailed field-level documentation:
-  context, assets, compliance, risks, incidents, documents, training, controls, batch, workflow, permissions, examples, users
+  context, assets, compliance, risks, incidents, documents, training, controls, continuity, batch, workflow, permissions, examples, users
 
 ## Modules
 
@@ -1422,6 +1423,7 @@ Call `help` with a topic for detailed field-level documentation:
 | Incidents | incidents.* | Incident management: security events, incidents, response plans, response actions, chronology, evidence and chain of custody, post-incident reviews, notification obligations and filings, personal data breaches, reporting authorities and obligation templates |
 | Documents | documents.* | Documented information (ISO 27001 clause 7.5): policies, procedures and charters, their approved versions, review cycle, acknowledgement campaigns and each person's acknowledgement |
 | Controls | controls.* | Security controls (ISO 27001 6.1.3, 9.1): the control register linked to requirements, risks, plans, assets, objectives and documents, its tests, their reviewed runs with evidence, derived effectiveness and requirement coverage |
+| Continuity | continuity.* | Business continuity (ISO 27001 A.5.29, A.5.30; ISO 22301 8.2 to 8.5): business impact analyses and their entries, continuity plans and their recovery steps, exercises, plan activations and their write-once log |
 | Accounts | system.* | Users, groups, permissions, access logs, company settings |
 | Reports | compliance.report.* | SOA and audit report generation |
 | Agent skills | system.mcp_skill.* | The organization's procedures for agents : list_mcp_skills, create_mcp_skill, transition_mcp_skill. Validated, they are served by skills/list; one named like a shipped skill replaces it |
@@ -2579,6 +2581,89 @@ Actions:
 9. raise_finding_from_run(run_id="<run>", finding_type="minor_nc")
 """
 
+    TOPIC_CONTINUITY = """\
+# Continuity Module - Field Reference
+
+The register of business continuity and ICT readiness (ISO/IEC 27001:2022
+A.5.29, A.5.30; ISO 22301 clauses 8.2 to 8.5; NIS2 21.2 c; DORA 11 and 12):
+which activities are critical and how fast they must come back, which plan
+brings them back, whether the plan was exercised, and what happened when it
+was used.
+
+Four permission features, each with create / read / update / delete / approve:
+continuity.bia (analyses and their entries), continuity.plan (plans and their
+steps), continuity.exercise (exercises, raise a finding with approve),
+continuity.activation (activations and their log). An entry or a step is part
+of its parent : adding, changing or removing one asks for update on the parent.
+
+Rules that cut across the module:
+- A state change is a transition: transition_{entity}(id, target_state, comment).
+- An analysis, its entries, a plan and its steps are edited while they are a
+  draft (RG-BCM-04, RG-BCM-08). An active plan is changed by revising it:
+  transition_continuity_plan(id, target_state="draft", comment=...), then
+  approved again.
+- Impact scores go from 1 (negligible) to 4 (critical) per category and time
+  window, never decreasing (RG-BCM-02). MTD, RTO and RPO are hours; RTO <= MTD.
+- Validating an analysis writes the MTD, RTO and RPO of its essential assets
+  and supersedes the analysis validated before it for the same scopes.
+- Feasibility (RG-BCM-10): the latest step target of a plan against the
+  smallest RTO it covers; rto_not_met flags the gap, approval is not refused.
+- Exercise results are frozen once recorded (draft -> conducted); validating
+  the exercise moves the plan's next exercise date (RG-BCM-13).
+- The activation log is write-once (RG-BCM-17); a plan has at most one active
+  activation (RG-BCM-16).
+
+## business_impact_analysis
+Writable: name (required), description, owner_id, time_windows (e.g. ["4h",
+  "24h", "72h", "1w", "1m"]), review_frequency_months, scope_ids.
+States: draft -> in_review -> validated -> archived (superseded).
+
+## bia_entry (add_bia_entry, update_bia_entry, delete_bia_entry, list_bia_entries)
+Writable: analysis_id (required), activity_id or essential_asset_id (exactly
+  one), impacts ({"financial": [1, 2, 3, 4, 4], ...}), mtd_hours, rto_hours,
+  rpo_hours, minimum_service_level, peak_periods, notes, support_asset_ids,
+  supplier_ids, site_ids.
+
+## continuity_plan
+Writable: name (required), plan_type, owner_id, strategy, activation_criteria,
+  exercise_frequency_months, document_id, scope_ids, activity_ids,
+  essential_asset_ids, support_asset_ids, site_ids, requirement_ids.
+States: draft -> in_review -> active -> archived (retired); active -> draft
+  (revise, comment).
+Also: get_plan_feasibility(plan_id), list_exercise_overdue_plans().
+
+## recovery_step (add_recovery_step, update_recovery_step, delete_recovery_step,
+## reorder_recovery_steps, list_recovery_steps)
+Writable: plan_id, title, description, owner_role_id, target_minutes, order.
+
+## continuity_exercise
+Writable: plan_id (an active plan), name, exercise_type, scheduled_on,
+  facilitator_id, participant_ids, scenario, objectives, conducted_on,
+  achieved_recovery_minutes, outcome, lessons_learned.
+States: draft (planned) -> conducted -> validated -> archived; draft -> archived (cancel).
+Also: raise_finding_from_exercise(exercise_id, finding_type, recommendation).
+
+## plan_activation
+activate_continuity_plan(plan_id, reason, incident_id),
+add_activation_log_entry(activation_id, text, step_id),
+stand_down_activation(activation_id, comment), get_activation_log(activation_id),
+list_plan_activations, get_plan_activation.
+
+## Example: from analysis to activation
+1. create_business_impact_analysis(name="BIA 2026", owner_id="<user>", scope_ids=["<scope>"])
+2. add_bia_entry(analysis_id="<bia>", essential_asset_id="<asset>", mtd_hours=24,
+   rto_hours=8, rpo_hours=4, impacts={"financial": [1, 2, 3, 4, 4]})
+3. transition_business_impact_analysis(id="<bia>", target_state="in_review"),
+   then target_state="validated"
+4. create_continuity_plan(name="ERP recovery", plan_type="disaster_recovery",
+   owner_id="<user>", essential_asset_ids=["<asset>"], strategy="...",
+   activation_criteria="...")
+5. add_recovery_step(plan_id="<plan>", title="Fail over", owner_role_id="<role>",
+   target_minutes=120)
+6. transition_continuity_plan(id="<plan>", target_state="in_review"), then "active"
+7. activate_continuity_plan(plan_id="<plan>", reason="Data centre flooded")
+"""
+
     TOPIC_WORKFLOW = """\
 # Workflow Reference
 
@@ -2985,6 +3070,7 @@ tool, call it by its exact name directly - the name here is authoritative.
         "documents": TOPIC_DOCUMENTS,
         "training": TOPIC_TRAINING,
         "controls": TOPIC_CONTROLS,
+        "continuity": TOPIC_CONTINUITY,
         "batch": TOPIC_BATCH,
         "workflow": TOPIC_WORKFLOW,
         "permissions": TOPIC_PERMISSIONS,
@@ -3050,13 +3136,13 @@ tool, call it by its exact name directly - the name here is authoritative.
         "help",
         "Get usage documentation for the Cairn MCP server. "
         "Call without arguments for the full guide, or with a topic for focused help. "
-        "Topics: context, assets, compliance, risks, incidents, documents, training, controls, batch, workflow, permissions, examples, users",
+        "Topics: context, assets, compliance, risks, incidents, documents, training, controls, continuity, batch, workflow, permissions, examples, users",
         {
             "type": "object",
             "properties": {
                 "topic": {
                     "type": "string",
-                    "description": "Optional topic: context, assets, compliance, risks, incidents, documents, training, controls, batch, workflow, permissions, examples, users",
+                    "description": "Optional topic: context, assets, compliance, risks, incidents, documents, training, controls, continuity, batch, workflow, permissions, examples, users",
                 },
             },
         },
@@ -11923,6 +12009,701 @@ def _register_controls_tools(server):
 
 
 # ── Accounts Module ────────────────────────────────────────
+
+# ── Continuity Module ──────────────────────────────────────
+
+#: MCP argument -> serializer field, per entity (README §6). The serializers of
+#: ``continuity.api`` hold the rules (frozen drafts, linkable targets, the
+#: model's ``clean()``), so the MCP surface writes through them and answers
+#: exactly what the REST API answers.
+_BCM_ANALYSIS_ARGS = {
+    "name": "name", "description": "description", "owner_id": "owner", "time_windows": "time_windows",
+    "review_frequency_months": "review_frequency_months", "scope_ids": "scopes",
+}
+_BCM_ENTRY_ARGS = {
+    "analysis_id": "analysis", "activity_id": "activity", "essential_asset_id": "essential_asset",
+    "impacts": "impacts", "mtd_hours": "mtd_hours", "rto_hours": "rto_hours", "rpo_hours": "rpo_hours",
+    "minimum_service_level": "minimum_service_level", "peak_periods": "peak_periods", "notes": "notes",
+    "support_asset_ids": "support_assets", "supplier_ids": "suppliers", "site_ids": "sites",
+}
+_BCM_PLAN_ARGS = {
+    "name": "name", "plan_type": "plan_type", "owner_id": "owner", "strategy": "strategy",
+    "activation_criteria": "activation_criteria", "exercise_frequency_months": "exercise_frequency_months",
+    "document_id": "document", "scope_ids": "scopes", "activity_ids": "activities",
+    "essential_asset_ids": "essential_assets", "support_asset_ids": "support_assets", "site_ids": "sites",
+    "requirement_ids": "requirements",
+}
+_BCM_STEP_ARGS = {
+    "plan_id": "plan", "title": "title", "description": "description", "owner_role_id": "owner_role",
+    "target_minutes": "target_minutes", "order": "order",
+}
+_BCM_EXERCISE_ARGS = {
+    "plan_id": "plan", "name": "name", "exercise_type": "exercise_type", "scheduled_on": "scheduled_on",
+    "facilitator_id": "facilitator", "participant_ids": "participants", "scenario": "scenario",
+    "objectives": "objectives", "conducted_on": "conducted_on",
+    "achieved_recovery_minutes": "achieved_recovery_minutes", "outcome": "outcome",
+    "lessons_learned": "lessons_learned",
+}
+
+
+def _bcm_payload(data):
+    """A serializer's data as plain JSON values (UUIDs, decimals, dates)."""
+    from rest_framework.renderers import JSONRenderer
+
+    return json.loads(JSONRenderer().render(data))
+
+
+def _bcm_serializer_error(errors):
+    parts = []
+    for field, messages in errors.items():
+        if isinstance(messages, dict):
+            messages = [f"{key}: {value}" for key, value in messages.items()]
+        parts.append(f"{field}: {' '.join(str(m) for m in messages)}")
+    return _error("; ".join(parts))
+
+
+def _bcm_write(user, serializer_class, arg_map, arguments, instance=None, **save_kwargs):
+    """Create (``instance`` None) or update a record through its REST
+    serializer, its relations restricted to what the caller may select."""
+    from accounts.api.mixins import restrict_serializer_relations
+    from core.lifecycle import LifecycleError
+
+    data = {field: arguments[arg] for arg, field in arg_map.items() if arg in arguments}
+    serializer = serializer_class(instance, data=data, partial=instance is not None)
+    restrict_serializer_relations(serializer, user, keep_held=instance is not None)
+    if not serializer.is_valid():
+        return _bcm_serializer_error(serializer.errors)
+    try:
+        obj = serializer.save(**save_kwargs)
+    except (ValidationError, LifecycleError) as exc:
+        return _error(_doc_messages(exc))
+    return _bcm_payload(serializer_class(obj).data)
+
+
+def _bcm_list(user, model_class, filterset_class, serializer_class, arguments, search_fields, order_by):
+    qs = filterset_class(data=arguments, queryset=_reach(user, model_class)).qs
+    search = arguments.get("search")
+    if search:
+        q = Q()
+        for field in search_fields:
+            q |= Q(**{f"{field}__icontains": search})
+        qs = qs.filter(q)
+    qs = qs.distinct().order_by(*order_by)
+    limit = min(int(arguments.get("limit", 25)), 100)
+    offset = int(arguments.get("offset", 0))
+    return {
+        "total": qs.count(),
+        "items": _bcm_payload(serializer_class(qs[offset:offset + limit], many=True).data),
+        "limit": limit,
+        "offset": offset,
+    }
+
+
+def _bcm_get(user, model_class, serializer_class, pk, label="id"):
+    obj, error = _doc_scoped_get(model_class, pk, user, label)
+    if error:
+        return error
+    return _bcm_payload(serializer_class(obj).data)
+
+
+def _register_continuity_tools(server):
+    """Register the module 10 (business continuity) tool family (README §6).
+
+    Analyses and plans carry their own ``scopes``; entries, steps, exercises
+    and activations inherit theirs through ``scope_parent_lookup``
+    (RG-BCM-21). Every write goes through the serializers of the REST API, so
+    a frozen draft (RG-BCM-04, -08, -12), a decreasing impact series
+    (RG-BCM-02), an RTO above the MTD (RG-BCM-03) and a target out of reach or
+    not linkable (RG-BCM-20) are refused here exactly as there. Every state
+    change goes through the model's ``transition_to()`` as the caller.
+    """
+    from continuity.api import filters as bcm_filters
+    from continuity.api import serializers as bcm
+    from continuity.constants import ExerciseOutcome, ExerciseType, ImpactCategory, PlanType
+    from continuity.services import activate_plan, add_log_entry, stand_down
+    from core.lifecycle import LifecycleError
+
+    Analysis = _get_model("continuity", "BusinessImpactAnalysis")
+    Entry = _get_model("continuity", "BiaEntry")
+    Plan = _get_model("continuity", "ContinuityPlan")
+    Step = _get_model("continuity", "RecoveryStep")
+    Exercise = _get_model("continuity", "ContinuityExercise")
+    Activation = _get_model("continuity", "PlanActivation")
+    Incident = _get_model("incidents", "Incident")
+
+    ids = {"type": "array", "items": {"type": "string"}}
+    link_note = " Only targets within your scopes and in a linkable lifecycle step are accepted (RG-BCM-20); the list replaces the current links."
+    page = {
+        "search": {"type": "string", "description": "Text searched in the reference, the name and the description."},
+        "limit": {"type": "integer", "description": "Max items (default 25, max 100)."},
+        "offset": {"type": "integer", "description": "Items to skip (pagination)."},
+    }
+
+    def _register_lifecycle(entity, model_class, perm):
+        display = entity.replace("_", " ")
+        server.register_tool(
+            f"transition_{entity}",
+            f"Change the lifecycle state of a {display}. The transition is checked against its lifecycle : "
+            "required permission, mandatory comment and the gates of module 10 (what the record still needs).",
+            _obj_schema({
+                "id": {"type": "string", "description": f"UUID of the {display}."},
+                "target_state": {"type": "string", "description": f"Target state code (see {entity}_allowed_transitions)."},
+                "comment": {"type": "string", "description": "Comment, mandatory for the transitions that require one."},
+            }, ["id", "target_state"]),
+            require_perm(f"{perm}.read")(_transition_handler(model_class, perm)),
+        )
+        server.register_tool(
+            f"{entity}_allowed_transitions",
+            f"List the lifecycle transitions the caller may perform on a {display} from its current state.",
+            _id_schema(),
+            require_perm(f"{perm}.read")(_allowed_transitions_handler(model_class, perm)),
+        )
+        server.register_tool(
+            f"get_{entity}_history",
+            f"Return the change history of a {display} : field changes and lifecycle transitions with their comments.",
+            _obj_schema({
+                "id": {"type": "string", "description": f"UUID of the {display}."},
+                "limit": {"type": "integer", "description": "Max entries (default 100, max 500)."},
+                "offset": {"type": "integer", "description": "Entries to skip (pagination)."},
+            }, ["id"]),
+            require_perm(f"{perm}.read")(_history_handler(model_class)),
+        )
+
+    # ── Business impact analysis ───────────────────────────
+
+    analysis_props = {
+        "name": {"type": "string", "description": "Name, e.g. 'Impact analysis 2026 : operations'."},
+        "description": {"type": "string", "description": "The method, who took part and the assumptions made."},
+        "owner_id": {"type": "string", "description": "UUID of the person who runs the analysis and receives the review reminder. Use list_users."},
+        "time_windows": {**ids, "description": "Durations the impacts are scored at, growing, e.g. ['4h', '24h', '72h', '1w', '1m'] (the default). Changed while the analysis is a draft and no entry has impacts."},
+        "review_frequency_months": {"type": "integer", "description": "Months between two reviews, 1 to 36 (default 12), counted from the validation."},
+        "scope_ids": {**ids, "description": "Scopes of the analysis (within your own). Validating it supersedes the analysis validated before it for the same scopes (RG-BCM-06)."},
+    }
+
+    server.register_tool(
+        "list_business_impact_analyses",
+        "List the business impact analyses (BIA) : status, owner, number of entries, validation and review dates.",
+        _obj_schema({
+            **page,
+            "status": {"type": "string", "description": "Lifecycle state : draft, in_review, validated, archived (superseded)."},
+            "scope_id": {"type": "string", "description": "Restrict to one scope."},
+            "owner_id": {"type": "string", "description": "Restrict to one owner."},
+        }),
+        require_perm("continuity.bia.read")(lambda user, arguments: _bcm_list(
+            user, Analysis, bcm_filters.BusinessImpactAnalysisFilter, bcm.BusinessImpactAnalysisListSerializer,
+            arguments, ("reference", "name", "description"), ("reference",),
+        )),
+    )
+    server.register_tool(
+        "get_business_impact_analysis",
+        "Get a business impact analysis with its figures and what it still needs before it is submitted ('completeness'). List its entries with list_bia_entries(analysis_id=...).",
+        _id_schema(),
+        require_perm("continuity.bia.read")(
+            lambda user, arguments: _bcm_get(user, Analysis, bcm.BusinessImpactAnalysisSerializer, arguments.get("id")),
+        ),
+    )
+    server.register_tool(
+        "create_business_impact_analysis",
+        "Create a draft business impact analysis. Only the name is required; add its entries with add_bia_entry, "
+        "then submit it with transition_business_impact_analysis(target_state='in_review'). Validating it "
+        "(target_state='validated') writes the MTD, RTO and RPO of its essential assets (RG-BCM-05).",
+        _obj_schema(analysis_props, ["name"]),
+        require_perm("continuity.bia.create")(
+            lambda user, arguments: _bcm_write(
+                user, bcm.BusinessImpactAnalysisSerializer, _BCM_ANALYSIS_ARGS, arguments, created_by=user,
+            ),
+        ),
+    )
+
+    def update_analysis(user, arguments):
+        analysis, error = _doc_scoped_get(Analysis, arguments.get("id"), user, "id")
+        if error:
+            return error
+        return _bcm_write(user, bcm.BusinessImpactAnalysisSerializer, _BCM_ANALYSIS_ARGS, arguments, analysis)
+
+    server.register_tool(
+        "update_business_impact_analysis",
+        "Update a draft business impact analysis (RG-BCM-04). Past its draft it is refused : send it back with transition_business_impact_analysis first.",
+        _obj_schema({"id": {"type": "string", "description": "UUID of the analysis."}, **analysis_props}, ["id"]),
+        require_perm("continuity.bia.update")(update_analysis),
+    )
+    server.register_tool(
+        "delete_business_impact_analysis",
+        "Delete a draft business impact analysis and its entries. Past its draft it is archived instead.",
+        _id_schema(),
+        require_perm("continuity.bia.delete")(_ctl_guarded(_delete_handler(Analysis))),
+    )
+    _register_lifecycle("business_impact_analysis", Analysis, "continuity.bia")
+
+    # ── BIA entry ──────────────────────────────────────────
+
+    entry_props = {
+        "analysis_id": {"type": "string", "description": "UUID of the draft analysis the entry belongs to. Cannot change."},
+        "activity_id": {"type": "string", "description": "UUID of the assessed activity (or give essential_asset_id, not both). Use list_activitys." + link_note},
+        "essential_asset_id": {"type": "string", "description": "UUID of the assessed essential asset (or give activity_id, not both). Use list_essential_assets." + link_note},
+        "impacts": {"type": "object", "description": f"Scores 1 (negligible) to 4 (critical) per category ({', '.join(ImpactCategory.values)}), one per time window of the analysis, never decreasing (RG-BCM-02), e.g. {{\"financial\": [1, 2, 3, 4, 4]}}."},
+        "mtd_hours": {"type": "number", "description": "Maximum tolerable downtime (MTD) in hours, e.g. 24."},
+        "rto_hours": {"type": "number", "description": "Recovery time objective (RTO) in hours, never above the MTD (RG-BCM-03)."},
+        "rpo_hours": {"type": "number", "description": "Recovery point objective (RPO) in hours of data that may be lost."},
+        "minimum_service_level": {"type": "string", "description": "What must still work during the disruption."},
+        "peak_periods": {"type": "string", "description": "When a disruption hurts most, e.g. 'Month-end closing'."},
+        "notes": {"type": "string", "description": "Anything the reviewer should know about the figures."},
+        "support_asset_ids": {**ids, "description": "Support assets it depends on." + link_note},
+        "supplier_ids": {**ids, "description": "Suppliers it cannot do without." + link_note},
+        "site_ids": {**ids, "description": "Sites where it is carried out." + link_note},
+    }
+
+    server.register_tool(
+        "list_bia_entries",
+        "List the entries of the business impact analyses : target, MTD, RTO, RPO, worst impact and suggested MTD.",
+        _obj_schema({
+            "analysis_id": {"type": "string", "description": "Restrict to one analysis."},
+            "activity_id": {"type": "string", "description": "Restrict to one activity."},
+            "essential_asset_id": {"type": "string", "description": "Restrict to one essential asset."},
+            "limit": page["limit"], "offset": page["offset"],
+        }),
+        require_perm("continuity.bia.read")(lambda user, arguments: _bcm_list(
+            user, Entry, bcm_filters.BiaEntryFilter, bcm.BiaEntrySerializer, arguments,
+            ("notes",), ("analysis__reference", "order", "created_at"),
+        )),
+    )
+    server.register_tool(
+        "add_bia_entry",
+        "Add an entry to a draft business impact analysis : one activity or one essential asset (RG-BCM-01), "
+        "its impact scores, MTD, RTO, RPO and dependencies. Requires continuity.bia.update : an entry is part of its analysis.",
+        _obj_schema(entry_props, ["analysis_id"]),
+        require_perm("continuity.bia.update")(
+            lambda user, arguments: _bcm_write(user, bcm.BiaEntrySerializer, _BCM_ENTRY_ARGS, arguments),
+        ),
+    )
+
+    def update_entry(user, arguments):
+        entry, error = _doc_scoped_get(Entry, arguments.get("id"), user, "id")
+        if error:
+            return error
+        return _bcm_write(user, bcm.BiaEntrySerializer, _BCM_ENTRY_ARGS, arguments, entry)
+
+    server.register_tool(
+        "update_bia_entry",
+        "Update an entry while its analysis is a draft (RG-BCM-04).",
+        _obj_schema({"id": {"type": "string", "description": "UUID of the entry."}, **entry_props}, ["id"]),
+        require_perm("continuity.bia.update")(_ctl_guarded(update_entry)),
+    )
+
+    def delete_entry(user, arguments):
+        entry, error = _doc_scoped_get(Entry, arguments.get("id"), user, "id")
+        if error:
+            return error
+        entry.delete()
+        return {"deleted": True, "id": str(arguments.get("id"))}
+
+    server.register_tool(
+        "delete_bia_entry",
+        "Remove an entry while its analysis is a draft (RG-BCM-04).",
+        _id_schema(),
+        require_perm("continuity.bia.update")(_ctl_guarded(delete_entry)),
+    )
+
+    # ── Continuity plan ────────────────────────────────────
+
+    plan_props = {
+        "name": {"type": "string", "description": "Name, e.g. 'Data centre recovery'."},
+        "plan_type": {"type": "string", "enum": list(PlanType.values), "description": "Kind of plan, required at creation."},
+        "owner_id": {"type": "string", "description": "UUID of the person who answers for the plan and receives the exercise reminders. Use list_users."},
+        "strategy": {"type": "string", "description": "How the activities come back : the alternative site, the workaround, the backup used."},
+        "activation_criteria": {"type": "string", "description": "When the plan is activated, e.g. 'Data centre unavailable for more than one hour'."},
+        "exercise_frequency_months": {"type": "integer", "description": "Months between two exercises, 1 to 36 (default 12). Editable on an active plan : it moves the next exercise date."},
+        "document_id": {"type": "string", "description": "UUID of the approved plan document (documents module). Use list_policys." + link_note},
+        "scope_ids": {**ids, "description": "Scopes of the plan (within your own). Its steps, exercises and activations inherit them."},
+        "activity_ids": {**ids, "description": "Activities the plan covers." + link_note},
+        "essential_asset_ids": {**ids, "description": "Essential assets the plan covers." + link_note},
+        "support_asset_ids": {**ids, "description": "Support assets the plan covers." + link_note},
+        "site_ids": {**ids, "description": "Sites the plan covers." + link_note},
+        "requirement_ids": {**ids, "description": "Requirements the plan answers (ISO 22301, NIS2 21.2 c, DORA 11)." + link_note},
+    }
+
+    def _plan_list_filter(user, arguments):
+        return _bcm_list(
+            user, Plan, bcm_filters.ContinuityPlanFilter, bcm.ContinuityPlanListSerializer, arguments,
+            ("reference", "name", "strategy", "activation_criteria"), ("reference",),
+        )
+
+    server.register_tool(
+        "list_continuity_plans",
+        "List the continuity plans : type, owner, recovery time, next exercise date, exercise overdue and RTO not met flags.",
+        _obj_schema({
+            **page,
+            "status": {"type": "string", "description": "Lifecycle state : draft, in_review, active, archived (retired)."},
+            "plan_type": {"type": "string", "enum": list(PlanType.values), "description": "Restrict to one kind of plan."},
+            "scope_id": {"type": "string", "description": "Restrict to one scope."},
+            "activity_id": {"type": "string", "description": "Plans covering one activity."},
+            "essential_asset_id": {"type": "string", "description": "Plans covering one essential asset."},
+            "exercise_overdue": {"type": "boolean", "description": "true : active plans whose next exercise date has passed (RG-BCM-13)."},
+            "rto_not_met": {"type": "boolean", "description": "true : plans whose recovery time exceeds a covered RTO (RG-BCM-10)."},
+        }),
+        require_perm("continuity.plan.read")(_plan_list_filter),
+    )
+    server.register_tool(
+        "get_continuity_plan",
+        "Get a continuity plan with its ordered recovery steps, its coverage, its feasibility and what it still needs before it is submitted ('completeness').",
+        _id_schema(),
+        require_perm("continuity.plan.read")(
+            lambda user, arguments: _bcm_get(user, Plan, bcm.ContinuityPlanSerializer, arguments.get("id")),
+        ),
+    )
+    server.register_tool(
+        "create_continuity_plan",
+        "Create a draft continuity plan. The name and the type are required; add its steps with add_recovery_step, "
+        "then submit it with transition_continuity_plan(target_state='in_review') and approve it "
+        "(target_state='active'). An active plan is changed by revising it (target_state='draft', comment).",
+        _obj_schema(plan_props, ["name", "plan_type"]),
+        require_perm("continuity.plan.create")(
+            lambda user, arguments: _bcm_write(user, bcm.ContinuityPlanSerializer, _BCM_PLAN_ARGS, arguments, created_by=user),
+        ),
+    )
+
+    def update_plan(user, arguments):
+        plan, error = _doc_scoped_get(Plan, arguments.get("id"), user, "id")
+        if error:
+            return error
+        return _bcm_write(user, bcm.ContinuityPlanSerializer, _BCM_PLAN_ARGS, arguments, plan)
+
+    server.register_tool(
+        "update_continuity_plan",
+        "Update a draft continuity plan (RG-BCM-08). On an active plan only exercise_frequency_months is accepted : revise the plan first.",
+        _obj_schema({"id": {"type": "string", "description": "UUID of the plan."}, **plan_props}, ["id"]),
+        require_perm("continuity.plan.update")(_ctl_guarded(update_plan)),
+    )
+    server.register_tool(
+        "delete_continuity_plan",
+        "Delete a draft continuity plan and its steps. Past its draft it is retired instead.",
+        _id_schema(),
+        require_perm("continuity.plan.delete")(_ctl_guarded(_delete_handler(Plan))),
+    )
+    _register_lifecycle("continuity_plan", Plan, "continuity.plan")
+
+    def get_plan_feasibility(user, arguments):
+        plan, error = _doc_scoped_get(Plan, arguments.get("plan_id"), user, "plan_id")
+        if error:
+            return error
+        return {"id": str(plan.pk), "reference": plan.reference, **plan.feasibility()}
+
+    server.register_tool(
+        "get_plan_feasibility",
+        "Compare the recovery time of a plan (the latest step target, in minutes) with the smallest RTO of the targets it covers in the latest validated analysis (RG-BCM-10).",
+        _obj_schema({"plan_id": {"type": "string", "description": "UUID of the plan."}}, ["plan_id"]),
+        require_perm("continuity.plan.read")(get_plan_feasibility),
+    )
+    server.register_tool(
+        "list_exercise_overdue_plans",
+        "List the active plans whose next exercise date has passed (RG-BCM-13).",
+        _obj_schema({"limit": page["limit"], "offset": page["offset"]}),
+        require_perm("continuity.plan.read")(
+            lambda user, arguments: _plan_list_filter(user, {**arguments, "exercise_overdue": True}),
+        ),
+    )
+
+    # ── Recovery step ──────────────────────────────────────
+
+    step_props = {
+        "plan_id": {"type": "string", "description": "UUID of the draft plan. Cannot change."},
+        "title": {"type": "string", "description": "What is done, e.g. 'Fail the ERP over to the secondary site'."},
+        "description": {"type": "string", "description": "How it is done, or where the procedure is."},
+        "owner_role_id": {"type": "string", "description": "UUID of the role that carries out the step; its assigned users are notified on activation. Use list_roles."},
+        "target_minutes": {"type": "integer", "description": "Target time in minutes from the activation."},
+        "order": {"type": "integer", "description": "Position in the plan. Defaults to the end. Prefer reorder_recovery_steps."},
+    }
+
+    server.register_tool(
+        "list_recovery_steps",
+        "List the recovery steps of the plans, in order.",
+        _obj_schema({
+            "plan_id": {"type": "string", "description": "Restrict to one plan."},
+            "limit": page["limit"], "offset": page["offset"],
+        }),
+        require_perm("continuity.plan.read")(lambda user, arguments: _bcm_list(
+            user, Step, bcm_filters.RecoveryStepFilter, bcm.RecoveryStepSerializer, arguments,
+            ("title", "description"), ("plan__reference", "order", "created_at"),
+        )),
+    )
+    server.register_tool(
+        "add_recovery_step",
+        "Add a recovery step to a draft plan (RG-BCM-07, RG-BCM-08). Target times grow with the order. Requires continuity.plan.update.",
+        _obj_schema(step_props, ["plan_id", "title", "owner_role_id", "target_minutes"]),
+        require_perm("continuity.plan.update")(
+            _ctl_guarded(lambda user, arguments: _bcm_write(user, bcm.RecoveryStepSerializer, _BCM_STEP_ARGS, arguments)),
+        ),
+    )
+
+    def update_step(user, arguments):
+        step, error = _doc_scoped_get(Step, arguments.get("id"), user, "id")
+        if error:
+            return error
+        return _bcm_write(user, bcm.RecoveryStepSerializer, _BCM_STEP_ARGS, arguments, step)
+
+    server.register_tool(
+        "update_recovery_step",
+        "Update a recovery step while its plan is a draft (RG-BCM-08).",
+        _obj_schema({"id": {"type": "string", "description": "UUID of the step."}, **step_props}, ["id"]),
+        require_perm("continuity.plan.update")(_ctl_guarded(update_step)),
+    )
+
+    def delete_step(user, arguments):
+        step, error = _doc_scoped_get(Step, arguments.get("id"), user, "id")
+        if error:
+            return error
+        step.delete()
+        return {"deleted": True, "id": str(arguments.get("id"))}
+
+    server.register_tool(
+        "delete_recovery_step",
+        "Remove a recovery step while its plan is a draft (RG-BCM-08).",
+        _id_schema(),
+        require_perm("continuity.plan.update")(_ctl_guarded(delete_step)),
+    )
+
+    def reorder_recovery_steps(user, arguments):
+        from continuity.models.plan import reorder_steps
+
+        plan, error = _doc_scoped_get(Plan, arguments.get("plan_id"), user, "plan_id")
+        if error:
+            return error
+        step_ids = arguments.get("step_ids")
+        if not isinstance(step_ids, list):
+            return _error("step_ids must be an array of UUIDs.")
+        try:
+            reorder_steps(plan, step_ids)
+        except ValueError:
+            return _error("step_ids must contain UUIDs.")
+        return _bcm_payload(bcm.RecoveryStepSerializer(plan.steps.order_by("order"), many=True).data)
+
+    server.register_tool(
+        "reorder_recovery_steps",
+        "Put the steps of a draft plan in a new order : give every step of the plan, once, first to last.",
+        _obj_schema({
+            "plan_id": {"type": "string", "description": "UUID of the plan."},
+            "step_ids": {**ids, "description": "UUIDs of all the steps of the plan, in the new order."},
+        }, ["plan_id", "step_ids"]),
+        require_perm("continuity.plan.update")(_ctl_guarded(reorder_recovery_steps)),
+    )
+
+    # ── Exercise ───────────────────────────────────────────
+
+    exercise_props = {
+        "plan_id": {"type": "string", "description": "UUID of the active plan the exercise tests (RG-BCM-12). Cannot change."},
+        "name": {"type": "string", "description": "Name, e.g. 'Annual failover test'."},
+        "exercise_type": {"type": "string", "enum": list(ExerciseType.values), "description": "Kind of exercise."},
+        "scheduled_on": {"type": "string", "description": "Planned date (ISO 8601 date)."},
+        "facilitator_id": {"type": "string", "description": "UUID of the person who runs the exercise. Use list_users."},
+        "participant_ids": {**ids, "description": "UUIDs of the people who take part."},
+        "scenario": {"type": "string", "description": "The disruption played, e.g. 'Ransomware on the file servers'."},
+        "objectives": {"type": "string", "description": "What the exercise must show."},
+        "conducted_on": {"type": "string", "description": "Date it was conducted (ISO 8601 date), never in the future. Frozen once results are recorded."},
+        "achieved_recovery_minutes": {"type": "integer", "description": "Recovery time reached, in minutes. Compared with the smallest covered RTO (RG-BCM-14)."},
+        "outcome": {"type": "string", "enum": list(ExerciseOutcome.values), "description": "Result of the exercise."},
+        "lessons_learned": {"type": "string", "description": "What to improve. Required for a partial or failed outcome."},
+    }
+
+    server.register_tool(
+        "list_continuity_exercises",
+        "List the continuity exercises : plan, type, dates, outcome and whether the objective was met.",
+        _obj_schema({
+            **page,
+            "plan_id": {"type": "string", "description": "Restrict to one plan."},
+            "status": {"type": "string", "description": "Lifecycle state : draft (planned), conducted, validated, archived."},
+            "outcome": {"type": "string", "enum": list(ExerciseOutcome.values), "description": "Restrict to one outcome."},
+            "scheduled_before": {"type": "string", "description": "Exercises scheduled on or before this date (ISO 8601 date)."},
+        }),
+        require_perm("continuity.exercise.read")(lambda user, arguments: _bcm_list(
+            user, Exercise, bcm_filters.ContinuityExerciseFilter, bcm.ContinuityExerciseListSerializer, arguments,
+            ("reference", "name", "scenario", "lessons_learned"), ("-scheduled_on", "reference"),
+        )),
+    )
+    server.register_tool(
+        "get_continuity_exercise",
+        "Get a continuity exercise with its results, whether the objective was met and the finding raised from it.",
+        _id_schema(),
+        require_perm("continuity.exercise.read")(
+            lambda user, arguments: _bcm_get(user, Exercise, bcm.ContinuityExerciseSerializer, arguments.get("id")),
+        ),
+    )
+    server.register_tool(
+        "create_continuity_exercise",
+        "Plan an exercise of an active plan. Record its results with update_continuity_exercise, then freeze them with "
+        "transition_continuity_exercise(target_state='conducted'); validating it (target_state='validated') moves the "
+        "next exercise date of the plan (RG-BCM-13).",
+        _obj_schema(exercise_props, ["plan_id", "name", "exercise_type", "scheduled_on"]),
+        require_perm("continuity.exercise.create")(
+            _ctl_guarded(lambda user, arguments: _bcm_write(
+                user, bcm.ContinuityExerciseSerializer, _BCM_EXERCISE_ARGS, arguments, created_by=user,
+            )),
+        ),
+    )
+
+    def update_exercise(user, arguments):
+        exercise, error = _doc_scoped_get(Exercise, arguments.get("id"), user, "id")
+        if error:
+            return error
+        return _bcm_write(user, bcm.ContinuityExerciseSerializer, _BCM_EXERCISE_ARGS, arguments, exercise)
+
+    server.register_tool(
+        "update_continuity_exercise",
+        "Update an exercise. Its results are frozen once recorded (RG-BCM-12).",
+        _obj_schema({"id": {"type": "string", "description": "UUID of the exercise."}, **exercise_props}, ["id"]),
+        require_perm("continuity.exercise.update")(_ctl_guarded(update_exercise)),
+    )
+    server.register_tool(
+        "delete_continuity_exercise",
+        "Delete a planned exercise. Once conducted it is kept; a planned one can also be cancelled.",
+        _id_schema(),
+        require_perm("continuity.exercise.delete")(_ctl_guarded(_delete_handler(Exercise))),
+    )
+    _register_lifecycle("continuity_exercise", Exercise, "continuity.exercise")
+
+    def raise_finding_from_exercise(user, arguments):
+        exercise, error = _doc_scoped_get(Exercise, arguments.get("exercise_id"), user, "exercise_id")
+        if error:
+            return error
+        finding_type = str(arguments.get("finding_type") or "").strip()
+        if finding_type not in _CTL_RAISABLE_FINDING_TYPES:
+            return _error(f"finding_type must be one of: {', '.join(_CTL_RAISABLE_FINDING_TYPES)}.")
+        try:
+            finding = exercise.raise_finding(user, finding_type, arguments.get("recommendation") or "")
+        except (LifecycleError, ValidationError) as exc:
+            return _error(_doc_messages(exc))
+        return {"id": str(finding.pk), "reference": finding.reference, "finding_type": finding.finding_type,
+                "source": finding.source, "continuity_exercise_id": str(exercise.pk)}
+
+    server.register_tool(
+        "raise_finding_from_exercise",
+        "Raise a finding from a validated exercise whose outcome is partial or fail (RG-BCM-15), its lessons learned as "
+        "the description. Once per exercise. Requires continuity.exercise.approve.",
+        _obj_schema({
+            "exercise_id": {"type": "string", "description": "UUID of the exercise."},
+            "finding_type": {"type": "string", "enum": _CTL_RAISABLE_FINDING_TYPES, "description": "Kind of finding."},
+            "recommendation": {"type": "string", "description": "Optional recommendation."},
+        }, ["exercise_id", "finding_type"]),
+        require_perm("continuity.exercise.approve")(raise_finding_from_exercise),
+    )
+
+    # ── Activation ─────────────────────────────────────────
+
+    server.register_tool(
+        "list_plan_activations",
+        "List the activations of the continuity plans : plan, incident, when, by whom, stand-down and achieved recovery time.",
+        _obj_schema({
+            "plan_id": {"type": "string", "description": "Restrict to one plan."},
+            "incident_id": {"type": "string", "description": "Restrict to one incident."},
+            "status": {"type": "string", "description": "Lifecycle state : active, stood_down, archived."},
+            "limit": page["limit"], "offset": page["offset"],
+        }),
+        require_perm("continuity.activation.read")(lambda user, arguments: _bcm_list(
+            user, Activation, bcm_filters.PlanActivationFilter, bcm.PlanActivationSerializer, arguments,
+            ("reference", "reason"), ("-activated_at", "reference"),
+        )),
+    )
+    server.register_tool(
+        "get_plan_activation",
+        "Get an activation of a continuity plan. Read its log with get_activation_log.",
+        _id_schema(),
+        require_perm("continuity.activation.read")(
+            lambda user, arguments: _bcm_get(user, Activation, bcm.PlanActivationSerializer, arguments.get("id")),
+        ),
+    )
+
+    def activate_continuity_plan(user, arguments):
+        plan, error = _doc_scoped_get(Plan, arguments.get("plan_id"), user, "plan_id")
+        if error:
+            return error
+        incident = None
+        if arguments.get("incident_id"):
+            incident, error = _doc_scoped_get(Incident, arguments.get("incident_id"), user, "incident_id")
+            if error:
+                return error
+        try:
+            activation = activate_plan(plan, user, arguments.get("reason"), incident=incident)
+        except LifecycleError as exc:
+            return _error(_doc_messages(exc))
+        return _bcm_payload(bcm.PlanActivationSerializer(activation).data)
+
+    server.register_tool(
+        "activate_continuity_plan",
+        "Activate an active continuity plan (RG-BCM-16) : opens the activation log and notifies the plan owner and the "
+        "users of the steps' roles (RG-BCM-19). A plan has at most one active activation.",
+        _obj_schema({
+            "plan_id": {"type": "string", "description": "UUID of the active plan."},
+            "reason": {"type": "string", "description": "What happened, e.g. 'Main data centre flooded at 6 a.m.'. Opens the log."},
+            "incident_id": {"type": "string", "description": "UUID of the incident that calls for the plan, when there is one."},
+        }, ["plan_id", "reason"]),
+        require_perm("continuity.activation.create")(activate_continuity_plan),
+    )
+
+    def add_activation_log_entry(user, arguments):
+        activation, error = _doc_scoped_get(Activation, arguments.get("activation_id"), user, "activation_id")
+        if error:
+            return error
+        step = None
+        if arguments.get("step_id"):
+            step, error = _doc_scoped_get(Step, arguments.get("step_id"), user, "step_id")
+            if error:
+                return error
+        try:
+            entry = add_log_entry(activation, user, arguments.get("text") or "", step=step)
+        except LifecycleError as exc:
+            return _error(_doc_messages(exc))
+        return _bcm_payload(bcm.ActivationLogEntrySerializer(entry).data)
+
+    server.register_tool(
+        "add_activation_log_entry",
+        "Append a line to the log of an active activation (RG-BCM-17). Give step_id to mark a recovery step reached, once. The log is never edited.",
+        _obj_schema({
+            "activation_id": {"type": "string", "description": "UUID of the activation."},
+            "text": {"type": "string", "description": "What happened. Optional when a step is given."},
+            "step_id": {"type": "string", "description": "UUID of the recovery step reached, a step of the activated plan."},
+        }, ["activation_id"]),
+        require_perm("continuity.activation.update")(add_activation_log_entry),
+    )
+
+    def stand_down_activation(user, arguments):
+        activation, error = _doc_scoped_get(Activation, arguments.get("activation_id"), user, "activation_id")
+        if error:
+            return error
+        try:
+            stand_down(activation, user, arguments.get("comment"))
+        except LifecycleError as exc:
+            return _error(_doc_messages(exc))
+        return _bcm_payload(bcm.PlanActivationSerializer(activation).data)
+
+    server.register_tool(
+        "stand_down_activation",
+        "Stand an activation down (RG-BCM-18) : stamps who and when and the achieved recovery time (activation to the last step reached).",
+        _obj_schema({
+            "activation_id": {"type": "string", "description": "UUID of the active activation."},
+            "comment": {"type": "string", "description": "Why the activation ends, e.g. 'Services restored on the secondary site'."},
+        }, ["activation_id", "comment"]),
+        require_perm("continuity.activation.update")(stand_down_activation),
+    )
+
+    def get_activation_log(user, arguments):
+        activation, error = _doc_scoped_get(Activation, arguments.get("activation_id"), user, "activation_id")
+        if error:
+            return error
+        entries = activation.log_entries.select_related("author", "step").order_by("logged_at", "id")
+        return {
+            "activation_id": str(activation.pk),
+            "reference": activation.reference,
+            "workflow_state": activation.workflow_state,
+            "entries": _bcm_payload(bcm.ActivationLogEntrySerializer(entries, many=True).data),
+        }
+
+    server.register_tool(
+        "get_activation_log",
+        "Read the write-once log of an activation, oldest first (RG-BCM-17).",
+        _obj_schema({"activation_id": {"type": "string", "description": "UUID of the activation."}}, ["activation_id"]),
+        require_perm("continuity.activation.read")(get_activation_log),
+    )
+    _register_lifecycle("plan_activation", Activation, "continuity.activation")
+
 
 def _register_accounts_tools(server):
     User = _get_model("accounts", "User")

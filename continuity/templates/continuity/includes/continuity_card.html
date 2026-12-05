@@ -1,0 +1,32 @@
+{% load i18n ui workflow_tags %}
+{% comment %}
+RG-BCM-22 : the Continuity card of an essential asset, an activity, a support
+asset, a site or an incident page : the figures of the latest validated impact
+analysis, the plans that cover the record and the activations. Rendered only
+for a reader of the continuity module (`continuity` is None otherwise).
+{% endcomment %}
+{% if continuity and continuity.show %}
+{% section_card _("Continuity") icon="life-preserver" id="continuity" %}
+  {% slot actions %}
+  {% if continuity.can_activate %}
+  {% url 'continuity:activation-create' as activate_url %}
+  <a href="{{ activate_url }}?incident={{ continuity.incident.pk }}" class="btn btn-sm btn-danger" hx-get="{{ activate_url }}?incident={{ continuity.incident.pk }}" hx-target="#drawer-form-content" hx-swap="innerHTML"><i class="bi bi-exclamation-octagon me-1" aria-hidden="true"></i>{% trans "Activate a plan" %}</a>
+  {% endif %}
+  {% endslot %}
+  {% meta_list cols=2 %}
+    {% if continuity.entry %}
+    {% with entry=continuity.entry %}
+    {% url 'continuity:analysis-detail' entry.analysis.pk as analysis_url %}
+    {% meta_item _("Impact analysis") wide=True %}{% ref_link entry.analysis url=analysis_url %}{% endmeta_item %}
+    {% meta_item _("Maximum tolerable downtime (MTD)") %}{% if entry.mtd_hours is not None %}{{ entry.mtd_hours|floatformat:"-2" }} h{% endif %}{% endmeta_item %}
+    {% meta_item _("Recovery time objective (RTO)") %}{% if entry.rto_hours is not None %}{{ entry.rto_hours|floatformat:"-2" }} h{% endif %}{% endmeta_item %}
+    {% meta_item _("Recovery point objective (RPO)") %}{% if entry.rpo_hours is not None %}{{ entry.rpo_hours|floatformat:"-2" }} h{% endif %}{% endmeta_item %}
+    {% endwith %}
+    {% endif %}
+    {% meta_item _("Continuity plans") wide=True %}{% if continuity.plans %}<div class="ref-links">{% for p in continuity.plans %}{% url 'continuity:plan-detail' p.pk as p_url %}<span class="d-inline-flex align-items-baseline gap-2">{% ref_link p url=p_url %}{% workflow_badge p %}</span>{% endfor %}</div>{% else %}<span class="text-meta">{% trans "No plan covers it." %}</span>{% endif %}{% endmeta_item %}
+    {% if continuity.activations %}
+    {% meta_item _("Activations") wide=True %}<div class="ref-links">{% for a in continuity.activations %}{% url 'continuity:activation-detail' a.pk as a_url %}<span class="d-inline-flex align-items-baseline gap-2">{% ref_link a url=a_url label=a.plan.name %}{% workflow_badge a %}</span>{% endfor %}</div>{% endmeta_item %}
+    {% endif %}
+  {% endmeta_list %}
+{% endsection_card %}
+{% endif %}

@@ -191,6 +191,8 @@
   --module-accent-training-soft:var(--accent-soft);
   --module-accent-controls:     var(--accent);
   --module-accent-controls-soft:var(--accent-soft);
+  --module-accent-continuity:     var(--accent);
+  --module-accent-continuity-soft:var(--accent-soft);
   --module-accent-reports:      var(--accent);
   --module-accent-reports-soft: var(--accent-soft);
   --module-accent-accounts:     var(--accent);
@@ -287,6 +289,8 @@
   --module-accent-training-soft:var(--accent-soft);
   --module-accent-controls:     var(--accent);
   --module-accent-controls-soft:var(--accent-soft);
+  --module-accent-continuity:     var(--accent);
+  --module-accent-continuity-soft:var(--accent-soft);
   --module-accent-reports:      var(--accent);
   --module-accent-reports-soft: var(--accent-soft);
   --module-accent-accounts:     var(--accent);

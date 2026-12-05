@@ -1,0 +1,27 @@
+{% load i18n ui workflow_tags accounts_tags %}
+{% has_perm "continuity.exercise.update" as can_update %}
+{% has_perm "continuity.exercise.delete" as can_delete %}
+{% for e in exercises %}
+<tr>
+  <td data-col="reference" class="text-nowrap"><a href="{% url 'continuity:exercise-detail' e.pk %}" class="ref">{{ e.reference }}</a></td>
+  <td data-col="name"><a href="{% url 'continuity:exercise-detail' e.pk %}" class="cell-link">{{ e.name }}</a></td>
+  <td data-col="plan">{% url 'continuity:plan-detail' e.plan.pk as plan_url %}{% ref_link e.plan url=plan_url label=e.plan.name %}</td>
+  <td data-col="type">{{ e.get_exercise_type_display }}</td>
+  <td data-col="scheduled_on" class="text-nowrap">{{ e.scheduled_on }}</td>
+  <td data-col="outcome" class="text-nowrap">{% if e.outcome %}{% choice_badge e "outcome" type="exercise_outcome" %}{% else %}{% dash %}{% endif %}</td>
+  <td data-col="status">{% workflow_badge e %}</td>
+  <td class="text-end" data-col="actions">
+    <div class="d-inline-flex gap-1">
+      {% if can_update and e.workflow_state == "draft" %}
+      <a href="{% url 'continuity:exercise-update' e.pk %}" class="btn btn-sm btn-outline-primary" hx-get="{% url 'continuity:exercise-update' e.pk %}" hx-target="#drawer-form-content" hx-swap="innerHTML" title="{% trans 'Edit' %}" aria-label="{% trans 'Edit' %}"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+      {% endif %}
+      {% if can_delete and e.is_deletable %}
+      <a href="{% url 'continuity:exercise-delete' e.pk %}" class="btn btn-sm btn-outline-danger" hx-get="{% url 'continuity:exercise-delete' e.pk %}" hx-target="#drawer-form-content" hx-swap="innerHTML" title="{% trans 'Delete' %}" aria-label="{% trans 'Delete' %}"><i class="bi bi-trash" aria-hidden="true"></i></a>
+      {% endif %}
+    </div>
+  </td>
+</tr>
+{% empty %}
+{% url 'continuity:exercise-create' as create_url %}
+{% list_empty title=_("No exercise yet.") message=_("An exercise tests a continuity plan : a tabletop talks it through, a technical recovery restores real systems. It records how long recovery took and what to change. Plan the first exercise of an active plan.") colspan=8 create_url=create_url create_label=_("New exercise") permission="continuity.exercise.create" %}
+{% endfor %}
