@@ -73,7 +73,11 @@ front of an auditor. It was not retained.
 | Strategic scenario (EBIOS RM) | **Scénario stratégique** | | The path of an attack from a risk source to a feared event, through the ecosystem; its steps are its *chemin d'attaque* |
 | Operational scenario (EBIOS RM) | **Scénario opérationnel** | | A strategic scenario detailed step by step, with its *techniques d'attaque* (MITRE ATT&CK or a name of one's own) |
 | Tag | **Étiquette** | tag | |
-| Agent skill | **Compétence d'agent** | skill, playbook | A procedure served to the assistants over MCP once validated; never *compétence* alone, which names what a risk source can do (EBIOS RM) |
+| Training course | **Formation** | module, session de sensibilisation | What people follow; how long a completion counts is its *validité* |
+| Competency | **Compétence** | qualification, savoir-faire | ISO 27001 chapitre 7.2 : what a role must know, given by a valid completion of a formation |
+| Training campaign | **Campagne de formation** | plan de formation, session | One formation asked of a public by a date |
+| Enrolment | **Inscription** | participation, émargement | One person of a campagne de formation, and the record of their completion |
+| Agent skill | **Compétence d'agent** | skill, playbook | A procedure served to the assistants over MCP once validated; never *compétence* alone, which names what a role must know (training) |
 
 ## Acronyms
 

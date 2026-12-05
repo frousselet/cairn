@@ -270,6 +270,27 @@ TERMS = (
         _("A written rule of the organisation, a policy, a procedure or a charter, with its versions, its approval and the people who must read it."),
         pgettext_lazy("glossary : other names", "policy, procedure, documented information"), "documents:policy-list",
     ),
+    # ── Training and awareness ──────────────────────────────────────────────
+    Term(
+        "training_course", _("Training course"),
+        _("Something people follow to learn about security, with how long a completion stays valid : the annual awareness module, a phishing simulation."),
+        pgettext_lazy("glossary : other names", "training, module, awareness session"), "training:course-list",
+    ),
+    Term(
+        "competency", _("Competency"),
+        _("What the organisation requires a role to know, given by completing one of its training courses : incident handling for the on-call team, for example."),
+        pgettext_lazy("glossary : other names", "skill, qualification"), "training:competency-list",
+    ),
+    Term(
+        "training_campaign", _("Training campaign"),
+        _("A request to a group of people to follow one training course by a date, which keeps the record of who did."),
+        pgettext_lazy("glossary : other names", "training session, training plan"), "training:campaign-list",
+    ),
+    Term(
+        "enrolment", _("Enrolment"),
+        _("One person asked to follow the course of a training campaign, and the record of their completion once given."),
+        pgettext_lazy("glossary : other names", "registration, attendance"), "",
+    ),
     Term(
         "evidence", pgettext_lazy("incident", "Evidence"),
         _("What proves that something was done : a report, a screenshot, an export, a signed document."),

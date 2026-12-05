@@ -969,6 +969,7 @@ def register_all_tools(server):
     _register_risks_tools(server)
     _register_incidents_tools(server)
     _register_documents_tools(server)
+    _register_training_tools(server)
     _register_controls_tools(server)
     _register_accounts_tools(server)
     _register_reports_tools(server)
@@ -1408,7 +1409,7 @@ Cairn is a Governance, Risk & Compliance (GRC) platform. This MCP server
 exposes its full API as tools organized by module.
 
 Call `help` with a topic for detailed field-level documentation:
-  context, assets, compliance, risks, incidents, documents, controls, batch, workflow, permissions, examples, users
+  context, assets, compliance, risks, incidents, documents, training, controls, batch, workflow, permissions, examples, users
 
 ## Modules
 
@@ -1483,11 +1484,12 @@ References are read-only and sequential. Reference prefixes by entity:
   IncidentNotification=INOT, NotificationFiling=NFIL, ReportingAuthority=RGAU,
   ReportingObligationTemplate=ROBT, PersonalDataBreach=PDBR,
   Policy=PLCY, PolicyVersion=PLVR, AcknowledgementCampaign=ACKC,
+  TrainingCourse=CRSE, Competency=CMPT, TrainingCampaign=TRCA,
   Control=CTRL, ControlTest=CTST, ControlTestRun=CTRN
 Read INCD twice: it is one letter-order away from the Indicator prefix, and the
 two are visually confusable in a reference string and in a list column.
-IncidentTimelineEntry, EvidenceCustodyEvent, PolicyAcknowledgement and
-ControlTestEvidence generate no reference at all.
+IncidentTimelineEntry, EvidenceCustodyEvent, PolicyAcknowledgement,
+TrainingEnrolment and ControlTestEvidence generate no reference at all.
 
 ### HTML Rich Text Fields
 Fields marked "(HTML)" accept HTML rich text content.
@@ -2383,6 +2385,82 @@ Row status: pending | acknowledged | excused | expired
 8. get_campaign_progress(campaign_id="<campaign>")
 """
 
+    TOPIC_TRAINING = """\
+# Training Module - Field Reference
+
+Training and awareness (ISO/IEC 27001:2022 clause 7.2, 7.3, A.6.3; NIS2
+art. 20 and 21): the catalogue of courses, the competencies each role or group
+must hold, the campaigns that deliver a course to an audience, and who is up to
+date.
+
+Three permission features: training.course, training.competency and
+training.campaign, each with create / read / update / delete / approve.
+Reading one's own enrolments and self-attesting need no permission.
+
+Rules that cut across the module:
+- A state change is a transition: transition_{entity}(id, target_state,
+  comment). Courses and competencies: draft -> active -> archived (Retired,
+  comment required). Campaigns: draft -> running -> closed -> archived.
+- Launching a campaign (target_state='running') needs an active course, an
+  audience and a due date not yet past; it creates one enrolment per active
+  person, once. A launched campaign keeps its course and audience; use
+  add_training_campaign_newcomers for people who joined since.
+- An enrolment is write-once evidence with no generic create / update /
+  delete: record_training_completion, self_attest_training, excuse_enrolment
+  and import_training_completions are its only write paths. A score below the
+  course's pass mark records a fail. Closing a campaign expires what is still
+  pending.
+- A competency is held by a completion of any course that satisfies it,
+  valid for the course's validity_months. Status: up_to_date | expiring
+  (within 60 days) | expired | missing. A later fail never removes a valid
+  completion.
+- Enrolments inherit the scopes of their campaign; a campaign created without
+  scope_ids takes its course's.
+
+## training_course
+- title (required), description, course_type (awareness, phishing_simulation,
+  technical, regulatory, onboarding, management), delivery (elearning,
+  classroom, webinar, simulation, reading), duration_minutes, provider,
+  provider_supplier_id, validity_months, pass_mark (0-100),
+  allows_self_attestation, attestation_statement, owner_id, scope_ids,
+  requirement_ids, policy_ids
+
+## competency
+- name (required), description, owner_id, scope_ids, required_for_role_ids,
+  required_for_group_ids, satisfied_by_ids (courses)
+
+## training_campaign
+- name, course_id, due_date (required), message, session_date, session_end,
+  location, trainer_id, scope_ids, audience_user_ids, audience_group_ids,
+  audience_role_ids
+- get_training_campaign_progress(campaign_id) - counts and completion rate
+- add_training_campaign_newcomers(campaign_id)
+- import_training_completions(campaign_id, csv_text, dry_run=true) - CSV
+  columns email, completed_on, optional score and result; dry run first
+
+## enrolments
+- list_training_enrolments(campaign_id, course_id, user_id, status)
+- record_training_completion(enrolment_id, completed_on, score)
+- excuse_enrolment(enrolment_id, reason)
+- list_my_trainings() / self_attest_training(enrolment_id)
+Enrolment status: pending | completed | failed | excused | expired
+
+## matrix
+- get_competency_matrix(scope_id, role_id, user_id, status)
+
+## Typical flow
+1. create_training_course(title="Annual security awareness", validity_months=12,
+   owner_id="<uuid>", scope_ids=["<scope>"])
+2. transition_training_course(id="<course>", target_state="active")
+3. create_competency(name="Security awareness", satisfied_by_ids=["<course>"],
+   required_for_group_ids=["<group>"]) then activate it
+4. create_training_campaign(name="Awareness 2027", course_id="<course>",
+   due_date="2027-03-31", audience_group_ids=["<group>"])
+5. transition_training_campaign(id="<campaign>", target_state="running")
+6. import_training_completions(campaign_id="<campaign>", csv_text="...")
+7. get_competency_matrix(status="missing")
+"""
+
     TOPIC_CONTROLS = """\
 # Controls Module - Field Reference
 
@@ -2905,6 +2983,7 @@ tool, call it by its exact name directly - the name here is authoritative.
         "risks": TOPIC_RISKS,
         "incidents": TOPIC_INCIDENTS,
         "documents": TOPIC_DOCUMENTS,
+        "training": TOPIC_TRAINING,
         "controls": TOPIC_CONTROLS,
         "batch": TOPIC_BATCH,
         "workflow": TOPIC_WORKFLOW,
@@ -2971,13 +3050,13 @@ tool, call it by its exact name directly - the name here is authoritative.
         "help",
         "Get usage documentation for the Cairn MCP server. "
         "Call without arguments for the full guide, or with a topic for focused help. "
-        "Topics: context, assets, compliance, risks, incidents, documents, controls, batch, workflow, permissions, examples, users",
+        "Topics: context, assets, compliance, risks, incidents, documents, training, controls, batch, workflow, permissions, examples, users",
         {
             "type": "object",
             "properties": {
                 "topic": {
                     "type": "string",
-                    "description": "Optional topic: context, assets, compliance, risks, incidents, documents, controls, batch, workflow, permissions, examples, users",
+                    "description": "Optional topic: context, assets, compliance, risks, incidents, documents, training, controls, batch, workflow, permissions, examples, users",
                 },
             },
         },
@@ -10205,6 +10284,663 @@ def _register_documents_tools(server):
             required=["campaign_id"],
         ),
         require_perm("documents.acknowledgement.read")(get_campaign_progress),
+    )
+
+
+# ── Training Module ────────────────────────────────────────
+
+#: A launched training campaign keeps its course and audience (RG-TRN-05).
+_TRN_CAMPAIGN_FROZEN_ARGS = {
+    "course_id": "course_id",
+    "audience_user_ids": "audience_users",
+    "audience_group_ids": "audience_groups",
+    "audience_role_ids": "audience_roles",
+}
+
+_TRN_COURSE_TYPES = ["awareness", "phishing_simulation", "technical", "regulatory", "onboarding", "management"]
+_TRN_DELIVERIES = ["elearning", "classroom", "webinar", "simulation", "reading"]
+_TRN_ENROLMENT_STATUSES = ["pending", "completed", "failed", "excused", "expired"]
+_TRN_COMPETENCY_STATUSES = ["up_to_date", "expiring", "expired", "missing"]
+
+
+def _trn_date(value, label):
+    """``(date, error)`` from an ISO 8601 date argument."""
+    import datetime
+
+    if value in (None, ""):
+        return None, _error(f"{label} is required (ISO 8601 date, e.g. 2026-11-30).")
+    try:
+        return datetime.date.fromisoformat(str(value)), None
+    except ValueError:
+        return None, _error(f"{label} must be an ISO 8601 date, e.g. 2026-11-30.")
+
+
+def _trn_enrolment_payload(row):
+    """One enrolment as MCP returns it : the same fields as the REST API."""
+    campaign = row.campaign
+    course = campaign.course
+    valid_until = row.valid_until
+    return {
+        "id": str(row.pk),
+        "campaign_id": str(campaign.pk),
+        "campaign_reference": campaign.reference,
+        "campaign_name": campaign.name,
+        "campaign_status": campaign.workflow_state,
+        "due_date": campaign.due_date.isoformat() if campaign.due_date else None,
+        "course_id": str(course.pk),
+        "course_reference": course.reference,
+        "course_title": course.title,
+        "allows_self_attestation": course.allows_self_attestation,
+        "statement_to_confirm": (
+            course.statement_for()
+            if row.status == "pending" and course.allows_self_attestation else None
+        ),
+        "user_id": str(row.user_id),
+        "user_name": row.user.display_name if row.user_id else None,
+        "status": row.status,
+        "requested_at": row.requested_at.isoformat() if row.requested_at else None,
+        "completed_on": row.completed_on.isoformat() if row.completed_on else None,
+        "score": row.score,
+        "channel": row.channel or None,
+        "recorded_by_id": str(row.recorded_by_id) if row.recorded_by_id else None,
+        "recorded_at": row.recorded_at.isoformat() if row.recorded_at else None,
+        "statement": row.statement or None,
+        "import_file_name": row.import_file_name or None,
+        "import_sha256": row.import_sha256 or None,
+        "valid_until": valid_until.isoformat() if valid_until else None,
+        "excused_at": row.excused_at.isoformat() if row.excused_at else None,
+        "excused_by_id": str(row.excused_by_id) if row.excused_by_id else None,
+        "excuse_reason": row.excuse_reason or None,
+    }
+
+
+def _trn_enrolments_readable(user, model_class):
+    """Enrolments the caller may read : their own, plus, with
+    ``training.campaign.read``, those of the campaigns within their scopes."""
+    own = user.training_enrolments.all()
+    if user.is_superuser:
+        return _reach(user, model_class)
+    if not user.has_perm("training.campaign.read"):
+        return own
+    readable = _reach(user, model_class).values("pk")
+    return own.model._base_manager.filter(Q(pk__in=readable) | Q(pk__in=own.values("pk")))
+
+
+def _trn_enrolment_get(user, model_class, pk, *, own_only=False):
+    """``(row, error)`` : a row the caller may act on (their own with ``own_only``)."""
+    if not pk:
+        raise InvalidParamsError("enrolment_id is required.")
+    qs = user.training_enrolments.all() if own_only else _reach(user, model_class)
+    try:
+        row = qs.select_related("campaign__course", "user").get(pk=pk)
+    except (model_class.DoesNotExist, ValueError, ValidationError):
+        return None, _error("Enrolment not found.")
+    return row, None
+
+
+def _trn_my_competencies(model_class):
+    """The active competencies, to pick those the caller's roles and groups
+    require : what one must know is theirs to read whatever its scope, as on
+    the *My trainings* page."""
+    from core.lifecycle import reportable_states
+
+    return model_class.objects.filter(
+        workflow_state__in=reportable_states(model_class),
+    ).prefetch_related("required_for_roles", "required_for_groups", "satisfied_by")
+
+
+def _trn_page(arguments, qs, payload):
+    limit = min(int(arguments.get("limit", 25)), 100)
+    offset = int(arguments.get("offset", 0))
+    return {
+        "total": qs.count(),
+        "items": [payload(row) for row in qs[offset:offset + limit]],
+        "limit": limit,
+        "offset": offset,
+    }
+
+
+def _register_training_tools(server):
+    """Register the module 9 (training and awareness) tool family (README §6).
+
+    ``TrainingCourse``, ``Competency`` and ``TrainingCampaign`` carry their own
+    ``scopes``; ``TrainingEnrolment`` inherits its campaign's through
+    ``scope_parent_lookup``. An enrolment is never created, edited or deleted
+    by a generic tool (RG-TRN-07) : the launch resolves the audience, and
+    ``record_training_completion``, ``self_attest_training``,
+    ``excuse_enrolment`` and ``import_training_completions`` are its only
+    write paths. Every state change goes through the model's
+    ``transition_to()``.
+    """
+    from core.lifecycle import reportable
+    from training.constants import CAMPAIGN_DRAFT, CAMPAIGN_RUNNING, EnrolmentChannel, EnrolmentStatus
+    from training.matrix import build_matrix, competencies_of
+
+    TrainingCourse = _get_model("training", "TrainingCourse")
+    Competency = _get_model("training", "Competency")
+    TrainingCampaign = _get_model("training", "TrainingCampaign")
+    TrainingEnrolment = _get_model("training", "TrainingEnrolment")
+    Scope = _get_model("context", "Scope")
+    Role = _get_model("context", "Role")
+
+    # ── TrainingCourse ─────────────────────────────────────
+
+    course_fields = [
+        "id", "reference", "workflow_state", "scopes", "title", "description", "course_type",
+        "delivery", "duration_minutes", "provider", "provider_supplier_id", "validity_months",
+        "pass_mark", "allows_self_attestation", "attestation_statement", "owner_id",
+        "requirements", "policies", "competencies", "created_at", "updated_at",
+    ]
+    course_writable = [
+        "title", "description", "course_type", "delivery", "duration_minutes", "provider",
+        "provider_supplier_id", "validity_months", "pass_mark", "allows_self_attestation",
+        "attestation_statement", "owner_id", "scope_ids", "requirement_ids", "policy_ids",
+    ]
+    _register_crud(
+        server, "training_course", TrainingCourse, "training.course",
+        list_fields=course_fields,
+        writable_fields=course_writable,
+        search_fields=["reference", "title", "description", "provider"],
+        filters=["course_type", "delivery", "workflow_state", "owner_id"],
+        required_fields=["title"],
+        m2m_fields={
+            "scope_ids": "scopes",
+            "requirement_ids": "requirements",
+            "policy_ids": "policies",
+        },
+        field_overrides={
+            "title": {"type": "string", "description": "Course title, e.g. 'Annual security awareness'."},
+            "description": {"type": "string", "description": "What the course covers and who it is for."},
+            "course_type": {"type": "string", "enum": _TRN_COURSE_TYPES, "description": "Kind of course (default 'awareness')."},
+            "delivery": {"type": "string", "enum": _TRN_DELIVERIES, "description": "How the course is delivered (default 'elearning')."},
+            "duration_minutes": {"type": "integer", "description": "Expected duration in minutes."},
+            "provider": {"type": "string", "description": "Who delivers it (an internal team or a training company)."},
+            "provider_supplier_id": {"type": "string", "description": "UUID of the supplier delivering it, when it is a registered supplier. Use list_suppliers."},
+            "validity_months": {"type": "integer", "description": "Months a completion stays valid (1 to 120). Empty : it never expires."},
+            "pass_mark": {"type": "integer", "description": "Minimum score, 0 to 100, for a recorded score to count as completed. Empty : any completion passes."},
+            "allows_self_attestation": {"type": "boolean", "description": "Whether the addressee may declare the course completed themselves (reading, short e-learning)."},
+            "attestation_statement": {"type": "string", "description": "Sentence the addressee confirms when self-attesting; {title} is replaced by the course title."},
+            "owner_id": {"type": "string", "description": "UUID of the person responsible for the course. Use list_users."},
+            "scope_ids": {"type": "array", "items": {"type": "string"}, "description": "Scopes of the course. Its campaigns take them by default."},
+            "requirement_ids": {"type": "array", "items": {"type": "string"}, "description": "Requirements the course helps meet (ISO 27001 A.6.3, NIS2 art. 20). Use list_requirements."},
+            "policy_ids": {"type": "array", "items": {"type": "string"}, "description": "Documents the course teaches. Use list_policys."},
+        },
+    )
+
+    # ── Competency ─────────────────────────────────────────
+
+    competency_fields = [
+        "id", "reference", "workflow_state", "scopes", "name", "description", "owner_id",
+        "required_for_roles", "required_for_groups", "satisfied_by", "created_at", "updated_at",
+    ]
+    competency_writable = [
+        "name", "description", "owner_id", "scope_ids", "required_for_role_ids",
+        "required_for_group_ids", "satisfied_by_ids",
+    ]
+    _register_crud(
+        server, "competency", Competency, "training.competency",
+        list_fields=competency_fields,
+        writable_fields=competency_writable,
+        search_fields=["reference", "name", "description"],
+        filters=["workflow_state", "owner_id"],
+        required_fields=["name"],
+        m2m_fields={
+            "scope_ids": "scopes",
+            "required_for_role_ids": "required_for_roles",
+            "required_for_group_ids": "required_for_groups",
+            "satisfied_by_ids": "satisfied_by",
+        },
+        field_overrides={
+            "name": {"type": "string", "description": "Competency name, e.g. 'Security awareness' or 'Secure development'."},
+            "description": {"type": "string", "description": "What holding the competency means."},
+            "owner_id": {"type": "string", "description": "UUID of the person responsible for the competency, told when it expires for someone. Use list_users."},
+            "scope_ids": {"type": "array", "items": {"type": "string"}, "description": "Scopes of the competency."},
+            "required_for_role_ids": {"type": "array", "items": {"type": "string"}, "description": "Roles whose assigned users must hold it. Use list_roles."},
+            "required_for_group_ids": {"type": "array", "items": {"type": "string"}, "description": "Groups whose active members must hold it. Use list_groups."},
+            "satisfied_by_ids": {"type": "array", "items": {"type": "string"}, "description": "Courses whose completion grants it (any one of them). Use list_training_courses."},
+        },
+    )
+
+    # ── TrainingCampaign ───────────────────────────────────
+
+    campaign_fields = [
+        "id", "reference", "workflow_state", "scopes", "name", "course_id", "message",
+        "due_date", "session_date", "session_end", "location", "trainer_id", "launched_at",
+        "closed_at", "audience_users", "audience_groups", "audience_roles", "counts",
+        "completion_rate", "is_overdue", "created_at", "updated_at",
+    ]
+    campaign_writable = [
+        "name", "course_id", "message", "due_date", "session_date", "session_end", "location",
+        "trainer_id", "scope_ids", "audience_user_ids", "audience_group_ids", "audience_role_ids",
+    ]
+    campaign_m2m = {
+        "scope_ids": "scopes",
+        "audience_user_ids": "audience_users",
+        "audience_group_ids": "audience_groups",
+        "audience_role_ids": "audience_roles",
+    }
+    campaign_overrides = {
+        "name": {"type": "string", "description": "Campaign name, e.g. 'Security awareness 2027 : all staff'."},
+        "course_id": {"type": "string", "description": "UUID of the course delivered. It must be active when the campaign is launched. Use list_training_courses."},
+        "message": {"type": "string", "description": "Message sent to each addressee with the request."},
+        "due_date": {"type": "string", "description": "Completion deadline (ISO 8601 date). Drives reminders and the calendar."},
+        "session_date": {"type": "string", "description": "Start of a classroom or webinar session (ISO 8601 date-time), shown in the calendar."},
+        "session_end": {"type": "string", "description": "End of the session (ISO 8601 date-time), never before its start."},
+        "location": {"type": "string", "description": "Room, address or meeting link of the session."},
+        "trainer_id": {"type": "string", "description": "UUID of the person delivering the session and recording completions. Use list_users."},
+        "scope_ids": {"type": "array", "items": {"type": "string"}, "description": "Scopes of the campaign. Defaults to the course's scopes when omitted."},
+        "audience_user_ids": {"type": "array", "items": {"type": "string"}, "description": "Named addressees (user UUIDs). Use list_users."},
+        "audience_group_ids": {"type": "array", "items": {"type": "string"}, "description": "Groups whose active members are enrolled at launch. Use list_groups."},
+        "audience_role_ids": {"type": "array", "items": {"type": "string"}, "description": "Roles whose assigned users are enrolled at launch. Use list_roles."},
+    }
+    _register_crud(
+        server, "training_campaign", TrainingCampaign, "training.campaign",
+        list_fields=campaign_fields,
+        writable_fields=campaign_writable,
+        search_fields=["reference", "name"],
+        filters=["workflow_state", "course_id", "trainer_id"],
+        required_fields=["name", "course_id", "due_date"],
+        m2m_fields=campaign_m2m,
+        field_overrides=campaign_overrides,
+    )
+
+    def create_training_campaign(user, arguments):
+        """The generic create, scope-checking the course and defaulting the scopes."""
+        course, error = _doc_scoped_get(TrainingCourse, arguments.get("course_id"), user, "course_id")
+        if error:
+            return error
+        result = _create_handler(
+            TrainingCampaign, campaign_writable, m2m_fields=campaign_m2m,
+            # Filed below under the scopes of its course when none is given.
+            files_itself=not arguments.get("scope_ids"),
+        )(user, arguments)
+        if isinstance(result, dict) and result.get("id") and not arguments.get("scope_ids"):
+            # Not yet reachable through the scopes : it is filed under its course's right here.
+            campaign = TrainingCampaign._base_manager.get(pk=result["id"])
+            campaign.scopes.set(course.scopes.all())
+            result["scopes"] = [str(pk) for pk in campaign.scopes.values_list("pk", flat=True)]
+        return result
+
+    create_props = {f: campaign_overrides[f] for f in campaign_writable}
+    server.register_tool(
+        "create_training_campaign",
+        "Create a draft training campaign asking an audience (users, groups, roles) to complete one "
+        "course by a due date. Nothing is sent until the campaign is launched with "
+        "transition_training_campaign(target_state='running'), which requires an active course, an "
+        "audience and a due date not yet past, and resolves the audience once into one enrolment per "
+        "active person; get_training_campaign lists what is still missing ('completeness').",
+        _obj_schema(create_props, ["name", "course_id", "due_date"]),
+        require_perm("training.campaign.create")(create_training_campaign),
+    )
+
+    def update_training_campaign(user, arguments):
+        """RG-TRN-05 : a launched campaign keeps its course and audience."""
+        campaign, error = _doc_scoped_get(TrainingCampaign, arguments.get("id"), user, "id")
+        if error:
+            return error
+        if campaign.workflow_state != CAMPAIGN_DRAFT:
+            changed = []
+            for arg, attr in _TRN_CAMPAIGN_FROZEN_ARGS.items():
+                if arg not in arguments:
+                    continue
+                current = getattr(campaign, attr)
+                if hasattr(current, "all"):
+                    if {str(pk) for pk in current.values_list("pk", flat=True)} != {str(v) for v in arguments[arg] or []}:
+                        changed.append(arg)
+                elif str(arguments[arg]) != str(current):
+                    changed.append(arg)
+            if changed:
+                return _error(
+                    "A launched campaign keeps the course and audience it was launched with "
+                    f"(refused: {', '.join(changed)}). Use add_training_campaign_newcomers to enrol "
+                    "people who joined the audience since the launch."
+                )
+        return _update_handler(TrainingCampaign, campaign_writable, m2m_fields=campaign_m2m)(user, arguments)
+
+    update_props = {"id": {"type": "string", "description": "UUID of the campaign to update."}}
+    update_props.update(create_props)
+    server.register_tool(
+        "update_training_campaign",
+        "Update a training campaign. Everything is editable in draft; once launched, the course and "
+        "the audience are fixed (RG-TRN-05) and only the name, message, due date, session details, "
+        "trainer and scopes may change.",
+        _obj_schema(update_props, ["id"]),
+        require_perm("training.campaign.update")(update_training_campaign),
+    )
+
+    def add_training_campaign_newcomers(user, arguments):
+        campaign, error = _doc_scoped_get(TrainingCampaign, arguments.get("campaign_id"), user, "campaign_id")
+        if error:
+            return error
+        try:
+            rows = campaign.add_newcomers(user)
+        except Exception as exc:  # noqa: BLE001 - every refusal is reported to the caller
+            return _error(_doc_messages(exc))
+        return {
+            "campaign_id": str(campaign.pk),
+            "added": len(rows),
+            "added_user_ids": [str(row.user_id) for row in rows],
+            "counts": campaign.counts,
+        }
+
+    server.register_tool(
+        "add_training_campaign_newcomers",
+        "Re-resolve the audience of a running training campaign (RG-TRN-05): creates an enrolment, "
+        "and sends the request, for every user, group member or role assignee who has none yet. "
+        "Existing enrolments are never touched. Recorded in the campaign history.",
+        _obj_schema(
+            {"campaign_id": {"type": "string", "description": "UUID of the running campaign. Use list_training_campaigns."}},
+            required=["campaign_id"],
+        ),
+        require_perm("training.campaign.update")(add_training_campaign_newcomers),
+    )
+
+    def get_training_campaign_progress(user, arguments):
+        campaign, error = _doc_scoped_get(TrainingCampaign, arguments.get("campaign_id"), user, "campaign_id")
+        if error:
+            return error
+        course = campaign.course
+        return {
+            "id": str(campaign.pk),
+            "campaign_id": str(campaign.pk),
+            "reference": campaign.reference,
+            "name": campaign.name,
+            "workflow_state": campaign.workflow_state,
+            "course_id": str(course.pk),
+            "course_reference": course.reference,
+            "course_title": course.title,
+            "due_date": campaign.due_date.isoformat() if campaign.due_date else None,
+            "launched_at": campaign.launched_at.isoformat() if campaign.launched_at else None,
+            "closed_at": campaign.closed_at.isoformat() if campaign.closed_at else None,
+            "is_overdue": campaign.is_overdue,
+            "counts": campaign.counts,
+            "completion_rate": campaign.completion_rate,
+        }
+
+    server.register_tool(
+        "get_training_campaign_progress",
+        "Read the progress of a training campaign: enrolments by status (pending, completed, "
+        "failed, excused, expired, total) and the completion rate, an integer percentage computed "
+        "as completed / (all enrolments - excused ones) (RG-TRN-11), frozen once the campaign closes.",
+        _obj_schema(
+            {"campaign_id": {"type": "string", "description": "UUID of the campaign. Use list_training_campaigns."}},
+            required=["campaign_id"],
+        ),
+        require_perm("training.campaign.read")(get_training_campaign_progress),
+    )
+
+    @runs_as_task
+    def import_training_completions(user, arguments):
+        from training.services import import_completions
+
+        campaign, error = _doc_scoped_get(TrainingCampaign, arguments.get("campaign_id"), user, "campaign_id")
+        if error:
+            return error
+        csv_text = arguments.get("csv_text")
+        if not isinstance(csv_text, str) or not csv_text.strip():
+            raise InvalidParamsError("csv_text is required.")
+        dry_run = arguments.get("dry_run", True)
+        dry_run = dry_run if isinstance(dry_run, bool) else str(dry_run).lower() not in ("false", "0", "no")
+        file_name = str(arguments.get("file_name") or "import.csv")[:255]
+        try:
+            report = import_completions(
+                campaign, user, csv_text, file_name=file_name, dry_run=dry_run, channel=EnrolmentChannel.MCP,
+            )
+        except Exception as exc:  # noqa: BLE001 - every refusal is reported to the caller
+            return _error(_doc_messages(exc))
+        return report.as_dict()
+
+    server.register_tool(
+        "import_training_completions",
+        "Import completions into a running training campaign from a CSV given as text (RG-TRN-12, "
+        "RG-TRN-13), for an export of a learning platform or a phishing simulation tool. Columns: "
+        "email, completed_on (YYYY-MM-DD), optional score (0 to 100) and result (pass / fail). "
+        "dry_run defaults to true and changes nothing: it reports what each line would do "
+        "(complete, fail, already_done, unknown_person, not_in_audience, invalid). Call it again "
+        "with dry_run=false, on the user's confirmation, to apply: only pending enrolments of people "
+        "in the audience change, each keeping the file name and its SHA-256.",
+        _obj_schema(
+            {
+                "campaign_id": {"type": "string", "description": "UUID of the running campaign. Use list_training_campaigns."},
+                "csv_text": {"type": "string", "description": "The CSV content (comma, semicolon or tab separated, at most 2 MB and 10,000 lines)."},
+                "dry_run": {"type": "boolean", "description": "Report without changing anything (default true)."},
+                "file_name": {"type": "string", "description": "Name of the source file, kept on each imported enrolment (default 'import.csv')."},
+            },
+            required=["campaign_id", "csv_text"],
+        ),
+        require_perm("training.campaign.update")(import_training_completions),
+    )
+
+    # ── Enrolments ─────────────────────────────────────────
+
+    def list_training_enrolments(user, arguments):
+        qs = _trn_enrolments_readable(user, TrainingEnrolment).select_related(
+            "campaign__course", "user",
+        ).order_by("campaign__due_date", "requested_at")
+        for arg, lookup in (
+            ("campaign_id", "campaign_id"), ("status", "status"), ("user_id", "user_id"),
+            ("course_id", "campaign__course_id"),
+        ):
+            value = arguments.get(arg)
+            if value not in (None, ""):
+                try:
+                    qs = qs.filter(**{lookup: value})
+                except (ValueError, ValidationError):
+                    return _error(f"{arg} is not a valid value.")
+        return _trn_page(arguments, qs, _trn_enrolment_payload)
+
+    server.register_tool(
+        "list_training_enrolments",
+        "List training enrolments (one per person and campaign): the caller's own, plus those of "
+        "the campaigns within their scopes when they hold training.campaign.read. Enrolments are "
+        "evidence and have no create, update or delete tool: record_training_completion, "
+        "self_attest_training, excuse_enrolment and import_training_completions are their only "
+        "write paths.",
+        _obj_schema({
+            "campaign_id": {"type": "string", "description": "Restrict to one campaign."},
+            "course_id": {"type": "string", "description": "Restrict to the campaigns of one course."},
+            "user_id": {"type": "string", "description": "Restrict to one person."},
+            "status": {"type": "string", "enum": _TRN_ENROLMENT_STATUSES, "description": "Restrict to one status."},
+            "limit": {"type": "integer", "description": "Max items to return (default 25, max 100)"},
+            "offset": {"type": "integer", "description": "Offset for pagination"},
+        }),
+        list_training_enrolments,
+    )
+
+    def record_training_completion(user, arguments):
+        row, error = _trn_enrolment_get(user, TrainingEnrolment, arguments.get("enrolment_id"))
+        if error:
+            return error
+        completed_on, error = _trn_date(arguments.get("completed_on"), "completed_on")
+        if error:
+            return error
+        score = arguments.get("score")
+        if score in ("", None):
+            score = None
+        elif isinstance(score, bool) or not isinstance(score, (int, str)) or not str(score).isdigit():
+            return _error("score must be an integer from 0 to 100.")
+        else:
+            score = int(score)
+        try:
+            row.complete(user, completed_on, score, EnrolmentChannel.MCP)
+        except Exception as exc:  # noqa: BLE001 - every refusal is reported to the caller
+            return _error(_doc_messages(exc))
+        row.refresh_from_db()
+        return _trn_enrolment_payload(row)
+
+    server.register_tool(
+        "record_training_completion",
+        "Record that a person completed a training (RG-TRN-08 to RG-TRN-10), as the trainer or "
+        "the training manager: the date, an optional score, the 'mcp' channel and the caller as "
+        "recorder, on a write-once enrolment. A score below the course's pass mark records a fail. "
+        "The campaign must be running and the enrolment pending; the date can be at most 90 days "
+        "before the launch and never in the future.",
+        _obj_schema(
+            {
+                "enrolment_id": {"type": "string", "description": "UUID of the pending enrolment. Use list_training_enrolments."},
+                "completed_on": {"type": "string", "description": "Completion date (ISO 8601 date)."},
+                "score": {"type": "integer", "description": "Score obtained, 0 to 100 (optional)."},
+            },
+            required=["enrolment_id", "completed_on"],
+        ),
+        require_perm("training.campaign.update")(record_training_completion),
+    )
+
+    def excuse_enrolment(user, arguments):
+        row, error = _trn_enrolment_get(user, TrainingEnrolment, arguments.get("enrolment_id"))
+        if error:
+            return error
+        try:
+            row.excuse(user, arguments.get("reason") or "")
+        except Exception as exc:  # noqa: BLE001 - every refusal is reported to the caller
+            return _error(_doc_messages(exc))
+        row.refresh_from_db()
+        return _trn_enrolment_payload(row)
+
+    server.register_tool(
+        "excuse_enrolment",
+        "Excuse a pending training enrolment (a leaver, a long absence) with a mandatory reason "
+        "(RG-TRN-07). The enrolment leaves the completion rate's denominator and keeps its "
+        "history; it can never be changed again.",
+        _obj_schema(
+            {
+                "enrolment_id": {"type": "string", "description": "UUID of the pending enrolment. Use list_training_enrolments."},
+                "reason": {"type": "string", "description": "Why this person is excused (mandatory)."},
+            },
+            required=["enrolment_id", "reason"],
+        ),
+        require_perm("training.campaign.update")(excuse_enrolment),
+    )
+
+    def list_my_trainings(user, arguments):
+        mine = user.training_enrolments.select_related("campaign__course", "user")
+        pending = mine.filter(
+            status=EnrolmentStatus.PENDING, campaign__workflow_state=CAMPAIGN_RUNNING,
+        ).order_by("campaign__due_date", "requested_at")
+        history = mine.exclude(status=EnrolmentStatus.PENDING).order_by("-completed_on", "-requested_at")[:50]
+        return {
+            "pending": [_trn_enrolment_payload(row) for row in pending],
+            "competencies": [
+                {
+                    "competency_id": str(competency.pk),
+                    "reference": competency.reference,
+                    "name": competency.name,
+                    "status": cell.status,
+                    "completed_on": cell.completed_on.isoformat() if cell.completed_on else None,
+                    "valid_until": cell.valid_until.isoformat() if cell.valid_until else None,
+                }
+                for competency, cell in competencies_of(user, _trn_my_competencies(Competency))
+            ],
+            "history": [_trn_enrolment_payload(row) for row in history],
+        }
+
+    server.register_tool(
+        "list_my_trainings",
+        "List the trainings of the authenticated user: the enrolments still to complete (soonest "
+        "deadline first, with the statement to confirm when the course allows self-attestation), "
+        "the competencies their roles and groups require with their status and validity, and their "
+        "last 50 completed, failed, excused or expired enrolments. Needs no permission: every user "
+        "sees their own.",
+        _obj_schema({}),
+        list_my_trainings,
+    )
+
+    def self_attest_training(user, arguments):
+        row, error = _trn_enrolment_get(user, TrainingEnrolment, arguments.get("enrolment_id"), own_only=True)
+        if error:
+            return error
+        try:
+            row.self_attest(user)
+        except Exception as exc:  # noqa: BLE001 - every refusal is reported to the caller
+            return _error(_doc_messages(exc))
+        row.refresh_from_db()
+        return _trn_enrolment_payload(row)
+
+    server.register_tool(
+        "self_attest_training",
+        "Declare, as the authenticated user, that one has completed a training one is enrolled in "
+        "(RG-TRN-08), when its course allows self-attestation. Records today's date, the confirmed "
+        "statement and the 'self' channel on a write-once enrolment. Only the addressee can "
+        "self-attest. Only act on the user's explicit confirmation that they completed it.",
+        _obj_schema(
+            {"enrolment_id": {"type": "string", "description": "UUID of the caller's own pending enrolment, from list_my_trainings."}},
+            required=["enrolment_id"],
+        ),
+        self_attest_training,
+    )
+
+    # ── Competency matrix ──────────────────────────────────
+
+    def get_competency_matrix(user, arguments):
+        import uuid as uuid_module
+
+        competencies = reportable(_reach(user, Competency))
+        scope_id = arguments.get("scope_id")
+        if scope_id:
+            try:
+                scope = _reach(user, Scope).filter(pk=uuid_module.UUID(str(scope_id))).first()
+            except ValueError:
+                scope = None
+            if scope is None:
+                return _error("Scope not found.")
+            competencies = competencies.filter(scopes=scope)
+        role = None
+        if arguments.get("role_id"):
+            try:
+                role = _reach(user, Role).filter(pk=uuid_module.UUID(str(arguments["role_id"]))).first()
+            except ValueError:
+                role = None
+            if role is None:
+                return _error("Role not found.")
+        wanted = arguments.get("status") or None
+        if wanted and wanted not in _TRN_COMPETENCY_STATUSES:
+            return _error(f"status must be one of: {', '.join(_TRN_COMPETENCY_STATUSES)}.")
+        person = None
+        if arguments.get("user_id"):
+            try:
+                person = uuid_module.UUID(str(arguments["user_id"]))
+            except ValueError:
+                return _error("user_id must be a UUID.")
+        competencies = list(competencies.distinct().order_by("reference"))
+        rows = build_matrix(competencies, user=person, role=role, status=wanted)
+        return {
+            "competencies": [
+                {"id": str(c.pk), "reference": c.reference, "name": c.name} for c in competencies
+            ],
+            "people": [
+                {
+                    "user_id": str(row.user.pk),
+                    "user_name": row.user.display_name,
+                    "email": row.user.email,
+                    "cells": [
+                        {
+                            "competency_id": str(competency_id),
+                            "status": cell.status,
+                            "completed_on": cell.completed_on.isoformat() if cell.completed_on else None,
+                            "valid_until": cell.valid_until.isoformat() if cell.valid_until else None,
+                            "enrolment_id": str(cell.enrolment.pk) if cell.enrolment else None,
+                        }
+                        for competency_id, cell in row.cells.items()
+                    ],
+                }
+                for row in rows
+            ],
+        }
+
+    server.register_tool(
+        "get_competency_matrix",
+        "Read the competency matrix (RG-TRN-14, RG-TRN-15): for every active person required to "
+        "hold an active competency (through their roles or groups), one cell per required "
+        "competency with its status (up_to_date, expiring within 60 days, expired, missing), the "
+        "latest valid completion and its end of validity. Only completed enrolments count: a later "
+        "fail does not remove a valid competency.",
+        _obj_schema({
+            "scope_id": {"type": "string", "description": "Restrict to the competencies of one scope. Use list_scopes."},
+            "role_id": {"type": "string", "description": "Restrict to the people assigned to one role. Use list_roles."},
+            "user_id": {"type": "string", "description": "Restrict to one person."},
+            "status": {"type": "string", "enum": _TRN_COMPETENCY_STATUSES, "description": "Keep only the cells in this status (and the people who have one)."},
+        }),
+        require_perm("training.competency.read")(get_competency_matrix),
     )
 
 

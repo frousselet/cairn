@@ -62,7 +62,7 @@ def static_v(path):
 
 MODULE_ACCENTS = {
     "risks", "compliance", "assets", "context",
-    "incidents", "documents", "controls", "reports", "accounts", "helpers", "dashboard",
+    "incidents", "documents", "training", "controls", "reports", "accounts", "helpers", "dashboard",
     "trust-center",
 }
 
@@ -355,6 +355,21 @@ BADGE_REGISTRY: dict[str, dict[str, tuple[str, str, object]]] = {
         "acknowledged": ("success", "check-circle", None),
         "excused": ("secondary", "person-dash", None),
         "expired": ("danger", "x-circle", None),
+    },
+    # Training : one enrolment of a training campaign (labels from the choices).
+    "enrolment_status": {
+        "pending": ("warning", "hourglass-split", None),
+        "completed": ("success", "check-circle", None),
+        "failed": ("danger", "x-octagon", None),
+        "excused": ("secondary", "person-dash", None),
+        "expired": ("danger", "x-circle", None),
+    },
+    # Training : the derived status of a competency for a person (RG-TRN-14).
+    "competency_status": {
+        "up_to_date": ("success", "check-circle", _("Up to date")),
+        "expiring": ("warning", "hourglass-split", _("Expiring")),
+        "expired": ("danger", "calendar-x", pgettext_lazy("competency", "Expired")),
+        "missing": ("secondary", "dash-circle", _("Missing")),
     },
     "issue_status": {
         "identified": ("secondary", "circle", _("Identified")),

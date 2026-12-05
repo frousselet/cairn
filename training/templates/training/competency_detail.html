@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% load i18n ui help_tags workflow_tags accounts_tags %}
+
+{% comment %}
+One competency (clause 7.2 a) : for whom it is required (RG-TRN-03), which
+courses satisfy it, and, for each person concerned, whether it is up to date,
+expiring, expired or missing (RG-TRN-14), derived and never stored.
+{% endcomment %}
+
+{% block title %}{{ competency.name }} - Cairn{% endblock %}
+
+{% block content %}
+{% has_perm "training.competency.delete" as can_delete %}
+{% page_header competency.name reference=competency.reference nav="training:competency-list" accent="training" %}
+  {% include "includes/history_trigger.html" %}
+  {% if can_delete and competency.is_deletable %}
+  <button type="button" class="btn btn-danger" hx-get="{% url 'training:competency-delete' competency.pk %}" hx-target="#drawer-form-content" hx-swap="innerHTML"><i class="bi bi-trash me-1" aria-hidden="true"></i>{% trans "Delete" %}</button>
+  {% endif %}
+  {% if can_edit %}<a href="{{ edit_url }}" class="btn btn-primary" hx-get="{{ edit_url }}" hx-target="#drawer-form-content" hx-swap="innerHTML"><i class="bi bi-pencil me-1" aria-hidden="true"></i>{% trans "Edit" %}</a>{% endif %}
+{% endpage_header %}
+{% include "includes/history_panel.html" %}
+{% help_modal "training.competency_detail" %}
+
+{% include "includes/lifecycle_stepper.html" %}
+
+{% detail_layout %}
+  {% slot rail %}
+    {% kpi_tile _("Lifecycle stage") competency.lifecycle_label icon="signpost-split" %}
+    {% if coverage is not None %}
+    {% kpi_tile _("Coverage") coverage suffix="%" icon="people" tone="info" %}
+    {% else %}
+    {% kpi_tile _("Coverage") None icon="people" tone="neutral" %}
+    {% endif %}
+    {% trans "Expired" context "competency" as expired_label %}
+    {% kpi_tile expired_label expired_count icon="calendar-x" tone="danger" %}
+    {% kpi_tile _("Missing") missing_count icon="person-x" tone="warning" %}
+  {% endslot %}
+
+  {% completeness_card completeness edit_url=edit_url %}
+
+  {% section_card _("General information") icon="award" %}
+    {% slot actions %}{% section_edit edit_url "general" _("General information") %}{% endslot %}
+    {% meta_list cols=2 %}
+      {% meta_item _("Owner") %}{% if competency.owner %}{% user_badge competency.owner size=24 link=True %}{% endif %}{% endmeta_item %}
+      {% meta_item _("Scopes") %}{% if competency.scopes.all %}<div class="d-flex flex-wrap gap-1">{% for scope in competency.scopes.all %}{% badge variant="secondary" label=scope.name %}{% endfor %}</div>{% endif %}{% endmeta_item %}
+      {% meta_item _("Description") wide=True %}{% if competency.description %}<div class="ov-rich">{{ competency.description|rich }}</div>{% endif %}{% endmeta_item %}
+      {% meta_item _("Tags") wide=True hide_empty=True %}{% tag_list competency.tags.all %}{% endmeta_item %}
+    {% endmeta_list %}
+  {% endsection_card %}
+
+  {% section_card _("Required for") icon="people" %}
+    {% slot actions %}{% section_edit edit_url "holders" _("Required for") %}{% endslot %}
+    {% meta_list cols=2 %}
+      {% meta_item _("Roles") %}{% if competency.required_for_roles.all %}<div class="ref-links">{% for role in competency.required_for_roles.all %}{% url 'context:role-detail' role.pk as role_url %}{% ref_link role url=role_url %}{% endfor %}</div>{% endif %}{% endmeta_item %}
+      {% meta_item _("Groups") %}{% if competency.required_for_groups.all %}<div class="d-flex flex-wrap gap-1">{% for g in competency.required_for_groups.all %}{% badge variant="secondary" icon="people" label=g.name %}{% endfor %}</div>{% endif %}{% endmeta_item %}
+    {% endmeta_list %}
+  {% endsection_card %}
+
+  {% section_card _("Courses") icon="mortarboard" %}
+    {% slot actions %}{% section_edit edit_url "courses" _("Courses") %}{% endslot %}
+    {% if competency.satisfied_by.all %}
+    <div class="ref-links">{% for course in competency.satisfied_by.all %}{% url 'training:course-detail' course.pk as course_url %}{% ref_link course url=course_url label=course.title %}{% endfor %}</div>
+    {% else %}
+    {% empty_state compact=True message=_("Choose the courses that give this competency : it cannot be activated without one.") %}
+    {% endif %}
+  {% endsection_card %}
+
+  {% section_card _("People concerned") icon="person-check" count=required_count flush=True %}
+    {% if people_rows %}
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead><tr><th>{% trans "Person" %}</th><th>{% trans "Status" %}</th><th>{% trans "Completed on" %}</th><th>{% trans "Valid until" %}</th></tr></thead>
+        <tbody>
+          {% for person, cell in people_rows %}
+          <tr>
+            <td>{% user_badge person size=24 link=True %}</td>
+            <td>{% badge cell.status type="competency_status" %}</td>
+            <td>{{ cell.completed_on|or_dash }}</td>
+            <td>{% if cell.enrolment and not cell.valid_until %}{% trans "Never expires" %}{% else %}{{ cell.valid_until|or_dash }}{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="card-body">{% empty_state compact=True message=_("Nobody is concerned yet : choose the roles or the groups that need this competency.") %}</div>
+    {% endif %}
+  {% endsection_card %}
+
+  {% record_card competency %}
+{% enddetail_layout %}
+{% endblock %}

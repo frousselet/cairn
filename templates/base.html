@@ -1,6 +1,7 @@
 {% load static ui %}
 {% load accounts_tags %}
 {% load documents_tags %}
+{% load training_tags %}
 {% load i18n %}
 <!DOCTYPE html>
 <html lang="{{ LANGUAGE_CODE }}"{% if user.is_authenticated %} data-theme-preference="{{ user.theme_preference|default:'system' }}"{% endif %}>
@@ -345,6 +346,11 @@
             <a href="{% url 'documents:acknowledge-list' %}" class="sidebar-link">
               <i class="bi bi-pen"></i> <span class="sidebar-link-text">{% trans "To acknowledge" %}{% if pending_ack_count %} <span class="section-card__count tabular-nums ms-1" role="img" aria-label="{% blocktrans count counter=pending_ack_count %}{{ counter }} document to acknowledge{% plural %}{{ counter }} documents to acknowledge{% endblocktrans %}">{{ pending_ack_count }}</span>{% endif %}</span>
               <span class="sidebar-tooltip">{% trans "To acknowledge" %}</span>
+            </a>
+            {% pending_training_count as pending_training %}
+            <a href="{% url 'training:my-trainings' %}" class="sidebar-link">
+              <i class="bi bi-mortarboard"></i> <span class="sidebar-link-text">{% trans "My trainings" %}{% if pending_training %} <span class="section-card__count tabular-nums ms-1" role="img" aria-label="{% blocktrans count counter=pending_training %}{{ counter }} training to complete{% plural %}{{ counter }} trainings to complete{% endblocktrans %}">{{ pending_training }}</span>{% endif %}</span>
+              <span class="sidebar-tooltip">{% trans "My trainings" %}</span>
             </a>
             <a href="{% url 'glossary' %}" class="sidebar-link">
               <i class="bi bi-book"></i> <span class="sidebar-link-text">{% trans "Glossary" %}</span>

@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% load i18n ui help_tags %}
+
+{% comment %}
+The current user's own trainings (RG-TRN-16) : what is waiting for them, the
+competencies they are required to hold with their validity, and the record of
+what they followed. Visible to every signed-in user, whatever their
+permissions and scopes.
+{% endcomment %}
+
+{% block title %}{% trans "My trainings" %} - Cairn{% endblock %}
+
+{% block content %}
+{% page_header _("My trainings") nav="training:my-trainings" accent="training" %}{% endpage_header %}
+{% help_modal "training.my_trainings" %}
+
+{% detail_layout rail_label=_("Key figures") %}
+  {% slot rail %}
+    {% kpi_tile _("To complete") pending|length icon="hourglass-split" tone="warning" size="lg" %}
+    {% kpi_tile _("Past due date") overdue_count icon="calendar-x" tone="danger" size="lg" %}
+    {% kpi_tile _("Competencies up to date") up_to_date_count icon="award" tone="success" size="lg" %}
+    {% kpi_tile _("To renew") to_renew_count icon="arrow-repeat" tone="neutral" %}
+  {% endslot %}
+
+  {% section_card _("Waiting for you") icon="hourglass-split" count=pending|length flush=True %}
+    {% if pending %}
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead><tr><th>{% trans "Training course" %}</th><th>{% trans "Due date" %}</th><th>{% trans "Session" %}</th><th class="text-end">{% trans "Actions" %}</th></tr></thead>
+        <tbody>
+          {% for row in pending %}
+          {% with campaign=row.campaign course=row.campaign.course %}
+          <tr>
+            <td>
+              <span class="cell-stack">
+                <span>{{ course.title }}</span>
+                <span class="cell-sub">{{ course.get_delivery_display }}{% if campaign.message %} : {{ campaign.message|striptags|truncatechars:120 }}{% endif %}</span>
+              </span>
+            </td>
+            <td>{% if campaign.due_date < today %}{% badge variant="danger" icon="calendar-x" label=campaign.due_date|date %}{% else %}{{ campaign.due_date }}{% endif %}</td>
+            <td>{% if campaign.session_date %}<span class="cell-stack"><span>{{ campaign.session_date }}</span>{% if campaign.location %}<span class="cell-sub">{{ campaign.location }}</span>{% endif %}</span>{% else %}{% dash %}{% endif %}</td>
+            <td class="text-end">
+              {% if course.allows_self_attestation %}
+              <form method="post" action="{% url 'training:self-attest' row.pk %}" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-primary" data-confirm="{{ course.statement_for }}"><i class="bi bi-check2-circle me-1" aria-hidden="true"></i>{% trans "I have completed this training" %}</button>
+              </form>
+              {% else %}
+              <span class="text-meta">{% trans "Recorded by the trainer" %}</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endwith %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="card-body">{% empty_state compact=True icon="check2-circle" title=_("No training to complete.") message=_("When you are enrolled in a training campaign, it appears here.") %}</div>
+    {% endif %}
+  {% endsection_card %}
+
+  {% section_card _("My competencies") icon="award" count=competencies|length flush=True %}
+    {% if competencies %}
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead><tr><th>{% trans "Competency" %}</th><th>{% trans "Status" %}</th><th>{% trans "Valid until" %}</th></tr></thead>
+        <tbody>
+          {% for competency, cell in competencies %}
+          <tr>
+            <td>{{ competency.name }}</td>
+            <td>{% badge cell.status type="competency_status" %}</td>
+            <td>{% if cell.enrolment and not cell.valid_until %}{% trans "Never expires" %}{% else %}{{ cell.valid_until|or_dash }}{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="card-body">{% empty_state compact=True message=_("No competency is required of you yet.") %}</div>
+    {% endif %}
+  {% endsection_card %}
+
+  {% section_card _("History") icon="clock-history" count=history|length flush=True collapsible=True %}
+    {% if history %}
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead><tr><th>{% trans "Training course" %}</th><th>{% trans "Status" %}</th><th>{% trans "Completed on" %}</th><th>{% trans "Score" %}</th></tr></thead>
+        <tbody>
+          {% for row in history %}
+          <tr>
+            <td>{{ row.campaign.course.title }}</td>
+            <td>{% choice_badge row "status" type="enrolment_status" %}</td>
+            <td>{{ row.completed_on|or_dash }}</td>
+            <td class="tabular-nums">{{ row.score|or_dash }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="card-body">{% empty_state compact=True message=_("You have not followed any training recorded here yet.") %}</div>
+    {% endif %}
+  {% endsection_card %}
+{% enddetail_layout %}
+{% endblock %}

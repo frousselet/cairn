@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load i18n ui %}
+
+{% comment %}
+RG-TRN-08 : the trainer records completions for the pending people of a running
+campaign, one line per person, with a date and an optional score. A score below
+the course's pass mark records a fail (RG-TRN-09). All the ticked lines are
+recorded together, or none.
+{% endcomment %}
+
+{% block title %}{% trans "Record completions" %} - Cairn{% endblock %}
+
+{% block content %}
+{% url 'training:campaign-detail' campaign.pk as campaign_url %}
+{% page_header _("Record completions") nav="training:campaign-list" parent_label=campaign.reference parent_url=campaign_url accent="training" %}{% endpage_header %}
+
+{% if errors %}
+<div class="alert alert-danger" role="alert"><ul class="mb-0">{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul></div>
+{% endif %}
+
+{% if not is_running %}
+{% empty_state compact=True message=_("Completions are recorded while the campaign is running.") %}
+{% elif not rows %}
+{% empty_state compact=True icon="check2-circle" message=_("Nobody is left to record : every enrolment of this campaign is completed, failed, excused or expired.") %}
+{% else %}
+<form method="post" class="card">
+  {% csrf_token %}
+  <div class="card-body pb-0">
+    <p class="text-meta">{% blocktrans with title=campaign.course.title %}Tick the people who completed {{ title }}, and give the date. A score below the pass mark records a fail.{% endblocktrans %}</p>
+  </div>
+  <div class="table-responsive">
+    <table class="table mb-0">
+      <thead><tr><th>{% trans "Record" %}</th><th>{% trans "Person" %}</th><th>{% trans "Completed on" %}</th><th>{% trans "Score" %}</th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          <td><input type="checkbox" class="form-check-input" name="row_{{ row.pk }}" id="row_{{ row.pk }}" aria-label="{% blocktrans with name=row.user.display_name %}Record the completion of {{ name }}{% endblocktrans %}"{% if row.form_date %} checked{% endif %}></td>
+          <td><label for="row_{{ row.pk }}">{{ row.user.display_name }}</label><span class="d-block text-meta">{{ row.user.email }}</span></td>
+          <td><input type="date" class="form-control" name="completed_on_{{ row.pk }}" value="{{ row.form_date|default:today|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}" aria-label="{% blocktrans with name=row.user.display_name %}Completion date of {{ name }}{% endblocktrans %}"></td>
+          <td><input type="number" class="form-control" name="score_{{ row.pk }}" value="{{ row.form_score|default:'' }}" min="0" max="100" aria-label="{% blocktrans with name=row.user.display_name %}Score of {{ name }}{% endblocktrans %}"></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card-footer d-flex gap-2">
+    <a href="{{ campaign_url }}" class="btn btn-secondary me-auto">{% trans "Cancel" %}</a>
+    <button type="submit" class="btn btn-primary"><i class="bi bi-check2-square me-1" aria-hidden="true"></i>{% trans "Save" %}</button>
+  </div>
+</form>
+{% endif %}
+{% endblock %}

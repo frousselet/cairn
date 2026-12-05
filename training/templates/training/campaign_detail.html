@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% load i18n ui help_tags workflow_tags accounts_tags %}
+
+{% comment %}
+One training campaign : the course it delivers, the session, the audience as
+resolved at launch (one write-once enrolment per person, RG-TRN-05 / RG-TRN-07)
+and the completion rate (RG-TRN-11). Launch, closure and archiving go through
+the stepper; recording completions, importing them, adding newcomers and
+excusing a person are the acts on a running campaign.
+{% endcomment %}
+
+{% block title %}{{ campaign.name }} - Cairn{% endblock %}
+
+{% block content %}
+{% has_perm "training.campaign.update" as can_update_campaign %}
+{% has_perm "training.campaign.delete" as can_delete_campaign %}
+{% has_perm "training.course.read" as can_read_courses %}
+{% page_header campaign.name reference=campaign.reference nav="training:campaign-list" accent="training" %}
+  {% include "includes/history_trigger.html" %}
+  {% if can_delete_campaign and is_draft %}
+  <button type="button" class="btn btn-danger" hx-get="{% url 'training:campaign-delete' campaign.pk %}" hx-target="#drawer-form-content" hx-swap="innerHTML"><i class="bi bi-trash me-1" aria-hidden="true"></i>{% trans "Delete" %}</button>
+  {% endif %}
+  {% if can_edit %}<a href="{{ edit_url }}" class="btn btn-primary" hx-get="{{ edit_url }}" hx-target="#drawer-form-content" hx-swap="innerHTML"><i class="bi bi-pencil me-1" aria-hidden="true"></i>{% trans "Edit" %}</a>{% endif %}
+{% endpage_header %}
+{% include "includes/history_panel.html" %}
+{% help_modal "training.campaign_detail" %}
+
+{% include "includes/lifecycle_stepper.html" %}
+
+{% if campaign.is_overdue %}
+<div class="alert alert-warning"><i class="bi bi-calendar-x me-2" aria-hidden="true"></i>{% blocktrans with date=campaign.due_date|date count counter=counts.pending %}The due date ({{ date }}) has passed and {{ counter }} person has not completed the training yet.{% plural %}The due date ({{ date }}) has passed and {{ counter }} people have not completed the training yet.{% endblocktrans %}</div>
+{% endif %}
+
+{% detail_layout %}
+  {% slot rail %}
+    {% kpi_tile _("Lifecycle stage") campaign.lifecycle_label icon="signpost-split" %}
+    {% trans "Completed" context "training enrolment" as completed_label %}
+    {% kpi_tile completed_label counts.completed icon="check-circle" tone="success" %}
+    {% kpi_tile _("To complete") counts.pending icon="hourglass-split" tone="warning" %}
+    {% if rate is not None %}
+    {% kpi_tile _("Completion rate") rate suffix="%" icon="patch-check" tone="info" %}
+    {% else %}
+    {% kpi_tile _("Completion rate") None icon="patch-check" tone="neutral" %}
+    {% endif %}
+  {% endslot %}
+
+  {% completeness_card completeness edit_url=edit_url %}
+
+  {% section_card _("Campaign") icon="megaphone" %}
+    {% slot actions %}{% section_edit edit_url "campaign" _("Campaign") %}{% endslot %}
+    {% meta_list cols=2 %}
+      {% meta_item _("Training course") wide=True %}{% if can_read_courses %}<div class="ref-links">{% url 'training:course-detail' campaign.course.pk as course_url %}{% ref_link campaign.course url=course_url label=campaign.course.title %}</div>{% else %}{{ campaign.course.title }}{% endif %}{% endmeta_item %}
+      {% meta_item _("Due date") %}{% if campaign.is_overdue %}<span class="text-danger fw-semibold">{{ campaign.due_date }}</span>{% else %}{{ campaign.due_date }}{% endif %}{% endmeta_item %}
+      {% meta_item _("Launched at") campaign.launched_at %}
+      {% meta_item _("Closed at") campaign.closed_at %}
+      {% meta_item _("Message") wide=True %}{% if campaign.message %}<div class="ov-rich">{{ campaign.message|rich }}</div>{% endif %}{% endmeta_item %}
+      {% meta_item _("Scopes") %}{% if campaign.scopes.all %}<div class="d-flex flex-wrap gap-1">{% for scope in campaign.scopes.all %}{% badge variant="secondary" label=scope.name %}{% endfor %}</div>{% endif %}{% endmeta_item %}
+      {% meta_item _("Tags") wide=True hide_empty=True %}{% tag_list campaign.tags.all %}{% endmeta_item %}
+    {% endmeta_list %}
+  {% endsection_card %}
+
+  {% section_card _("Session") icon="calendar-event" %}
+    {% slot actions %}{% section_edit edit_url "session" _("Session") %}{% endslot %}
+    {% meta_list cols=2 %}
+      {% meta_item _("Session start") campaign.session_date %}
+      {% meta_item _("Session end") campaign.session_end %}
+      {% meta_item _("Location") campaign.location %}
+      {% meta_item _("Trainer") %}{% if campaign.trainer %}{% user_badge campaign.trainer size=24 link=True %}{% endif %}{% endmeta_item %}
+    {% endmeta_list %}
+  {% endsection_card %}
+
+  {% section_card _("Audience definition") icon="people" collapsible=True open=is_draft %}
+    {% slot actions %}{% section_edit edit_url "audience" _("Audience") %}{% endslot %}
+    {% meta_list cols=3 %}
+      {% meta_item _("Users") %}{% for u in campaign.audience_users.all %}<div class="mb-2">{% user_badge u size=24 link=True block=True %}</div>{% endfor %}{% endmeta_item %}
+      {% meta_item _("Groups") %}{% if campaign.audience_groups.all %}<div class="d-flex flex-wrap gap-1">{% for g in campaign.audience_groups.all %}{% badge variant="secondary" icon="people" label=g.name %}{% endfor %}</div>{% endif %}{% endmeta_item %}
+      {% meta_item _("Roles") %}{% if campaign.audience_roles.all %}<div class="ref-links">{% for role in campaign.audience_roles.all %}{% url 'context:role-detail' role.pk as role_url %}{% ref_link role url=role_url %}{% endfor %}</div>{% endif %}{% endmeta_item %}
+    {% endmeta_list %}
+    <p class="text-meta mt-3 mb-0">{% trans "The audience is resolved once, at launch : a later change to a group or a role does not change who was enrolled. Add newcomers re-resolves it on demand." %}</p>
+  {% endsection_card %}
+
+  {% section_card _("Enrolments") icon="person-check" count=counts.total flush=True id="enrolments" %}
+    {% slot actions %}
+    {% if can_update_campaign and is_running %}
+    <a href="{% url 'training:campaign-record' campaign.pk %}" class="btn btn-sm btn-primary"><i class="bi bi-check2-square me-1" aria-hidden="true"></i>{% trans "Record completions" %}</a>
+    <a href="{% url 'training:campaign-import' campaign.pk %}" class="btn btn-sm btn-secondary"><i class="bi bi-file-earmark-arrow-up me-1" aria-hidden="true"></i>{% trans "Import completions" %}</a>
+    <form method="post" action="{% url 'training:campaign-add-newcomers' campaign.pk %}" class="d-inline">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-sm btn-secondary"><i class="bi bi-person-plus me-1" aria-hidden="true"></i>{% trans "Add newcomers" %}</button>
+    </form>
+    {% endif %}
+    {% endslot %}
+    {% if counts.total %}
+    <div class="d-flex flex-wrap gap-2 px-3 pt-3 pb-2" role="group" aria-label="{% trans 'Filter the enrolments by status' %}">
+      {% for status in enrolment_statuses %}{% filter_chip label=status.label param="enrolment_status" value=status.value %}{% endfor %}
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>{% trans "Person" %}</th>
+            <th>{% trans "Status" %}</th>
+            <th>{% trans "Completed on" %}</th>
+            <th>{% trans "Score" %}</th>
+            <th>{% trans "Excuse reason" %}</th>
+            <th class="text-end">{% trans "Actions" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in enrolment_rows %}
+          <tr>
+            <td>{% user_badge row.user size=24 link=True %}</td>
+            <td>{% choice_badge row "status" type="enrolment_status" %}</td>
+            <td>
+              {% if row.completed_on %}
+              <span class="cell-stack">
+                <span>{{ row.completed_on }}</span>
+                <span class="cell-sub">{{ row.get_channel_display }}{% if row.import_file_name %} : {{ row.import_file_name }}{% endif %}</span>
+              </span>
+              {% else %}{% dash %}{% endif %}
+            </td>
+            <td class="tabular-nums">{{ row.score|or_dash }}</td>
+            <td class="text-meta">{% if row.excuse_reason %}{{ row.excuse_reason|striptags|truncatechars:120 }}{% if row.excused_by %}<span class="d-block">{% blocktrans with name=row.excused_by.display_name date=row.excused_at|date %}By {{ name }} on {{ date }}{% endblocktrans %}</span>{% endif %}{% else %}{% dash %}{% endif %}</td>
+            <td class="text-end">
+              {% if can_update_campaign and is_running and row.is_pending %}
+              <a href="{% url 'training:enrolment-excuse' row.pk %}" class="btn btn-sm btn-outline-secondary" hx-get="{% url 'training:enrolment-excuse' row.pk %}" hx-target="#drawer-form-content" hx-swap="innerHTML"><i class="bi bi-person-dash me-1" aria-hidden="true"></i>{% trans "Excuse" %}</a>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          {% empty_state message=_("Nobody in the audience has this status.") colspan=6 %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="card-body">{% empty_state compact=True message=_("The audience is resolved at launch : one enrolment per person, completed by the trainer, by an import or by the person when the course allows it.") %}</div>
+    {% endif %}
+  {% endsection_card %}
+
+  {% record_card campaign %}
+{% enddetail_layout %}
+{% endblock %}

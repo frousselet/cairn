@@ -116,6 +116,7 @@ INSTALLED_APPS = [
     "risks",
     "incidents",
     "documents",
+    "training",
     "controls",
     "reports",
     "mcp",

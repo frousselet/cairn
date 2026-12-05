@@ -94,9 +94,11 @@ def test_signatures_fit_in_a_small_prompt():
     assert len(longest) < 450, (
         f"one signature is {len(longest)} chars: {longest[:90]}"
     )
-    # The absolute cap is deliberately tight : it should force whoever adds the
-    # seventh module to re-state the prompt budget rather than drift past it.
-    assert len(text) < 7000
+    # The absolute cap is deliberately tight : it should force whoever adds a
+    # module to re-state the prompt budget rather than drift past it. Restated
+    # at 7500 for module 9 (training : the catalogue, the competencies and the
+    # progress of a campaign, about 300 characters).
+    assert len(text) < 7500
     assert text.count("\n") == len(specs) - 1
 
 
