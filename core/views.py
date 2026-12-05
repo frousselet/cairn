@@ -354,9 +354,7 @@ class GeneralDashboardView(LoginRequiredMixin, TemplateView):
             ComplianceActionPlan.objects.all()
         ).count()
         ctx["overdue_plan_count"] = self._filter_scoped(
-            ComplianceActionPlan.objects.filter(
-                target_date__lt=today
-            ).exclude(workflow_state__in=["closed", "cancelled"])
+            overdue_action_plans(today)
         ).count()
         ctx["mapping_count"] = self._filter_scoped(RequirementMapping.objects.all()).count()
 
@@ -1601,6 +1599,28 @@ def open_incidents():
         if step.counts_in_reports and not step.is_archived
     ]
     return Incident.objects.filter(workflow_state__in=open_codes)
+
+
+def overdue_action_plans(today):
+    """Action plans past their target date that are still to be carried out.
+
+    "Still to be carried out" is read off the action plan lifecycle, never a
+    status list : every step but an exit (closed, cancelled, archived). Shared
+    by the dashboard page and its live refresh, which kept two different lists
+    (the refresh excluded a "completed" step action plans do not have, so it
+    counted the closed plans as overdue). Unscoped on purpose : each caller
+    applies its own tenancy filter.
+    """
+    from core.lifecycle import resolve_lifecycle
+
+    exits = [
+        step.code
+        for step in resolve_lifecycle(ComplianceActionPlan).steps
+        if step.is_archived
+    ]
+    return ComplianceActionPlan.objects.filter(target_date__lt=today).exclude(
+        workflow_state__in=exits,
+    )
 
 
 def live_notification_obligations():

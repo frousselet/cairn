@@ -254,3 +254,28 @@ class TestMatrixCriteria:
     def test_superuser_keeps_the_instance_default(self, two_scopes):
         default = RiskCriteriaFactory(scope=two_scopes[2], is_default=True)
         assert dashboard_risk_criteria(UserFactory(is_superuser=True)) == default
+
+
+class TestOverdueActionPlans:
+    """The page and its live refresh agree on what an overdue action plan is."""
+
+    @pytest.fixture
+    def plans(self):
+        from datetime import timedelta
+
+        from django.utils import timezone
+
+        from compliance.models import ComplianceActionPlan
+        from compliance.tests.factories import ComplianceActionPlanFactory
+
+        past = timezone.localdate() - timedelta(days=10)
+        for state in ("to_implement", "validated", "closed", "cancelled", "archived"):
+            plan = ComplianceActionPlanFactory(target_date=past)
+            ComplianceActionPlan.objects.filter(pk=plan.pk).update(workflow_state=state)
+        # Not overdue : its target date is still ahead.
+        ComplianceActionPlanFactory()
+
+    def test_exits_of_the_lifecycle_are_not_overdue(self, plans):
+        superuser = UserFactory(is_superuser=True)
+        assert _page_context(superuser)["overdue_plan_count"] == 2
+        assert _live_data(superuser)["overdue_plan_count"] == 2
