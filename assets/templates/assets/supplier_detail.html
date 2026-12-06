@@ -85,7 +85,7 @@
         {% for ct in contacts %}
         <div class="contact-card">
           <div class="contact-card__head">
-            <span class="contact-card__avatar" aria-hidden="true">{{ ct.name.0|upper }}</span>
+            <span class="contact-card__avatar" style="{% pebble ct.pk %}" aria-hidden="true">{{ ct.name.0|upper }}</span>
             <div class="min-w-0">
               <div class="contact-card__name">{{ ct.name }}</div>
               {% if ct.profession or ct.service %}<div class="contact-card__title">{{ ct.profession }}{% if ct.profession and ct.service %} · {% endif %}{{ ct.service }}</div>{% endif %}

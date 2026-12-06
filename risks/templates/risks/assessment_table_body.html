@@ -14,9 +14,9 @@
     {% if a.assessor %}
     <span class="cell-people cell-people--sm">
       {% if a.assessor.avatar %}
-      <img src="{{ a.assessor.avatar_32|default:a.assessor.avatar }}" alt="" class="cell-avatar">
+      <img src="{{ a.assessor.avatar_32|default:a.assessor.avatar }}" alt="" class="cell-avatar" style="{% pebble a.assessor.pk %}">
       {% else %}
-      <span class="cell-avatar-fallback">{{ a.assessor.display_name|initials }}</span>
+      <span class="cell-avatar-fallback" style="{% pebble a.assessor.pk %}">{{ a.assessor.display_name|initials }}</span>
       {% endif %}
       <span class="cell-stack">
         <span class="fw-semibold">{{ a.assessor.display_name }}</span>

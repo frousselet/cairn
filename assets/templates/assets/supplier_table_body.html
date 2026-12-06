@@ -22,9 +22,9 @@
     {% if supplier.owner %}
     <span class="cell-people cell-people--sm">
       {% if supplier.owner.avatar %}
-      <img src="{{ supplier.owner.avatar_32|default:supplier.owner.avatar }}" alt="" class="cell-avatar">
+      <img src="{{ supplier.owner.avatar_32|default:supplier.owner.avatar }}" alt="" class="cell-avatar" style="{% pebble supplier.owner.pk %}">
       {% else %}
-      <span class="cell-avatar-fallback">{{ supplier.owner.display_name|initials }}</span>
+      <span class="cell-avatar-fallback" style="{% pebble supplier.owner.pk %}">{{ supplier.owner.display_name|initials }}</span>
       {% endif %}
       <span class="cell-stack">
         <span class="fw-semibold">{{ supplier.owner.display_name }}</span>

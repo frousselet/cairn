@@ -14,9 +14,9 @@
     {% if review.facilitator %}
     <span class="cell-people cell-people--sm">
       {% if review.facilitator.avatar %}
-      <img src="{{ review.facilitator.avatar_32|default:review.facilitator.avatar }}" alt="" class="cell-avatar">
+      <img src="{{ review.facilitator.avatar_32|default:review.facilitator.avatar }}" alt="" class="cell-avatar" style="{% pebble review.facilitator.pk %}">
       {% else %}
-      <span class="cell-avatar-fallback">{{ review.facilitator.display_name|initials }}</span>
+      <span class="cell-avatar-fallback" style="{% pebble review.facilitator.pk %}">{{ review.facilitator.display_name|initials }}</span>
       {% endif %}
       <span class="cell-stack">
         <span class="fw-semibold">{{ review.facilitator.display_name }}</span>

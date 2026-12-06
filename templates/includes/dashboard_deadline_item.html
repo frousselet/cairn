@@ -1,4 +1,4 @@
-{% load i18n accounts_tags %}
+{% load i18n accounts_tags ui %}
 {# One deadline / event card inside the Upcoming deadlines widget. Expects `ev`. #}
 <a class="upcoming-item"{% if ev.url %} href="{{ ev.url }}"{% endif %} title="{{ ev.title }}">
   <span class="upcoming-item__head">
@@ -17,9 +17,9 @@
   {% if ev.responsible %}
   <span class="upcoming-item-person">
     {% if ev.responsible.avatar_32 or ev.responsible.avatar %}
-    <img src="{{ ev.responsible.avatar_32|default:ev.responsible.avatar }}" alt="" class="upcoming-item-avatar">
+    <img src="{{ ev.responsible.avatar_32|default:ev.responsible.avatar }}" alt="" class="upcoming-item-avatar" style="{% pebble ev.responsible.pk %}">
     {% else %}
-    <span class="upcoming-item-avatar upcoming-item-avatar--fallback">{{ ev.responsible.display_name|initials }}</span>
+    <span class="upcoming-item-avatar upcoming-item-avatar--fallback" style="{% pebble ev.responsible.pk %}">{{ ev.responsible.display_name|initials }}</span>
     {% endif %}
     <span class="upcoming-item-person-name">{{ ev.responsible.display_name }}</span>
   </span>

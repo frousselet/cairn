@@ -330,7 +330,7 @@
 
     <h3 class="sg-subtitle text-muted mt-3 mb-2">{% trans "Single-step completion meter" %}</h3>
     <div class="mform-meter">
-      <div class="mform-meter-track"><span class="mform-meter-fill" style="width:60%"></span></div>
+      <span class="gauge mform-meter-track" style="--gauge-mask:{% gauge_mask 'sg-form-meter' %}" aria-hidden="true"><span class="gauge__fill mform-meter-fill" style="width:60%"></span></span>
       <span class="mform-meter-text">3 / 5</span>
     </div>
 

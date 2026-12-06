@@ -25,9 +25,9 @@
     {% if r.risk_owner %}
     <span class="cell-people cell-people--sm">
       {% if r.risk_owner.avatar %}
-      <img src="{{ r.risk_owner.avatar_32|default:r.risk_owner.avatar }}" alt="" class="cell-avatar">
+      <img src="{{ r.risk_owner.avatar_32|default:r.risk_owner.avatar }}" alt="" class="cell-avatar" style="{% pebble r.risk_owner.pk %}">
       {% else %}
-      <span class="cell-avatar-fallback">{{ r.risk_owner.display_name|initials }}</span>
+      <span class="cell-avatar-fallback" style="{% pebble r.risk_owner.pk %}">{{ r.risk_owner.display_name|initials }}</span>
       {% endif %}
       <span class="cell-stack">
         <span class="fw-semibold">{{ r.risk_owner.display_name }}</span>

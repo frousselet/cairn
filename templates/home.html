@@ -420,15 +420,6 @@
   .sort-config-grip { color: var(--text-muted); flex-shrink: 0; }
   .sort-config-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-  /* ── Shared bar style used by framework / objective widgets ── */
-  .fw-bar .progress {
-    height: 10px;
-    border-radius: 5px;
-    background: var(--surface-subtle);
-    overflow: hidden;
-  }
-  .fw-bar .progress-bar { font-size: .625rem; font-weight: 600; }
-  .fw-bar .progress-bar + .progress-bar { border-left: 1.5px solid var(--surface-raised); }
   /* Not-applicable segment / legend swatch: a muted diagonal hatch so it reads
      as "out of scope" and stays distinct from the grey "Not assessed". */
   .seg-na {
@@ -475,9 +466,11 @@
      (it tints the unfilled part of real bars and the skeleton rows alike). */
   [data-progress-rows] { --skeleton-fill: rgba(0,0,0,.09); }
   [data-bs-theme="dark"] [data-progress-rows] { --skeleton-fill: rgba(255,255,255,.14); }
-  [data-progress-rows] .progress { background: var(--skeleton-fill); }
+  [data-progress-rows] .fw-bar__ph-gauge { background: var(--skeleton-fill); }
   /* Skeleton rows recede a touch so they read as "empty slots", not real content. */
   .fw-bar--placeholder { pointer-events: none; opacity: .85; }
+  .fw-bar__ph-gauge.is-mirrored { transform: scaleX(-1); }
+  .fw-bar__ph-gauge.is-mirrored-both { transform: scale(-1, -1); }
   .fw-bar--placeholder .ph-text {
     display: block; height: .5rem; border-radius: 4px;
     background: var(--skeleton-fill);
@@ -825,7 +818,9 @@
   // A skeleton row (grey text rects + light grey bar) used to fill the remaining
   // slots when a widget has fewer real rows than its tile shows, so the rows
   // always divide the tile height evenly (no big gaps).
-  function makePlaceholderRow() {
+  // Its bar is a mineral gauge : it takes the outline of a real gauge of the
+  // widget, mirrored (left to right, then upside down), so no two read alike.
+  function makePlaceholderRow(masks, index) {
     var row = document.createElement('div');
     row.className = 'fw-bar fw-bar--placeholder';
     row.setAttribute('aria-hidden', 'true');
@@ -834,7 +829,12 @@
         '<span class="ph-text ph-text--name"></span>' +
         '<span class="ph-text ph-text--value"></span>' +
       '</div>' +
-      '<div class="progress"></div>';
+      '<span class="gauge fw-bar__ph-gauge"></span>';
+    if (masks.length) {
+      var gauge = row.querySelector('.gauge');
+      gauge.style.setProperty('--gauge-mask', masks[index % masks.length]);
+      gauge.classList.add(Math.floor(index / masks.length) % 2 ? 'is-mirrored-both' : 'is-mirrored');
+    }
     return row;
   }
   function layoutProgressWidget(widget, container) {
@@ -865,7 +865,11 @@
     var shown = 0;
     ordered.forEach(function(r, i) { r.hidden = (i >= n); if (i < n) shown++; });
     // Fill the rest of the tile with skeleton placeholders.
-    for (var k = shown; k < n; k++) container.appendChild(makePlaceholderRow());
+    var masks = ordered.map(function(r) {
+      var g = r.querySelector('.gauge');
+      return g ? g.style.getPropertyValue('--gauge-mask') : '';
+    }).filter(Boolean);
+    for (var k = shown; k < n; k++) container.appendChild(makePlaceholderRow(masks, k - shown));
   }
 
   function fitWidget(widget) {

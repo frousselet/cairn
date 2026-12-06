@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n ui %}
 {% comment %}
 The modules of the sidebar, rendered from core.navigation.MENU by
 {% sidebar_menu %} : one line per module, its icon and its name, a button
@@ -7,18 +7,20 @@ every list of pages ships folded and the script after the sidebar opens the
 one holding the current page, so the open module is derived from the URL.
 `data-nav-paths` lists every URL an entry stands for (its views), which is how
 the entry is marked current on any of them and on their detail pages.
+Every line is a chip of stone (its own `rock` outline, core/minerals.py), and
+the current page carries a pebble on the guide line.
 Reference data and administration come last, after a separator.
 {% endcomment %}
 {% for section in nav_sections %}
 {% if section.key == separator_before %}<span class="sidebar-sep" role="presentation"></span>{% endif %}
 <div class="sidebar-module" data-section="{{ section.key }}">
-  <button type="button" class="sidebar-module__toggle" aria-controls="nav-{{ section.key }}" aria-expanded="false" data-tooltip="{{ section.label }}">
+  <button type="button" class="sidebar-module__toggle" aria-controls="nav-{{ section.key }}" aria-expanded="false" style="{% rock 'nav:'|add:section.key %}" data-tooltip="{{ section.label }}">
     <i class="bi bi-{{ section.icon }}" aria-hidden="true"></i><span class="sidebar-label">{{ section.label }}</span><i class="bi bi-chevron-down sidebar-module__chevron" aria-hidden="true"></i>
   </button>
   <div class="sidebar-group" id="nav-{{ section.key }}" role="group" aria-label="{{ section.label }}" hidden>
     <div class="sidebar-group__pages">
       {% for item in section.items %}
-      <a href="{{ item.url }}" class="sidebar-link sidebar-sub" data-nav-paths="{{ item.paths }}">{{ item.label }}</a>
+      <a href="{{ item.url }}" class="sidebar-link sidebar-sub" data-nav-paths="{{ item.paths }}" style="{% rock 'nav:'|add:item.url %}"><span class="sidebar-sub__mark" style="{% pebble 'nav:'|add:item.url %}" aria-hidden="true"></span>{{ item.label }}</a>
       {% endfor %}
     </div>
   </div>

@@ -22,9 +22,9 @@
           {% if r.risk_owner %}
           <span class="priority-risks__person">
             {% if r.risk_owner.avatar_32 or r.risk_owner.avatar %}
-            <img src="{{ r.risk_owner.avatar_32|default:r.risk_owner.avatar }}" alt="" class="priority-risks__avatar">
+            <img src="{{ r.risk_owner.avatar_32|default:r.risk_owner.avatar }}" alt="" class="priority-risks__avatar" style="{% pebble r.risk_owner.pk %}">
             {% else %}
-            <span class="priority-risks__avatar priority-risks__avatar--fallback">{{ r.risk_owner.display_name|initials }}</span>
+            <span class="priority-risks__avatar priority-risks__avatar--fallback" style="{% pebble r.risk_owner.pk %}">{{ r.risk_owner.display_name|initials }}</span>
             {% endif %}
             <span class="priority-risks__person-name">{{ r.risk_owner.display_name }}</span>
           </span>

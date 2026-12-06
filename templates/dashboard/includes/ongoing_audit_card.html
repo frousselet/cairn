@@ -1,4 +1,4 @@
-{% load i18n accounts_tags scope_tags %}
+{% load i18n accounts_tags scope_tags ui %}
 {# One ongoing-audit card. Expects `item` = {audit, time_progress, days_left, status_tone}. Shared by the Ongoing audits widget and the Summary widget; styles in ongoing_audit_styles.html. #}
 <li>
   <a href="{% url 'compliance:assessment-detail' item.audit.pk %}" class="ongoing-audits__item"
@@ -17,15 +17,15 @@
     {% with who=item.audit.assessor %}
     <span class="ongoing-audits__person">
       {% if who.avatar_32 or who.avatar %}
-      <img src="{{ who.avatar_32|default:who.avatar }}" alt="" class="ongoing-audits__avatar">
+      <img src="{{ who.avatar_32|default:who.avatar }}" alt="" class="ongoing-audits__avatar" style="{% pebble who.pk %}">
       {% else %}
-      <span class="ongoing-audits__avatar ongoing-audits__avatar--fallback">{{ who.display_name|initials }}</span>
+      <span class="ongoing-audits__avatar ongoing-audits__avatar--fallback" style="{% pebble who.pk %}">{{ who.display_name|initials }}</span>
       {% endif %}
       <span class="ongoing-audits__person-name">{{ who.display_name }}</span>
     </span>
     {% endwith %}
     <span class="ongoing-audits__progress">
-      <span class="ongoing-audits__bar"><span style="width:{{ item.time_progress }}%"></span></span>
+      <span class="ongoing-audits__bar">{% gauge item.time_progress key=item.audit.pk %}</span>
       <span class="ongoing-audits__left">{% blocktrans count days=item.days_left %}{{ days }} day left{% plural %}{{ days }} days left{% endblocktrans %}</span>
     </span>
   </a>

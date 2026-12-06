@@ -4,9 +4,9 @@
   <td data-col="user">
     <span class="cell-people cell-people--sm">
       {% if t.user.avatar %}
-      <img src="{{ t.user.avatar_32|default:t.user.avatar }}" alt="" class="cell-avatar">
+      <img src="{{ t.user.avatar_32|default:t.user.avatar }}" alt="" class="cell-avatar" style="{% pebble t.user.pk %}">
       {% else %}
-      <span class="cell-avatar-fallback">{{ t.user.display_name|initials }}</span>
+      <span class="cell-avatar-fallback" style="{% pebble t.user.pk %}">{{ t.user.display_name|initials }}</span>
       {% endif %}
       <span class="cell-stack">
         <span class="fw-semibold">{{ t.user.display_name }}</span>

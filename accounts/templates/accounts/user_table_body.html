@@ -5,9 +5,9 @@
   <td data-col="name">
     <a href="{% url 'accounts:user-detail' u.pk %}" class="cell-people">
       {% if u.avatar %}
-      <img src="{{ u.avatar_64|default:u.avatar }}" alt="" class="cell-avatar">
+      <img src="{{ u.avatar_64|default:u.avatar }}" alt="" class="cell-avatar" style="{% pebble u.pk %}">
       {% else %}
-      <span class="cell-avatar-fallback">{{ u.display_name|initials }}</span>
+      <span class="cell-avatar-fallback" style="{% pebble u.pk %}">{{ u.display_name|initials }}</span>
       {% endif %}
       <span class="cell-stack">
         <span class="cell-link">{{ u.display_name }}</span>

@@ -482,6 +482,7 @@ GAUGE_TONES = {
     "warning": "var(--warning)",
     "danger": "var(--danger)",
     "secondary": "var(--hatch)",
+    "neutral": "var(--text-muted)",
 }
 
 

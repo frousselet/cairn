@@ -1,4 +1,4 @@
-{% load i18n accounts_tags %}
+{% load i18n accounts_tags ui %}
 {% comment %}
 One card of the Tasks board. `data-card` pairs it with its summary under the
 board (kanban.html) : a first click selects the card, the next one opens it.
@@ -11,7 +11,7 @@ board (kanban.html) : a first click selects the card, the next one opens it.
   <p class="kanban-card-title">{{ card.title }}</p>
   <div class="kanban-card-meta">
     <span class="badge-dot {{ card.badge_variant|default:'secondary' }}">{{ card.status_label }}</span>
-    {% if card.owner %}<span class="kanban-avatar" role="img" aria-label="{% blocktrans with name=card.owner %}Owner : {{ name }}{% endblocktrans %}">{{ card.owner|initials }}</span>{% endif %}
+    {% if card.owner %}<span class="kanban-avatar" style="{% pebble card.owner %}" role="img" aria-label="{% blocktrans with name=card.owner %}Owner : {{ name }}{% endblocktrans %}">{{ card.owner|initials }}</span>{% endif %}
   </div>
   {% if card.progress is not None or card.due_date %}
   <div class="kanban-card-foot">

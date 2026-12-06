@@ -310,9 +310,9 @@
     {% endif %}
 
     <nav class="sidebar-nav" aria-label="{% trans 'Main navigation' %}">
-      <a href="{% url 'home' %}" class="sidebar-link sidebar-everyday" data-tooltip="{% trans 'Dashboard' %}"><i class="bi bi-speedometer2" aria-hidden="true"></i><span class="sidebar-label">{% trans "Dashboard" %}</span></a>
-      <a href="{% url 'calendar' %}" class="sidebar-link sidebar-everyday" data-tooltip="{% trans 'Calendar' %}"><i class="bi bi-calendar3" aria-hidden="true"></i><span class="sidebar-label">{% trans "Calendar" %}</span></a>
-      <a href="{% url 'kanban' %}" class="sidebar-link sidebar-everyday" data-tooltip="{% trans 'Tasks' %}"><i class="bi bi-kanban" aria-hidden="true"></i><span class="sidebar-label">{% trans "Tasks" %}</span></a>
+      <a href="{% url 'home' %}" class="sidebar-link sidebar-everyday" style="{% rock 'nav:home' %}" data-tooltip="{% trans 'Dashboard' %}"><i class="bi bi-speedometer2" aria-hidden="true"></i><span class="sidebar-label">{% trans "Dashboard" %}</span></a>
+      <a href="{% url 'calendar' %}" class="sidebar-link sidebar-everyday" style="{% rock 'nav:calendar' %}" data-tooltip="{% trans 'Calendar' %}"><i class="bi bi-calendar3" aria-hidden="true"></i><span class="sidebar-label">{% trans "Calendar" %}</span></a>
+      <a href="{% url 'kanban' %}" class="sidebar-link sidebar-everyday" style="{% rock 'nav:kanban' %}" data-tooltip="{% trans 'Tasks' %}"><i class="bi bi-kanban" aria-hidden="true"></i><span class="sidebar-label">{% trans "Tasks" %}</span></a>
       {# ── Modules : rendered from core.navigation.MENU ── #}
       <span class="sidebar-sep" role="presentation"></span>
       {% sidebar_menu %}

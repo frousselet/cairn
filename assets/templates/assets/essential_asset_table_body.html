@@ -12,9 +12,9 @@
     {% if asset.owner %}
     <span class="cell-people cell-people--sm">
       {% if asset.owner.avatar %}
-      <img src="{{ asset.owner.avatar_32|default:asset.owner.avatar }}" alt="" class="cell-avatar">
+      <img src="{{ asset.owner.avatar_32|default:asset.owner.avatar }}" alt="" class="cell-avatar" style="{% pebble asset.owner.pk %}">
       {% else %}
-      <span class="cell-avatar-fallback">{{ asset.owner.display_name|initials }}</span>
+      <span class="cell-avatar-fallback" style="{% pebble asset.owner.pk %}">{{ asset.owner.display_name|initials }}</span>
       {% endif %}
       <span class="cell-stack">
         <span class="fw-semibold">{{ asset.owner.display_name }}</span>
