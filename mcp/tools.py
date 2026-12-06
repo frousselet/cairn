@@ -1848,6 +1848,7 @@ Ref prefix: ACTPL
 
 ## Special compliance tools
 - get_framework_compliance_summary(framework_id) - returns per-section compliance stats
+- get_overall_compliance_trend(days=30) - overall compliance on each recorded day (daily snapshots)
 - generate_soa_report(framework_id, title) - Statement of Applicability PDF
 - generate_audit_report(assessment_id, title) - Audit report PDF
 - list_reports / delete_report(id) - manage generated reports
@@ -4785,6 +4786,50 @@ def _register_compliance_tools(server):
         "Get compliance summary for a framework, including section-level compliance and status distribution",
         _id_schema(),
         framework_compliance_summary,
+    )
+
+    @require_perm("compliance.framework.read")
+    def overall_compliance_trend_tool(user, arguments):
+        from compliance.services import (
+            TREND_DAYS,
+            active_frameworks_for_scoring,
+            overall_compliance_rate,
+            overall_compliance_trend,
+        )
+
+        try:
+            days = int(arguments.get("days", TREND_DAYS))
+        except (TypeError, ValueError):
+            raise InvalidParamsError("days must be an integer.")
+        days = max(2, min(366, days))
+        reached = _reach(user, Framework)
+        points = overall_compliance_trend(list(active_frameworks_for_scoring(reached)), days=days)
+        return {
+            "days": days,
+            "current": overall_compliance_rate(reached),
+            "points": [
+                {"date": p["date"].isoformat(), "value": p["value"], "frameworks": p["frameworks"]}
+                for p in points
+            ],
+        }
+
+    server.register_tool(
+        "get_overall_compliance_trend",
+        "Get the overall compliance (average of the active frameworks the user reaches) on each recorded "
+        "day of the last N days, oldest first. Points come from the daily compliance snapshots : a day "
+        "with no snapshot has no point. Same series as GET /api/v1/compliance/frameworks/overall-trend/.",
+        {
+            "type": "object",
+            "properties": {
+                "days": {
+                    "type": "integer",
+                    "description": "Length of the window in days, 2 to 366 (default 30).",
+                    "minimum": 2,
+                    "maximum": 366,
+                },
+            },
+        },
+        overall_compliance_trend_tool,
     )
 
     sec_fields = ["id", "reference", "name", "description", "order", "compliance_level",

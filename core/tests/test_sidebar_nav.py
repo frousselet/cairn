@@ -66,7 +66,7 @@ class TestSidebarStructure:
         """A click on a module unfolds its pages without leaving the page : a button, never a link."""
         menu = visible_menu(UserFactory(is_superuser=True))
         toggles = re.findall(
-            r'<div class="sidebar-module" data-section="([a-z]+)">\s*<button type="button" class="sidebar-module__toggle"'
+            r'<div class="sidebar-module" data-section="([a-z]+)" data-counts-url="[^"]+">\s*<button type="button" class="sidebar-module__toggle"'
             r' aria-controls="nav-\1" aria-expanded="false"[^>]*>\s*<i class="bi bi-([a-z0-9-]+)" aria-hidden="true"></i>'
             r'<span class="sidebar-label">([^<]+)</span>',
             _sidebar_html(),

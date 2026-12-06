@@ -11,7 +11,7 @@ from mcp.views import OAuthAuthorizeView, oauth_authorization_server_metadata
 
 from .views import (
     CalendarEventsView, CalendarSubscribeView, CalendarUpcomingView,
-    CalendarView, ChangelogDismissView, DashboardAskCairnBriefingView,
+    CalendarView, ChangelogDismissView, NavCountsView, ScopeFocusView, DashboardAskCairnBriefingView,
     DashboardIndicatorsPartialView,
     DashboardIndicatorWidgetPartialView,
     DashboardLayoutSaveView, DashboardModuleCompletenessPartialView, FirstStepsVisibilityView, GeneralDashboardView, GlobalSearchView, GlossaryView,
@@ -37,6 +37,8 @@ urlpatterns = [
     path("dashboard/first-steps/", FirstStepsVisibilityView.as_view(), name="dashboard-first-steps"),
     path("dashboard/section-toggle/", SectionCollapseToggleView.as_view(), name="dashboard-section-toggle"),
     path("dashboard/layout/", DashboardLayoutSaveView.as_view(), name="dashboard-layout-save"),
+    path("scope-focus/", ScopeFocusView.as_view(), name="scope-focus"),
+    path("nav/counts/<slug:key>/", NavCountsView.as_view(), name="nav-counts"),
     path("update-check/", UpdateCheckView.as_view(), name="update-check"),
     path("calendar/", CalendarView.as_view(), name="calendar"),
     path("kanban/", KanbanBoardView.as_view(), name="kanban"),

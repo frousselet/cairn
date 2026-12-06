@@ -109,3 +109,27 @@ Consequences:
 
 The `Statement of Applicability` (SoA) reflects these values directly, since
 `is_applicable` remains a stored field.
+
+## Compliance snapshots and the overall trend
+
+`FrameworkComplianceSnapshot` keeps the compliance of one framework on one day
+(`framework`, `day`, `compliance` 0-100, `requirement_count`, unique per
+framework and day). The compliance of a framework is computed from the
+assessments as they stand, so its past cannot be read back from them : the
+snapshot is what makes a trend honest. It is a technical record, computed and
+never edited, without lifecycle or history, filed under the scopes of its
+framework (`scope_parent_lookup = "framework__scopes"`).
+
+- Written by the daily `compliance_snapshot` command (every active, reportable
+  framework; `--dry-run` records nothing) and, for the frameworks it scores, by
+  the first dashboard opened each day. The last value of a day replaces the
+  earlier one.
+- The overall compliance of a day is the average of the snapshots of that day
+  over the frameworks the reader reaches. A day with no snapshot has no point :
+  nothing is interpolated.
+- The *Overall compliance* widget shows the last 30 days (a sparkline and the
+  movement since the oldest point) once two days are recorded.
+- `GET /api/v1/compliance/frameworks/overall-trend/?days=30` (2 to 366) and the
+  `get_overall_compliance_trend` MCP tool return the same series
+  (`{days, current, points: [{date, value, frameworks}]}`), within the caller's
+  scopes, under `compliance.framework.read`.

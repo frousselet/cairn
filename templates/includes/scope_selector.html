@@ -1,0 +1,30 @@
+{% load i18n ui %}
+{% comment %}
+The scope the interface is focused on, at the top of the sidebar, rendered by
+{% scope_selector %} for a user who reaches more than one scope. Each choice
+is a button of one plain form : the focus works without scripts. The form is
+not boosted (the whole page, sidebar included, is rendered again), and the
+script of the sidebar points `next` at the page shown when it is sent. Folded into
+the rail, the selector keeps its icon and its tooltip.
+{% endcomment %}
+{% if scopes %}
+<div class="sidebar-scope dropdown">
+  <button type="button" class="sidebar-scope__toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" style="{% rock 'nav:scope' %}" data-tooltip="{% if focused %}{{ focused.name }}{% else %}{% trans 'All scopes' %}{% endif %}">
+    <i class="bi {% if focused.icon %}{{ focused.icon }}{% else %}bi-building{% endif %}" aria-hidden="true"></i>
+    <span class="sidebar-scope__text sidebar-label">
+      <span class="sidebar-scope__eyebrow">{% trans "Scope" %}</span>
+      <span class="sidebar-scope__name">{% if focused %}{{ focused.name }}{% else %}{% trans "All scopes" %}{% endif %}</span>
+    </span>
+    <i class="bi bi-chevron-expand sidebar-scope__chevron sidebar-label" aria-hidden="true"></i>
+  </button>
+  <form method="post" action="{% url 'scope-focus' %}" class="dropdown-menu sidebar-scope__menu" hx-boost="false">
+    <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+    <input type="hidden" name="next" value="{{ next }}">
+    <button type="submit" name="scope" value="" class="dropdown-item{% if not focused %} active{% endif %}"{% if not focused %} aria-current="true"{% endif %}><i class="bi bi-buildings" aria-hidden="true"></i>{% trans "All scopes" %}</button>
+    <div class="dropdown-divider" role="presentation"></div>
+    {% for scope in scopes %}
+    <button type="submit" name="scope" value="{{ scope.pk }}" data-depth="{{ scope.tree_depth }}" class="dropdown-item{% if scope.pk == focused.pk %} active{% endif %}"{% if scope.pk == focused.pk %} aria-current="true"{% endif %}><i class="bi {% if scope.icon %}{{ scope.icon }}{% else %}bi-building{% endif %}" aria-hidden="true"></i>{{ scope.name }}</button>
+    {% endfor %}
+  </form>
+</div>
+{% endif %}

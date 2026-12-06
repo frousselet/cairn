@@ -41,7 +41,7 @@ the image carries. See the [installation guide](docs/technical/installation.md).
 | **Training** | Training courses with their validity, the competencies each role or group must hold, training campaigns completed by the trainer, by the person or by a CSV import, and a competency matrix of who is up to date |
 | **Business continuity** | Impact analyses with recovery objectives (MTD, RTO, RPO), continuity plans with recovery steps checked against those objectives, exercises, and plan activations with their log |
 | **Trust Center** | A public, curated page for your security posture, optionally on its own domain |
-| **Steering** | A configurable widget dashboard, a unified tasks board, management reviews, and PDF / DOCX / PPTX / XLSX reports |
+| **Steering** | A configurable widget dashboard with the 30-day trend of the overall compliance, a sidebar that narrows every list to one scope and counts what each page holds, a unified tasks board, management reviews, and PDF / DOCX / PPTX / XLSX reports |
 
 ## What makes it different
 

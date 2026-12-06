@@ -9,6 +9,7 @@ from .mapping import RequirementMapping
 from .action_plan import ComplianceActionPlan
 from .action_plan_comment import ActionPlanComment
 from .action_plan_transition import ActionPlanTransition
+from .compliance_snapshot import FrameworkComplianceSnapshot
 
 __all__ = [
     "Framework",
@@ -22,4 +23,5 @@ __all__ = [
     "ComplianceActionPlan",
     "ActionPlanComment",
     "ActionPlanTransition",
+    "FrameworkComplianceSnapshot",
 ]
