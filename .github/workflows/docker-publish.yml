@@ -4,6 +4,14 @@ on:
   push:
     tags:
       - "v*"
+  # Called by release.yml, whose tag (made with GITHUB_TOKEN) starts no
+  # workflow of its own.
+  workflow_call:
+    inputs:
+      tag:
+        description: Version tag to build, such as v0.39.0
+        type: string
+        required: true
 
 jobs:
   docker:
@@ -13,6 +21,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.ref }}
 
       - uses: docker/setup-buildx-action@v4
 
@@ -26,9 +36,9 @@ jobs:
         with:
           images: frousselet/cairn
           tags: |
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
-            type=semver,pattern={{major}}
+            type=semver,pattern={{version}},value=${{ inputs.tag || github.ref_name }}
+            type=semver,pattern={{major}}.{{minor}},value=${{ inputs.tag || github.ref_name }}
+            type=semver,pattern={{major}},value=${{ inputs.tag || github.ref_name }}
             type=raw,value=latest
 
       - name: Write version.txt

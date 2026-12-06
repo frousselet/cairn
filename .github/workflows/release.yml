@@ -1,0 +1,89 @@
+name: Release
+
+# Publishes a version once its CHANGELOG promotion is on main and the tests of
+# that commit are green : the first `## [x.y.z] - YYYY-MM-DD` heading of
+# CHANGELOG.md becomes the tag `vx.y.z` and its GitHub release, then the image
+# and the wiki are published. Nothing happens while that tag already exists,
+# so every other green run of main is a no-op.
+#
+# A tag created with GITHUB_TOKEN starts no workflow of its own : the image and
+# the wiki are therefore called from here, as reusable workflows, rather than
+# left to the `push: tags` triggers (which still serve a tag pushed by hand).
+
+on:
+  workflow_run:
+    workflows: [Tests]
+    types: [completed]
+    branches: [main]
+  # Manual run from main : "Run workflow" in the Actions tab, for instance after
+  # re-running a failed image or wiki job by hand is not enough.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Tag and GitHub release
+    runs-on: ubuntu-latest
+    if: >-
+      github.event_name == 'workflow_dispatch'
+      || (github.event.workflow_run.conclusion == 'success'
+          && github.event.workflow_run.event == 'push')
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.publish.outputs.tag }}
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 0
+
+      - name: Read the latest version of the changelog
+        id: changelog
+        run: python scripts/release_notes.py CHANGELOG.md "${RUNNER_TEMP}/notes.md" >> "${GITHUB_OUTPUT}"
+
+      - name: Create the tag and the release
+        id: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.changelog.outputs.tag }}
+          TARGET: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          set -euo pipefail
+          if git ls-remote --exit-code --tags origin "refs/tags/${TAG}" > /dev/null; then
+            echo "${TAG} is already tagged; nothing to release."
+            exit 0
+          fi
+          gh release create "${TAG}" --target "${TARGET}" --title "${TAG}" \
+            --notes-file "${RUNNER_TEMP}/notes.md"
+          echo "Released ${TAG} on ${TARGET}."
+          echo "tag=${TAG}" >> "${GITHUB_OUTPUT}"
+
+  image:
+    name: Docker image
+    needs: release
+    if: needs.release.outputs.tag != ''
+    permissions:
+      contents: read
+    uses: ./.github/workflows/docker-publish.yml
+    with:
+      tag: ${{ needs.release.outputs.tag }}
+    secrets: inherit
+
+  wiki:
+    name: Wiki
+    needs: release
+    if: needs.release.outputs.tag != ''
+    permissions:
+      contents: read
+    uses: ./.github/workflows/docs.yml
+    with:
+      tag: ${{ needs.release.outputs.tag }}
+    secrets: inherit
