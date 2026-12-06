@@ -129,10 +129,10 @@ margin all around.
 ## Colors
 
 The **Ardoise** palette : a single identity colour (balise blue), slate
-neutrals (a blue-tinted grey) for everything else, and four semantic colours
-**reserved for status only**. The neutrals go from the ground of the
-application to the page; pure white is kept for the cards, so what can be
-handled stands out.
+neutrals (a blue-tinted grey) for the surfaces and the text, and four semantic
+colours **reserved for status only**. The ground of the application (the
+sidebar and the page) is neutral : white in the light theme, a very dark grey
+in the dark one. A card on it is told apart by its border.
 
 ### Identity palette
 
@@ -153,9 +153,9 @@ handled stands out.
 
 | Token | Hex | Usage |
 | --- | --- | --- |
-| `--bg-app` | `#E6E9EF` | Ground of the application : the sidebar. |
-| `--surface-panel` | `#E6E9EF` | Panels drawn on the ground. |
-| `--bg-page` | `#F3F5F8` | The page. |
+| `--bg-app` | `#FFFFFF` | Ground of the application : the sidebar. |
+| `--surface-panel` | `#FFFFFF` | Panels drawn on the ground. |
+| `--bg-page` | `#FFFFFF` | The page. |
 | `--surface-well` | `#EAEDF2` | A well : kanban column, inset zone, the current step of a lifecycle. |
 | `--surface` / `--surface-raised` | `#FFFFFF` | Cards, modals, drawer, dropdowns, kanban cards, the current entry of the sidebar. |
 | `--surface-muted` | `#F3F5F8` | Table row hover, secondary zone background. |
@@ -218,14 +218,14 @@ contrast : a dot, a bar or an icon tile reads at 3:1, a word needs 4.5:1.
 
 ### Dark mode (night slate)
 
-Dark mode flips automatically via `[data-bs-theme="dark"]`. The rule: a deep
-blue-grey, never true black (#000), off-white text never pure white. The
-surfaces lighten toward the front, as they do in the light theme.
+Dark mode flips automatically via `[data-bs-theme="dark"]`. The rule: the
+ground is a neutral very dark grey, never true black (#000), off-white text
+never pure white. The surfaces on it keep the night slate and lighten toward
+the front.
 
 | Token | Hex |
 | --- | --- |
-| `--bg-app` / `--surface-panel` | `#0F131A` |
-| `--bg-page` | `#141922` |
+| `--bg-app` / `--surface-panel` / `--bg-page` | `#131313` |
 | `--surface-well` / `--surface-muted` | `#181E28` |
 | `--surface` | `#1C222D` |
 | `--surface-raised` | `#222936` |
@@ -240,10 +240,10 @@ surfaces lighten toward the front, as they do in the light theme.
 
 | Combination | Ratio | Compliance |
 | --- | --- | --- |
-| `text-primary #161B26` on `bg-page #F3F5F8` | 15.8:1 | AAA |
+| `text-primary #161B26` on `bg-page #FFFFFF` | 17.2:1 | AAA |
 | `text-secondary #444C5C` on `surface #FFFFFF` | 8.6:1 | AAA |
 | `text-muted #576072` on `surface #FFFFFF` | 6.3:1 | AA |
-| `text-muted #576072` on `bg-app #E6E9EF` | 5.2:1 | AA |
+| `text-muted #576072` on `surface-well #EAEDF2` | 5.4:1 | AA |
 | `text-muted #576072` on `surface-subtle #DDE2EA` | 4.9:1 | AA |
 | `accent #2340A8` on `surface #FFFFFF` | 8.9:1 | AAA |
 | `#FFFFFF` on `accent #2340A8` (primary button) | 8.9:1 | AAA |
@@ -462,20 +462,24 @@ live on the `/styleguide` page (visit after login).
 
 The shell has one column, declared once in `core.navigation.MENU` :
 
-- **The sidebar** (`--sidebar-w`, 248 px, on `--bg-app`) : the brand and the
-  fold button, the search (`Ctrl K`), the everyday entries (Dashboard,
-  Calendar, Tasks), a separator, then one line per module, its Bootstrap icon
-  and its name, and at its foot the account and the notifications. Reference
-  data and administration come last, after a second separator.
-- **The current module** opens its pages beneath it, indented; the current
-  page takes `--accent-soft` with `--accent-text`. The current entry of the
-  first level takes the white card (`--surface`, `--shadow-sm`). The pages are
-  derived from the URL : nothing is stored per user. A module link leads to
-  the module's first page.
+- **The sidebar** (`--sidebar-w`, 248 px, on `--bg-app`, a hairline from the
+  page) : the brand and the fold button, the search (`Ctrl K`, on
+  `--surface-muted`), the everyday entries (Dashboard, Calendar, Tasks), a
+  separator, then one line per module, its Bootstrap icon, its name and a
+  chevron, and at its foot the account and the notifications. Reference data
+  and administration come last, after a second separator.
+- **A module folds and unfolds its pages** : its line is a button; a click
+  slides its pages open beneath it without leaving the page, and folds the
+  module that was open (one at a time). The module holding the current page
+  opens on every navigation and keeps its icon in `--accent-text`; nothing is
+  stored per user. The pages sit on a guide line under the module's icon;
+  the current page takes `--accent-soft` with `--accent-text` and a 2 px
+  `--accent` mark on the guide line. A hover takes `--surface-muted`.
 - **Folded** (`--sidebar-collapsed-w`, 84 px) : a rail of icons. An icon's
   name shows beside it on hover and on keyboard focus, and the icon carries it
-  as its accessible name. The button reads *Fold the menu* / *Unfold the
-  menu*, and the device remembers the choice.
+  as its accessible name; the current module takes `--accent-soft`. A click
+  on a module unfolds the sidebar on its pages. The button reads *Fold the
+  menu* / *Unfold the menu*, and the device remembers the choice.
 - **Account and notifications** open as cards beside the foot of the sidebar
   (`--surface-raised`, `--radius-lg`, `--shadow-lg`).
 - **Phone and tablet** (under 992 px) : a top bar holds the brand, the search

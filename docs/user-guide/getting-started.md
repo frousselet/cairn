@@ -45,7 +45,7 @@ Every screen has the same two parts.
 three everyday links, then one line per module with its icon and its name
 (Governance, Assets and suppliers, Risk management, Compliance, Incidents,
 Reference data, and Administration for those who have it), and at its foot
-your account and your notifications. The pages of the module you are in open
+your account and your notifications. A click on a module opens its pages
 beneath its name. You only see the pages you can open.
 
 **The page** itself. Lists on the left of a detail page, metadata on the right :

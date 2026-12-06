@@ -387,12 +387,14 @@
   <script nonce="{% csp_nonce %}">
   /* The sidebar.
    *
-   * One level : an icon and a name per module. The module holding the
-   * current page opens its pages beneath it : derived from the URL, nothing
-   * is stored per user. The fold button turns the sidebar into a rail of
-   * icons, and the choice is remembered on the device (localStorage
-   * 'sidebar-collapsed'); folded, a name shows beside its icon on hover and
-   * on keyboard focus.
+   * One line per module, its icon and its name : a click folds or unfolds
+   * its pages beneath it, without leaving the page. One module is open at a
+   * time (opening one folds the other), and the module holding the current
+   * page opens on every navigation : derived from the URL, nothing is stored
+   * per user. The fold button turns the sidebar into a rail of icons, and the
+   * choice is remembered on the device (localStorage 'sidebar-collapsed');
+   * folded, a name shows beside its icon on hover and on keyboard focus, and
+   * a click on a module unfolds the sidebar on its pages.
    *
    * This runs right after the sidebar markup rather than with the rest of the
    * page scripts, so the sidebar is never painted in the wrong state, and
@@ -430,16 +432,68 @@
       foldBtn.setAttribute('aria-expanded', folded ? 'false' : 'true');
       foldBtn.setAttribute('aria-label', foldBtn.getAttribute(folded ? 'data-label-unfold' : 'data-label-fold'));
     }
+    function setFolded(value) {
+      root.classList.toggle('sidebar-collapsed', value);
+      try { localStorage.setItem('sidebar-collapsed', value ? '1' : ''); } catch(e) {}
+      hideTip();
+      syncFold();
+    }
     if (foldBtn) {
       foldBtn.addEventListener('click', function() {
-        var value = !root.classList.contains('sidebar-collapsed');
-        root.classList.toggle('sidebar-collapsed', value);
-        try { localStorage.setItem('sidebar-collapsed', value ? '1' : ''); } catch(e) {}
-        hideTip();
-        syncFold();
+        setFolded(!root.classList.contains('sidebar-collapsed'));
       });
     }
 
+    /* Fold and unfold the pages of a module. The list slides open (its row
+     * grows from 0fr to 1fr); folded, it is hidden, so its links leave the
+     * keyboard order. */
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    function setOpen(module, on, animate) {
+      var group = module.querySelector('.sidebar-group');
+      var toggle = module.querySelector('.sidebar-module__toggle');
+      if (!group || !toggle) return;
+      toggle.setAttribute('aria-expanded', on ? 'true' : 'false');
+      module.classList.toggle('is-open', on);
+      if (!animate || reduced.matches) {
+        group.hidden = !on;
+        group.classList.toggle('is-open', on);
+        return;
+      }
+      if (on) {
+        group.hidden = false;
+        void group.offsetHeight;  /* start the slide from the folded state */
+        group.classList.add('is-open');
+      } else {
+        group.classList.remove('is-open');
+        group.addEventListener('transitionend', function done(e) {
+          if (e.target !== group) return;
+          group.removeEventListener('transitionend', done);
+          if (!module.classList.contains('is-open')) group.hidden = true;
+        });
+      }
+    }
+    function openOnly(module, animate) {
+      document.querySelectorAll('.sidebar-module').forEach(function(item) {
+        var on = item === module;
+        if (on !== item.classList.contains('is-open')) setOpen(item, on, animate);
+      });
+    }
+    var nav = document.querySelector('.sidebar-nav');
+    if (nav) {
+      nav.addEventListener('click', function(e) {
+        var toggle = e.target instanceof Element && e.target.closest('.sidebar-module__toggle');
+        if (!toggle) return;
+        var module = toggle.closest('.sidebar-module');
+        if (collapsed()) {
+          setFolded(false);
+          openOnly(module, false);
+          return;
+        }
+        openOnly(module.classList.contains('is-open') ? null : module, true);
+      });
+    }
+
+    var initial = true;
     function syncActive() {
       var path = location.pathname;
       var links = document.querySelectorAll('.sidebar .sidebar-link[data-nav-paths], .sidebar .sidebar-everyday');
@@ -457,16 +511,12 @@
           link.removeAttribute('aria-current');
         }
       });
-      /* The module holding the current page opens its pages. */
+      /* The module holding the current page is marked, and opens. */
       var module = current && current.closest('.sidebar-module');
       document.querySelectorAll('.sidebar-module').forEach(function(item) {
-        var on = item === module;
-        item.classList.toggle('is-current', on);
-        var group = item.querySelector('.sidebar-group');
-        if (group) group.hidden = !on;
-        var link = item.querySelector('.sidebar-module__link');
-        if (link) link.setAttribute('aria-expanded', on ? 'true' : 'false');
+        item.classList.toggle('is-current', item === module);
       });
+      if (module) openOnly(module, !initial);
     }
 
     /* A partial swap (a sorted table, a filter) keeps the page : only a new
@@ -478,6 +528,7 @@
       syncActive();
     }
     syncActive();
+    initial = false;
     syncFold();
     document.body.addEventListener('htmx:afterSettle', syncOnNavigation);
     document.body.addEventListener('htmx:historyRestore', syncOnNavigation);

@@ -19,14 +19,16 @@ module with nothing for you is not shown at all.
 | **Reference data** | What the registers draw on, set up once and rarely opened : asset groups, supplier types, risk criteria, threats, vulnerabilities, requirement mappings, reporting authorities, obligation templates |
 | **Administration** | Company, users, groups, permissions, tags, lifecycles, calendar subscriptions, Trust Center, Ask Cairn, the access and action logs |
 
-The pages of **the module you are in** open beneath its name, indented, and
-the page itself stays marked while you are on one of its records. A click on
-another module opens its first page. Reference data and administration come
-last, after a separator.
+A click on a module opens its pages beneath its name, without leaving the
+page you are on, and folds the module that was open : one module is open at a
+time. The module of the page you are on opens by itself, and its page stays
+marked while you are on one of its records. Reference data and
+administration come last, after a separator.
 
 The button beside the name Cairn folds the sidebar into a rail of icons,
 leaving more room to the page; hover an icon, or reach it with `Tab`, and its
-name shows beside it. The device remembers the choice.
+name shows beside it, and a click on a module opens the sidebar on its pages.
+The device remembers the choice.
 
 On a phone or a tablet, a bar at the top of the screen holds the search and
 the menu button, which opens the sidebar.

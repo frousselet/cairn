@@ -105,11 +105,11 @@
   --shadow-lg: 0 12px 28px rgba(22,27,38,.09), 0 4px 8px rgba(22,27,38,.04);
   --shadow-xl: 0 24px 56px rgba(22,27,38,.11), 0 8px 16px rgba(22,27,38,.05);
   --shadow-glow: 0 0 0 3px rgba(99,102,241,.15);
-  /* Surfaces, from the back to the front : the application ground (the
-   * sidebar), the panel, the page, a well (kanban column, inset
-   * zone), and the white card on top. */
-  --bg-app: var(--color-slate-200);
-  --surface-panel: var(--color-slate-200);
+  /* Surfaces. The ground of the application (the sidebar, the page) is a
+   * neutral white; a card on it is told apart by its border. A well (kanban
+   * column, inset zone) and a subtle fill keep a slate tint. */
+  --bg-app: #FFFFFF;
+  --surface-panel: #FFFFFF;
   --surface-well: var(--color-slate-150);
   --surface: #FFFFFF;
   --surface-raised: #FFFFFF;
@@ -119,7 +119,7 @@
   /* Near-opaque glass for floating dialogs: keeps a hint of frosting
    * while guaranteeing legible text over any backdrop */
   --surface-glass-strong: rgba(255,255,255,.97);
-  --bg-page: var(--color-slate-50);
+  --bg-page: #FFFFFF;
   /* Borders - hairline-thin, no thick variants */
   --border-light: rgba(22,27,38,.14);
   --border-subtle: rgba(22,27,38,.06);
@@ -230,13 +230,14 @@
 }
 
 [data-bs-theme="dark"] {
-  /* Night slate : blue-black, never true black. The surfaces lighten toward
-   * the front : ground (the sidebar), page, well, sheet. */
+  /* The ground of the application (the sidebar, the page) is a neutral very
+   * dark grey, never true black; the surfaces on it (well, sheet) keep the
+   * night slate and lighten toward the front. */
   --hatch: #465061;
-  --bg-app: var(--color-night-950);
-  --surface-panel: var(--color-night-950);
+  --bg-app: #131313;
+  --surface-panel: #131313;
   --surface-well: var(--color-night-800);
-  --bg-page: var(--color-night-850);
+  --bg-page: #131313;
   --surface: var(--color-night-700);
   --surface-raised: var(--color-night-650);
   --surface-muted: var(--color-night-800);
