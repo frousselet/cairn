@@ -5,11 +5,11 @@
      title="{{ item.audit.assessment_start_date|date:'SHORT_DATE_FORMAT' }} → {{ item.audit.assessment_end_date|date:'SHORT_DATE_FORMAT' }}">
     <span class="ongoing-audits__head">
       <span class="ongoing-audits__name">{{ item.audit.name }}</span>
-      <span class="badge-dot {{ item.status_tone }} flex-shrink-0">{{ item.audit.get_status_display }}</span>
+      <span class="badge-dot {{ item.status_tone }} flex-shrink-0" style="{% pill %}">{{ item.audit.get_status_display }}</span>
     </span>
     <span class="ongoing-audits__meta">
-      <span class="ref">{{ item.audit.reference }}</span>
-      {% for fw in item.audit.frameworks.all %}<span class="badge ongoing-audits__fw">{{ fw.short_name|default:fw.name }}</span>{% endfor %}
+      <span class="ref" style="{% pill item.audit.reference %}">{{ item.audit.reference }}</span>
+      {% for fw in item.audit.frameworks.all %}<span class="badge ongoing-audits__fw" style="{% pill %}">{{ fw.short_name|default:fw.name }}</span>{% endfor %}
     </span>
     {% if item.audit.scopes.all %}
     <span class="ongoing-audits__scopes" title="{% trans 'Scopes' %}">{% grouped_scope_badges item.audit.scopes.all %}</span>

@@ -1,7 +1,7 @@
 {% load i18n ui workflow_tags %}
 {% for dep in dependencies %}
 <tr>
-  <td data-col="reference"><span class="ref">{{ dep.reference }}</span></td>
+  <td data-col="reference"><span class="ref" style="{% pill dep.reference %}">{{ dep.reference }}</span></td>
   <td data-col="essential">
     <span class="cell-stack">
       <a href="{% url 'assets:essential-asset-detail' dep.essential_asset.pk %}" class="cell-link">{{ dep.essential_asset }}</a>

@@ -2,7 +2,7 @@
 {% has_perm "risks.treatment.delete" as can_delete_plans %}
 {% for p in plans %}
 <tr>
-  <td data-col="reference"><a href="{% url 'risks:treatment-plan-detail' p.pk %}" class="ref">{{ p.reference }}</a></td>
+  <td data-col="reference"><a href="{% url 'risks:treatment-plan-detail' p.pk %}" class="ref" style="{% pill p.reference %}">{{ p.reference }}</a></td>
   <td data-col="name">
     <span class="cell-stack">
       <a href="{% url 'risks:treatment-plan-detail' p.pk %}" class="cell-link">{{ p.name }}</a>

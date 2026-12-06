@@ -47,10 +47,10 @@ permission-gated.
         <a href="{% url 'controls:controltest-detail' row.test.pk %}" class="ctlw-item ctlw-item--danger">
           <span class="ctlw-item__head">
             <span class="ctlw-item__name" title="{{ row.test.name }}">{{ row.test.name }}</span>
-            <span class="badge-dot danger flex-shrink-0 text-nowrap">{% blocktrans count days=row.days_late %}Late by {{ days }} day{% plural %}Late by {{ days }} days{% endblocktrans %}</span>
+            <span class="badge-dot danger flex-shrink-0 text-nowrap" style="{% pill %}">{% blocktrans count days=row.days_late %}Late by {{ days }} day{% plural %}Late by {{ days }} days{% endblocktrans %}</span>
           </span>
           <span class="ctlw-item__meta">
-            <span class="ref">{{ row.test.reference }}</span>
+            <span class="ref" style="{% pill row.test.reference %}">{{ row.test.reference }}</span>
             <span class="ctlw-item__owner" title="{{ row.test.control.name }}">{{ row.test.control.reference }} {{ row.test.control.name }}</span>
             {% if row.test.tester %}<span class="ctlw-item__owner">{{ row.test.tester.display_name }}</span>{% endif %}
           </span>
@@ -65,7 +65,7 @@ permission-gated.
             <span class="flex-shrink-0">{% choice_badge run "result" type="run_result" %}</span>
           </span>
           <span class="ctlw-item__meta">
-            <span class="ref">{{ run.reference }}</span>
+            <span class="ref" style="{% pill run.reference %}">{{ run.reference }}</span>
             <span class="text-nowrap" title="{% trans 'Performed on' %}"><i class="bi bi-calendar-event" aria-hidden="true"></i> {{ run.performed_on|date:"SHORT_DATE_FORMAT" }}</span>
             <span>{% trans "No finding raised yet" %}</span>
           </span>

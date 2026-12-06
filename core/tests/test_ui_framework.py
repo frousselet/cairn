@@ -8,6 +8,7 @@ back_url, plus the shared page form and delete confirmation shells.
 """
 from __future__ import annotations
 
+import re
 from types import SimpleNamespace
 
 import pytest
@@ -234,7 +235,7 @@ class TestRefLink:
     def test_url(self):
         obj = SimpleNamespace(reference="RISK-1", name="Phishing")
         out = render('{% ref_link obj url="/r/1/" %}', {"obj": obj})
-        assert '<span class="ref">RISK-1</span>' in out
+        assert re.search(r'<span class="ref" style="border-radius:[^"]+">RISK-1</span>', out)
         assert '<a href="/r/1/" class="ref-link__label">Phishing</a>' in out
 
     def test_preview_opens_the_drawer(self):

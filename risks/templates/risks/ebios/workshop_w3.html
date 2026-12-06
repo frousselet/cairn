@@ -35,7 +35,7 @@
       <tbody>
         {% for st in ecosystem_stakeholders %}
         <tr>
-          <td><span class="ref">{{ st.reference }}</span></td>
+          <td><span class="ref" style="{% pill st.reference %}">{{ st.reference }}</span></td>
           <td class="cell-text">{{ st.name }}</td>
           <td class="text-nowrap">{% choice_badge st "category" type="category" %}</td>
           <td class="tabular-nums">{% if st.threat_level is not None %}{{ st.threat_level }}{% else %}<span class="text-meta">{% trans "Not assessed" %}</span>{% endif %}</td>
@@ -84,7 +84,7 @@
     {% for sc in strategic_scenarios %}
     <li class="list-group-item px-0">
       <div class="d-flex flex-wrap align-items-center gap-2">
-        <span class="ref">{{ sc.reference }}</span>
+        <span class="ref" style="{% pill sc.reference %}">{{ sc.reference }}</span>
         <strong>{{ sc.name }}</strong>
         {% if not sc.is_retained %}<span class="text-meta">{% trans "Not retained" %}</span>{% endif %}
         <span class="ms-auto text-nowrap">

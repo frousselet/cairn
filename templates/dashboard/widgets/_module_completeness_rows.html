@@ -15,7 +15,7 @@ records opens on the first of them, each a link to its record.
         {% blocktrans asvar gauge_label with name=module.label complete=module.complete total=module.total %}{{ name }} : {{ complete }} of {{ total }} complete{% endblocktrans %}
         <span class="module-completeness__gauge">{% gauge module.percent key="module-completeness:"|add:module.key label=gauge_label %}</span>
         <span class="module-completeness__count tabular-nums" aria-hidden="true">{% blocktrans with complete=module.complete total=module.total %}{{ complete }} of {{ total }}{% endblocktrans %}</span>
-        <span class="module-completeness__blocking">{% if module.blocking %}<span class="badge-dot text-bg-danger">{% blocktrans count counter=module.blocking %}{{ counter }} blocking{% plural %}{{ counter }} blocking{% endblocktrans %}</span>{% endif %}</span>
+        <span class="module-completeness__blocking">{% if module.blocking %}<span class="badge-dot text-bg-danger" style="{% pill %}">{% blocktrans count counter=module.blocking %}{{ counter }} blocking{% plural %}{{ counter }} blocking{% endblocktrans %}</span>{% endif %}</span>
         {% if module.actions %}<i class="bi bi-chevron-right module-completeness__chevron" aria-hidden="true"></i>{% endif %}
       {% if module.actions %}</summary>
       <ul class="module-completeness__actions">

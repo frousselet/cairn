@@ -102,7 +102,7 @@ alone; the participants are listed on their own form.
         <tbody>
         {% for d in decisions %}
         <tr>
-          <td><a href="{% url 'reports:decision-detail' d.pk %}" class="ref">{{ d.reference }}</a></td>
+          <td><a href="{% url 'reports:decision-detail' d.pk %}" class="ref" style="{% pill d.reference %}">{{ d.reference }}</a></td>
           <td>
             <span class="cell-stack">
               <a href="{% url 'reports:decision-detail' d.pk %}" class="cell-link">{{ d.title }}</a>
@@ -148,7 +148,7 @@ alone; the participants are listed on their own form.
         <tbody>
         {% for c in isms_changes %}
         <tr>
-          <td><span class="ref">{{ c.reference }}</span></td>
+          <td><span class="ref" style="{% pill c.reference %}">{{ c.reference }}</span></td>
           <td>
             {% with docs=c.affected_documents.all %}
             {% if docs %}
@@ -191,7 +191,7 @@ alone; the participants are listed on their own form.
         <tbody>
         {% for row in documents_due_for_review %}
         <tr>
-          <td><a href="{% url 'documents:policy-detail' row.policy.pk %}" class="ref">{{ row.policy.reference }}</a></td>
+          <td><a href="{% url 'documents:policy-detail' row.policy.pk %}" class="ref" style="{% pill row.policy.reference %}">{{ row.policy.reference }}</a></td>
           <td>
             <span class="cell-stack">
               <a href="{% url 'documents:policy-detail' row.policy.pk %}" class="cell-link">{{ row.policy.title }}</a>
@@ -235,7 +235,7 @@ alone; the participants are listed on their own form.
         <tbody>
         {% for row in training.campaigns %}
         <tr>
-          <td><a href="{% url 'training:campaign-detail' row.campaign.pk %}" class="ref">{{ row.campaign.reference }}</a></td>
+          <td><a href="{% url 'training:campaign-detail' row.campaign.pk %}" class="ref" style="{% pill row.campaign.reference %}">{{ row.campaign.reference }}</a></td>
           <td>
             <span class="cell-stack">
               <a href="{% url 'training:campaign-detail' row.campaign.pk %}" class="cell-link">{{ row.campaign.name }}</a>

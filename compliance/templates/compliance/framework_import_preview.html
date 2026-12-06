@@ -63,7 +63,7 @@
           {% for req in section.requirements %}
           <li class="py-1 text-muted">
             <i class="bi bi-check-square me-1" aria-hidden="true"></i>
-            <span class="ref">{{ req.reference }}</span> {{ req.name }}
+            <span class="ref" style="{% pill req.reference %}">{{ req.reference }}</span> {{ req.name }}
             {% if req.type %}{% badge variant="secondary" label=req.type %}{% endif %}
           </li>
           {% endfor %}
@@ -79,7 +79,7 @@
           {% for req in section.requirements %}
           <li class="py-1 text-muted">
             <i class="bi bi-check-square me-1" aria-hidden="true"></i>
-            <span class="ref">{{ req.reference }}</span> {{ req.name }}
+            <span class="ref" style="{% pill req.reference %}">{{ req.reference }}</span> {{ req.name }}
           </li>
           {% endfor %}
         </ul>

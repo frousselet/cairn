@@ -47,7 +47,7 @@
         <tbody>
           {% for member in members %}
           <tr>
-            <td><a href="{% url 'assets:support-asset-detail' member.pk %}" class="ref">{{ member.reference }}</a></td>
+            <td><a href="{% url 'assets:support-asset-detail' member.pk %}" class="ref" style="{% pill member.reference %}">{{ member.reference }}</a></td>
             <td>
               <span class="cell-stack">
                 <a href="{% url 'assets:support-asset-detail' member.pk %}" class="cell-link">{{ member.name }}</a>

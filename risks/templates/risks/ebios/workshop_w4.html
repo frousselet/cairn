@@ -21,7 +21,7 @@
     {% for sc in operational_scenarios %}
     <li class="list-group-item px-0">
       <div class="d-flex flex-wrap align-items-center gap-2">
-        <span class="ref">{{ sc.reference }}</span>
+        <span class="ref" style="{% pill sc.reference %}">{{ sc.reference }}</span>
         <strong>{{ sc.name }}</strong>
         <span class="ms-auto text-nowrap">
           {% if can_edit_row %}

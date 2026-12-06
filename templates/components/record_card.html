@@ -7,7 +7,7 @@ there and always in the same place, without costing the page a card of its own.
 <section class="card record-line" aria-labelledby="record-line-title-{{ obj.pk }}">
   <h2 class="visually-hidden" id="record-line-title-{{ obj.pk }}">{% trans "Traceability" %}</h2>
   <dl class="record-line__list">
-    {% if obj.reference %}<div class="record-line__item"><dt>{% trans "Reference" %}</dt><dd><span class="ref">{{ obj.reference }}</span></dd></div>{% endif %}
+    {% if obj.reference %}<div class="record-line__item"><dt>{% trans "Reference" %}</dt><dd><span class="ref" style="{% pill obj.reference %}">{{ obj.reference }}</span></dd></div>{% endif %}
     {% if has_version %}<div class="record-line__item"><dt>{% trans "Version" %}</dt><dd class="tabular-nums">{{ obj.version }}</dd></div>{% endif %}
     {% if has_author %}<div class="record-line__item"><dt>{% trans "Created by" %}</dt><dd>{% if obj.created_by %}{% user_badge obj.created_by size=20 link=True %}{% else %}{% dash %}{% endif %}</dd></div>{% endif %}
     {% if obj.created_at %}<div class="record-line__item"><dt>{% trans "Created on" %}</dt><dd><time datetime="{{ obj.created_at|date:'c' }}">{{ obj.created_at|date:"SHORT_DATETIME_FORMAT" }}</time></dd></div>{% endif %}

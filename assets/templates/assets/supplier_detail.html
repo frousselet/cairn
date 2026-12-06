@@ -235,7 +235,7 @@
               </span>
             </td>
             <td>
-              {% if row.inherited %}<a href="{% url 'assets:supplier-type-detail' supplier.type.pk %}" class="badge ov-origin ov-origin--inherited text-decoration-none" title="{% blocktrans with t=supplier.type.name %}Inherited from {{ t }}{% endblocktrans %}"><i class="bi bi-diagram-2 me-1" aria-hidden="true"></i>{% trans "Inherited" %}</a>{% else %}<span class="badge ov-origin ov-origin--specific">{% trans "Specific" %}</span>{% endif %}
+              {% if row.inherited %}<a href="{% url 'assets:supplier-type-detail' supplier.type.pk %}" class="badge ov-origin ov-origin--inherited text-decoration-none" title="{% blocktrans with t=supplier.type.name %}Inherited from {{ t }}{% endblocktrans %}" style="{% pill %}"><i class="bi bi-diagram-2 me-1" aria-hidden="true"></i>{% trans "Inherited" %}</a>{% else %}<span class="badge ov-origin ov-origin--specific" style="{% pill %}">{% trans "Specific" %}</span>{% endif %}
             </td>
             <td>{% choice_badge req "compliance_status" %}</td>
             <td>{{ req.due_date|or_dash }}</td>
@@ -259,7 +259,7 @@
                 {% if tr.description %}<span class="cell-sub cell-rich" title="{{ tr.description|striptags }}">{{ tr.description|rich }}</span>{% endif %}
               </span>
             </td>
-            <td><a href="{% url 'assets:supplier-type-detail' supplier.type.pk %}" class="badge ov-origin ov-origin--inherited text-decoration-none" title="{% blocktrans with t=supplier.type.name %}Inherited from {{ t }}{% endblocktrans %}"><i class="bi bi-diagram-2 me-1" aria-hidden="true"></i>{% trans "Inherited" %}</a></td>
+            <td><a href="{% url 'assets:supplier-type-detail' supplier.type.pk %}" class="badge ov-origin ov-origin--inherited text-decoration-none" title="{% blocktrans with t=supplier.type.name %}Inherited from {{ t }}{% endblocktrans %}" style="{% pill %}"><i class="bi bi-diagram-2 me-1" aria-hidden="true"></i>{% trans "Inherited" %}</a></td>
             <td>{% badge "not_assessed" type="compliance" %}</td>
             <td><span class="cell-empty">-</span></td>
             <td><span class="cell-empty">-</span></td>

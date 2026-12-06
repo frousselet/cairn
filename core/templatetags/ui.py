@@ -496,6 +496,13 @@ def _mineral_key(context, kind, key):
     """
     if key not in (None, ""):
         return f"{kind}:{key}"
+    from core.minerals import page_key
+
+    ranked = page_key(kind)
+    if ranked is not None:
+        return ranked
+    if context is None:
+        return f"{kind}:"
     counters = context.render_context.setdefault("_cairn_mineral_counters", {})
     counters[kind] = counters.get(kind, 0) + 1
     request = context.get("request")
@@ -513,6 +520,25 @@ def pebble(context, key=None):
     from core.minerals import pebble as shape
 
     return f"border-radius:{shape(_mineral_key(context, 'pebble', key))};"
+
+
+@register.simple_tag(takes_context=True)
+def pill(context, key=None):
+    """``style="{% pill %}"`` : the outline of a long pebble.
+
+    For a badge, a reference, a tag or a key : rounded ends of 8 to 15 px
+    across, each corner its own, unique per key (else per rank on the page).
+    """
+    return pill_style(_mineral_key(context, "pill", key))
+
+
+def pill_style(seed=None):
+    """The ``border-radius`` declaration of a pill, for a tag written in Python."""
+    from core.minerals import pill as shape
+
+    if seed is None:
+        seed = _mineral_key(None, "pill", None)
+    return f"border-radius:{shape(seed)};"
 
 
 @register.simple_tag(takes_context=True)

@@ -1,7 +1,7 @@
 {% load i18n ui workflow_tags %}
 {% for contract in contracts %}
 <tr{% if contract.is_expired %} class="table-warning"{% endif %}>
-  <td data-col="reference"><a href="{% url 'assets:contract-detail' contract.pk %}" class="ref">{{ contract.reference }}</a></td>
+  <td data-col="reference"><a href="{% url 'assets:contract-detail' contract.pk %}" class="ref" style="{% pill contract.reference %}">{{ contract.reference }}</a></td>
   <td data-col="label">
     <div style="padding-left: {{ contract.tree_indent|default:0 }}px;">
       {% if contract.tree_level > 0 %}<span class="text-muted me-1">└</span>{% endif %}

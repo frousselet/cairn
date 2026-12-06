@@ -1,7 +1,7 @@
 {% load i18n accounts_tags ui workflow_tags %}
 {% for review in reviews %}
 <tr>
-  <td data-col="reference"><a href="{% url 'reports:management-review-detail' review.pk %}" class="ref">{{ review.reference }}</a></td>
+  <td data-col="reference"><a href="{% url 'reports:management-review-detail' review.pk %}" class="ref" style="{% pill review.reference %}">{{ review.reference }}</a></td>
   <td data-col="title">
     <span class="cell-stack">
       <a href="{% url 'reports:management-review-detail' review.pk %}" class="cell-link">{{ review.title }}</a>

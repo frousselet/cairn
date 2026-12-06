@@ -21,8 +21,47 @@ Buttons and cards stay regular and never come here.
 
 import hashlib
 import random
+from contextvars import ContextVar
 from functools import lru_cache
 from urllib.parse import quote
+
+# The rank of the elements drawn without a key on the page being rendered :
+# {"path": ..., kind: count}, set by MineralPageMiddleware for each request, so
+# an element rendered by any template of the page (an inclusion tag included)
+# takes the next rank, and no two elements of one page share an outline.
+_page = ContextVar("cairn_mineral_page", default=None)
+
+
+def begin_page(path=""):
+    """Start counting the keyless elements of a page; returns the reset token."""
+    return _page.set({"path": path})
+
+
+def end_page(token):
+    _page.reset(token)
+
+
+def page_key(kind):
+    """The seed of a keyless element : the page and its rank there, or None outside a request."""
+    page = _page.get()
+    if page is None:
+        return None
+    page[kind] = page.get(kind, 0) + 1
+    return f"{kind}:{page['path']}:{page[kind]}"
+
+
+class MineralPageMiddleware:
+    """Gives each response its own count of keyless mineral elements."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        token = begin_page(request.path)
+        try:
+            return self.get_response(request)
+        finally:
+            end_page(token)
 
 
 def _rng(key, salt):
@@ -41,6 +80,21 @@ def pebble(key):
     rng = _rng(key, "pebble")
     values = [f"{36 + rng.random() * 28:.0f}%" for _ in range(8)]
     return f"{' '.join(values[:4])} / {' '.join(values[4:])}"
+
+
+@lru_cache(maxsize=4096)
+def pill(key):
+    """``border-radius`` of a long pebble : a badge, a reference, a tag, a key.
+
+    Its ends are rounded by 8 to 15 px across and 40 to 60 % of its height,
+    each corner its own : a pill whose four ends differ, whatever its length,
+    so the text inside always sits on the stone (a pebble's percentages would
+    turn a long pill into a lens).
+    """
+    rng = _rng(key, "pill")
+    across = [f"{8 + rng.random() * 7:.0f}px" for _ in range(4)]
+    down = [f"{40 + rng.random() * 20:.0f}%" for _ in range(4)]
+    return f"{' '.join(across)} / {' '.join(down)}"
 
 
 @lru_cache(maxsize=4096)

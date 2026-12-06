@@ -304,8 +304,8 @@
     </div>
 
     {% if user.is_authenticated %}
-    <button type="button" class="sidebar-search" id="sidebarSearchBtn" aria-keyshortcuts="Control+K" data-tooltip="{% trans 'Search' %}" data-tooltip-kbd="Ctrl K">
-      <i class="bi bi-search" aria-hidden="true"></i><span class="sidebar-label">{% trans "Search" %}</span><kbd class="search-kbd sidebar-label" aria-hidden="true">Ctrl K</kbd>
+    <button type="button" class="sidebar-search" style="{% rock 'nav:search' %}" id="sidebarSearchBtn" aria-keyshortcuts="Control+K" data-tooltip="{% trans 'Search' %}" data-tooltip-kbd="Ctrl K">
+      <i class="bi bi-search" aria-hidden="true"></i><span class="sidebar-label">{% trans "Search" %}</span><kbd class="search-kbd sidebar-label" style="{% pill 'nav:search-kbd' %}" aria-hidden="true">Ctrl K</kbd>
     </button>
     {% endif %}
 

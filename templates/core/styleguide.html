@@ -135,11 +135,11 @@
 <section class="sg-section">
   <h2 class="sg-section__title">{% trans "Component - .ref reference pills" %}</h2>
   <div class="sg-row">
-    <span class="ref">RISK-001</span>
-    <span class="ref">ASST-042</span>
-    <span class="ref">REQ-128</span>
-    <span class="ref">ACTION-007</span>
-    <a href="#" class="ref">SUPP-019</a>
+    <span class="ref" style="{% pill 'RISK-001' %}">RISK-001</span>
+    <span class="ref" style="{% pill 'ASST-042' %}">ASST-042</span>
+    <span class="ref" style="{% pill 'REQ-128' %}">REQ-128</span>
+    <span class="ref" style="{% pill 'ACTION-007' %}">ACTION-007</span>
+    <a href="#" class="ref" style="{% pill 'SUPP-019' %}">SUPP-019</a>
   </div>
   <p class="text-muted small mt-1 mb-0">{% trans "Audit-grade primary keys deserve to look like one. Mono uppercase, subtle surface, hoverable when linked." %}</p>
 </section>
@@ -238,8 +238,8 @@
     </div>
     <div class="col-md-6">
       {% sidebar_card _("Tags") icon="tags" %}
-        <span class="badge bg-secondary">demo</span>
-        <span class="badge bg-secondary">priority-2</span>
+        <span class="badge bg-secondary" style="{% pill %}">demo</span>
+        <span class="badge bg-secondary" style="{% pill %}">priority-2</span>
       {% endsidebar_card %}
     </div>
   </div>

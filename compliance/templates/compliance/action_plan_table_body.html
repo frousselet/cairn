@@ -1,7 +1,7 @@
 {% load i18n ui workflow_tags accounts_tags %}
 {% for ap in action_plans %}
 <tr>
-  <td data-col="reference"><a href="{% url 'compliance:action-plan-detail' ap.pk %}" class="ref">{{ ap.reference }}</a></td>
+  <td data-col="reference"><a href="{% url 'compliance:action-plan-detail' ap.pk %}" class="ref" style="{% pill ap.reference %}">{{ ap.reference }}</a></td>
   <td data-col="name">
     <span class="cell-stack">
       <a href="{% url 'compliance:action-plan-detail' ap.pk %}" class="cell-link" title="{{ ap.name }}">{{ ap.name }}</a>

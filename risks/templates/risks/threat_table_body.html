@@ -2,7 +2,7 @@
 {% has_perm "risks.threat.delete" as can_delete_threats %}
 {% for t in threats %}
 <tr>
-  <td data-col="reference"><a href="{% url 'risks:threat-detail' t.pk %}" class="ref">{{ t.reference }}</a></td>
+  <td data-col="reference"><a href="{% url 'risks:threat-detail' t.pk %}" class="ref" style="{% pill t.reference %}">{{ t.reference }}</a></td>
   <td data-col="name">
     <span class="cell-stack">
       <span><a href="{% url 'risks:threat-detail' t.pk %}" class="cell-link fw-semibold">{{ t.name }}</a>{% if t.is_from_catalog %} {% badge variant="info" label=_("Catalog") %}{% endif %}</span>

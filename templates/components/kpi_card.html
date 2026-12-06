@@ -1,6 +1,6 @@
-{% load i18n %}
+{% load i18n ui %}
 <{% if href %}a href="{{ href }}"{% else %}div{% endif %} class="kpi-card kpi-card--{{ variant }}{% if href %} kpi-card--linked{% endif %}">
-  <div class="kpi-card__icon" aria-hidden="true"><i class="bi bi-{{ icon }}"></i></div>
+  <div class="kpi-card__icon" style="{% pebble %}" aria-hidden="true"><i class="bi bi-{{ icon }}"></i></div>
   <div class="kpi-card__body">
     <div class="kpi-card__value tabular-nums">{{ value }}</div>
     <div class="kpi-card__label">{{ label }}</div>

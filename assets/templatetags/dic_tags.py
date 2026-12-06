@@ -3,7 +3,7 @@
 from django import template
 from django.utils.html import format_html
 
-from core.templatetags.ui import BADGE_REGISTRY, _dash
+from core.templatetags.ui import BADGE_REGISTRY, _dash, pill_style
 
 register = template.Library()
 
@@ -34,8 +34,8 @@ def dic_badge(value):
         DIC_LEVEL_KEYS.get(level, ""), ("secondary", "circle", "?")
     )
     return format_html(
-        '<span class="badge-dot {}" title="{}">{}<span class="visually-hidden"> {}</span></span>',
-        variant, label, level, label,
+        '<span class="badge-dot {}" style="{}" title="{}">{}<span class="visually-hidden"> {}</span></span>',
+        variant, pill_style(), label, level, label,
     )
 
 
@@ -54,11 +54,11 @@ def dic_level(value):
     try:
         level = int(value)
     except (TypeError, ValueError):
-        return format_html('<span class="badge-dot secondary">{}</span>', _("Not assessed"))
+        return format_html('<span class="badge-dot secondary" style="{}">{}</span>', pill_style(), _("Not assessed"))
     variant, _icon, label = BADGE_REGISTRY["level"].get(
         DIC_LEVEL_KEYS.get(level, ""), ("secondary", "circle", "?")
     )
-    return format_html('<span class="badge-dot {}">{}</span>', variant, label)
+    return format_html('<span class="badge-dot {}" style="{}">{}</span>', variant, pill_style(), label)
 
 
 @register.simple_tag

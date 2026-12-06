@@ -50,7 +50,7 @@
       {% if forloop.first %}{% subhead _("Internal factors") %}<div class="row g-4">{% elif forloop.counter == 3 %}</div>{% subhead _("External factors") %}<div class="row g-4">{% endif %}
       <div class="col-md-6">
         <div class="d-flex align-items-center gap-2 mb-2">
-          <span class="kpi-tile__icon{% if q.variant != 'accent' %} kpi-tile__icon--{{ q.variant }}{% endif %}" aria-hidden="true"><i class="bi bi-{{ q.icon }}"></i></span>
+          <span class="kpi-tile__icon{% if q.variant != 'accent' %} kpi-tile__icon--{{ q.variant }}{% endif %}" style="{% pebble %}" aria-hidden="true"><i class="bi bi-{{ q.icon }}"></i></span>
           <h3 class="h6 fw-semibold mb-0">{{ q.label }}</h3>
           <span class="section-card__count tabular-nums">{{ q.items|length }}</span>
           <button type="button" class="btn btn-sm btn-secondary ms-auto" aria-label="{% trans 'Add' %} : {{ q.label }}" title="{% trans 'Add' %}"

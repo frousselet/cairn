@@ -60,7 +60,7 @@
 {% else %}
 {# Unconfigured: shown only in edit mode (the shell flags it as empty). Prompts the user to pick an indicator via the gear. #}
 <div class="stat-card h-100 d-flex flex-column align-items-center justify-content-center text-center" style="gap:.5rem;border:1px dashed var(--border-light);background:var(--surface-raised)">
-  <span class="d-inline-flex align-items-center justify-content-center" style="width:2.25rem;height:2.25rem;border-radius:50%;background:var(--accent-soft);color:var(--accent-text)"><i class="bi bi-graph-up"></i></span>
+  <span class="d-inline-flex align-items-center justify-content-center" style="width:2.25rem;height:2.25rem;{% pebble %}background:var(--accent-soft);color:var(--accent-text)"><i class="bi bi-graph-up"></i></span>
   <span class="text-muted small">{% trans "Choose an indicator" %}</span>
 </div>
 {% endif %}

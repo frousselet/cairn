@@ -155,7 +155,7 @@
             <td class="text-end tabular-nums">{{ a.combined_likelihood|or_dash }}</td>
             <td class="text-end tabular-nums">{{ a.max_impact|or_dash }}</td>
             <td class="text-end tabular-nums">{{ a.risk_level|or_dash }}</td>
-            <td>{% if a.risk %}<a href="{% url 'risks:risk-detail' a.risk.pk %}" class="ref">{{ a.risk.reference }}</a>{% else %}{% dash %}{% endif %}</td>
+            <td>{% if a.risk %}<a href="{% url 'risks:risk-detail' a.risk.pk %}" class="ref" style="{% pill a.risk.reference %}">{{ a.risk.reference }}</a>{% else %}{% dash %}{% endif %}</td>
             <td class="text-end text-nowrap">
               <a href="{% url 'risks:iso27005-update' a.pk %}" class="btn btn-sm btn-outline-primary" title="{% trans 'Edit' %}" aria-label="{% trans 'Edit' %}: {{ a.reference }}"><i class="bi bi-pencil" aria-hidden="true"></i></a>
               {% if not a.risk and a.risk_level %}
@@ -195,7 +195,7 @@
         <tbody>
           {% for r in risks %}
           <tr>
-            <td><a href="{% url 'risks:risk-detail' r.pk %}" class="ref">{{ r.reference }}</a></td>
+            <td><a href="{% url 'risks:risk-detail' r.pk %}" class="ref" style="{% pill r.reference %}">{{ r.reference }}</a></td>
             <td><a href="{% url 'risks:risk-detail' r.pk %}" class="cell-link">{{ r.name }}</a></td>
             <td>{% choice_badge r "priority" %}</td>
             <td>{% workflow_badge r %}</td>

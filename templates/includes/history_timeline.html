@@ -30,7 +30,7 @@
       {% badge variant="secondary" icon="pencil" label=_("Modification") %}
     {% endif %}
     {% if entry.entity_label %}{% badge variant="secondary" label=entry.entity_label %}{% endif %}
-    {% if entry.version %}<span class="badge-dot accent tabular-nums">v{{ entry.version }}</span>{% endif %}
+    {% if entry.version %}<span class="badge-dot accent tabular-nums" style="{% pill %}">v{{ entry.version }}</span>{% endif %}
     <time datetime="{{ entry.history_date|date:'c' }}" class="tabular-nums">{{ entry.history_date|date:"SHORT_DATE_FORMAT" }} {{ entry.history_date|time:"H:i:s" }}</time>
     <span class="history-actor">· {% if entry.user %}{{ entry.user }}{% else %}{% trans "System" %}{% endif %}</span>
   </div>

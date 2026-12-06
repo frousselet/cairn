@@ -29,6 +29,44 @@ class TestPebble:
             assert all(36 <= radius <= 64 for radius in radii)
 
 
+class TestPill:
+    def test_no_two_pills_are_alike(self):
+        shapes = {minerals.pill(f"badge-{index}") for index in range(200)}
+        assert len(shapes) == 200
+
+    def test_the_ends_are_rounded_whatever_the_length(self):
+        """Across in pixels (a long pill never turns into a lens), down in percent of the height."""
+        for index in range(100):
+            across, down = minerals.pill(index).split(" / ")
+            assert all(8 <= float(value[:-2]) <= 15 for value in across.split())
+            assert all(40 <= float(value[:-1]) <= 60 for value in down.split())
+
+
+class TestPageRank:
+    def test_keyless_elements_of_one_page_never_share_an_outline(self):
+        """Every template of the page counts on, an inclusion tag included."""
+        token = minerals.begin_page("/risks/")
+        try:
+            html = Template(
+                "{% load ui %}{% for i in items %}{% badge variant='success' label='Done' %}{% endfor %}"
+            ).render(Context({"items": range(20)}))
+        finally:
+            minerals.end_page(token)
+        shapes = re.findall(r'style="border-radius:([^;]+);"', html)
+        assert len(shapes) == 20
+        assert len(set(shapes)) == 20
+
+    def test_a_page_renders_the_same_shapes_on_every_load(self):
+        def render():
+            token = minerals.begin_page("/risks/")
+            try:
+                return Template("{% load ui %}{% pill %}{% pill %}{% pebble %}").render(Context())
+            finally:
+                minerals.end_page(token)
+
+        assert render() == render()
+
+
 class TestRock:
     def test_no_two_cells_are_alike(self):
         shapes = {minerals.rock(f"cell-{row}-{column}") for row in range(5) for column in range(5)}

@@ -7,7 +7,7 @@
   <td class="text-sm">
     <div class="d-flex flex-wrap gap-1 align-items-center">
     {% for req in finding.requirements.all %}
-      <span class="ref">{{ req.requirement_number|default:req.reference }}</span>
+      <span class="ref" style="{% pill req.requirement_number|default:req.reference %}">{{ req.requirement_number|default:req.reference }}</span>
     {% empty %}
       {% dash %}
     {% endfor %}

@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n ui %}
 {% comment %}
 Widget: notification deadlines (module 6). The statutory clock, not a count of
 incidents: every notification obligation still owed, late ones first, with the
@@ -39,12 +39,12 @@ GeneralDashboardView and already scope-filtered and permission-gated.
         <a href="{% url 'incidents:notification-detail' row.obligation.pk %}" class="ndl-item ndl-item--{{ row.tone }}">
           <span class="ndl-item__head">
             <span class="ndl-item__name" title="{{ row.obligation.recipient_display }}">{{ row.obligation.get_regime_display }} · {{ row.obligation.recipient_display }}</span>
-            <span class="badge-dot {{ row.tone }} flex-shrink-0 text-nowrap">
+            <span class="badge-dot {{ row.tone }} flex-shrink-0 text-nowrap" style="{% pill %}">
               {% if row.is_overdue %}{% blocktrans with delay=row.remaining %}Late by {{ delay }}{% endblocktrans %}{% else %}{% blocktrans with delay=row.remaining %}Due in {{ delay }}{% endblocktrans %}{% endif %}
             </span>
           </span>
           <span class="ndl-item__meta">
-            <span class="ref">{{ row.obligation.reference }}</span>
+            <span class="ref" style="{% pill row.obligation.reference %}">{{ row.obligation.reference }}</span>
             <span class="ndl-item__due" title="{% trans 'Deadline' %}"><i class="bi bi-clock" aria-hidden="true"></i> {{ row.obligation.due_at|date:"SHORT_DATETIME_FORMAT" }}</span>
           </span>
           {% if row.incident %}

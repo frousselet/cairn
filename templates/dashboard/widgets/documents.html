@@ -41,10 +41,10 @@ Expects `documents_overdue` (rows of {policy, days_late}),
         <a href="{% url 'documents:policy-detail' row.policy.pk %}" class="docw-item docw-item--danger">
           <span class="docw-item__head">
             <span class="docw-item__name" title="{{ row.policy.title }}">{{ row.policy.title }}</span>
-            <span class="badge-dot danger flex-shrink-0 text-nowrap">{% blocktrans count days=row.days_late %}Late by {{ days }} day{% plural %}Late by {{ days }} days{% endblocktrans %}</span>
+            <span class="badge-dot danger flex-shrink-0 text-nowrap" style="{% pill %}">{% blocktrans count days=row.days_late %}Late by {{ days }} day{% plural %}Late by {{ days }} days{% endblocktrans %}</span>
           </span>
           <span class="docw-item__meta">
-            <span class="ref">{{ row.policy.reference }}</span>
+            <span class="ref" style="{% pill row.policy.reference %}">{{ row.policy.reference }}</span>
             <span class="text-nowrap" title="{% trans 'Next review' %}"><i class="bi bi-calendar-event" aria-hidden="true"></i> {{ row.policy.next_review_date|date:"SHORT_DATE_FORMAT" }}</span>
             {% if row.policy.owner %}<span class="docw-item__owner">{{ row.policy.owner.display_name }}</span>{% endif %}
           </span>
@@ -56,9 +56,9 @@ Expects `documents_overdue` (rows of {policy, days_late}),
         <a href="{% url 'documents:policy-detail' policy.pk %}" class="docw-item docw-item--warning">
           <span class="docw-item__head">
             <span class="docw-item__name" title="{{ policy.title }}">{{ policy.title }}</span>
-            <span class="badge-dot warning flex-shrink-0 text-nowrap">{% trans "No version in force" %}</span>
+            <span class="badge-dot warning flex-shrink-0 text-nowrap" style="{% pill %}">{% trans "No version in force" %}</span>
           </span>
-          <span class="docw-item__meta"><span class="ref">{{ policy.reference }}</span></span>
+          <span class="docw-item__meta"><span class="ref" style="{% pill policy.reference %}">{{ policy.reference }}</span></span>
         </a>
       </li>
       {% endfor %}

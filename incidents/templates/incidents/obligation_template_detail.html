@@ -130,7 +130,7 @@ The snapshot rule, stated plainly and above the terms it governs.
       {% meta_item _("Regime") template.get_regime_display %}
       {% meta_item _("Legal reference") %}
         {% if template.legal_reference %}
-          <span class="ref">{{ template.legal_reference }}</span>
+          <span class="ref" style="{% pill template.legal_reference %}">{{ template.legal_reference }}</span>
           <div class="cell-sub">{% trans "The string an auditor greps the register for." %}</div>
         {% else %}
           <span class="text-meta">{% trans "No article citation recorded." %}</span>
@@ -290,7 +290,7 @@ The snapshot rule, stated plainly and above the terms it governs.
           {% for obligation in recent_obligations %}
           <tr{% if obligation.is_overdue %} class="table-danger"{% elif obligation.is_undecided %} class="table-warning"{% endif %}>
             <td>
-              <a href="{% url 'incidents:notification-detail' obligation.pk %}" class="cell-link"><span class="ref">{{ obligation.reference }}</span></a>
+              <a href="{% url 'incidents:notification-detail' obligation.pk %}" class="cell-link"><span class="ref" style="{% pill obligation.reference %}">{{ obligation.reference }}</span></a>
             </td>
             <td>
               <span class="cell-stack">

@@ -57,7 +57,7 @@
         <tbody>
           {% for supplier in suppliers %}
           <tr>
-            <td><span class="ref">{{ supplier.reference }}</span></td>
+            <td><span class="ref" style="{% pill supplier.reference %}">{{ supplier.reference }}</span></td>
             <td>
               <a href="{% url 'assets:supplier-detail' supplier.pk %}" class="cell-link">
                 <span class="d-inline-flex align-items-center gap-2">

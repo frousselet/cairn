@@ -1,7 +1,7 @@
 {% load dic_tags i18n ui workflow_tags accounts_tags %}
 {% for asset in assets %}
 <tr{% if asset.is_end_of_life %} class="table-danger"{% endif %}>
-  <td data-col="reference"><a href="{% url 'assets:support-asset-detail' asset.pk %}" class="ref">{{ asset.reference }}</a></td>
+  <td data-col="reference"><a href="{% url 'assets:support-asset-detail' asset.pk %}" class="ref" style="{% pill asset.reference %}">{{ asset.reference }}</a></td>
   <td data-col="name">
     <span class="cell-stack">
       <a href="{% url 'assets:support-asset-detail' asset.pk %}" class="cell-link">{{ asset.name }}</a>

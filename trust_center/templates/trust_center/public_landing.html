@@ -1,5 +1,5 @@
 {% extends "trust_center/public_base.html" %}
-{% load i18n trust_center_tags %}
+{% load i18n trust_center_tags ui %}
 
 {% block content %}
 <section class="tc-hero">
@@ -53,7 +53,7 @@
         <div class="tc-card">
           <i class="bi {{ measure.icon|default:'bi-shield-check' }} tc-icon mb-2 d-block" aria-hidden="true"></i>
           <div class="fw-semibold mb-1">{{ measure.title }}</div>
-          <span class="badge badge-soft mb-2">{{ measure.get_category_display }}</span>
+          <span class="badge badge-soft mb-2" style="{% pill %}">{{ measure.get_category_display }}</span>
           {% if measure.description %}<div class="text-secondary small mb-0 tc-rich">{{ measure.description|safe_html }}</div>{% endif %}
         </div>
       </div>
@@ -80,7 +80,7 @@
           </div>
           <div class="text-nowrap">
             {% if doc.is_gated %}
-              <span class="badge badge-soft mb-1 d-block"><i class="bi bi-lock me-1" aria-hidden="true"></i>{% trans "On request" %}</span>
+              <span class="badge badge-soft mb-1 d-block" style="{% pill %}"><i class="bi bi-lock me-1" aria-hidden="true"></i>{% trans "On request" %}</span>
               <a class="btn btn-sm btn-outline-secondary" href="{% url 'trust_center:document-request' doc.id %}">{% trans "Request access" %}</a>
             {% else %}
               <a class="btn btn-sm btn-outline-secondary" href="{% url 'trust_center:document-download' doc.id %}"><i class="bi bi-download me-1" aria-hidden="true"></i>{% trans "Download" %}</a>
