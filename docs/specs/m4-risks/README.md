@@ -309,9 +309,10 @@ The module is accessible via a main navigation item "Risk Management" breaking d
 ### 7.4 "Risk register" view
 
 - **List:** Table with columns (Reference, Name, Source, Impacted assets, C/I/A, Likelihood, Impact, Initial level, Current level, Residual level, Treatment, Owner, Status). Color coding by risk level. Advanced filters.
-- **Risk matrix:** Matrix view likelihood × impact positioning each risk as a bubble (size proportional to the number of impacted assets). Toggle between initial / current / residual risk.
+- **Risk matrix:** Matrix view likelihood × impact positioning each risk as a bubble (size proportional to the number of impacted assets). Toggle between initial / current / residual risk. The cells take the four heat colours of the brand guidelines (critical, high, moderate, low), spread over the levels of the criteria.
 - **Comparison view:** Overlay of the initial and residual positions to visualize the effect of the treatment.
 - **Detail / Edit:** the detail page follows the [detail anatomy](../../sdk/ui-components.md) : stacked section cards (Identification, Analysis, Treatment, Acceptance, Relationships) under the lifecycle stepper, a key-figures rail, the traceability card last, and the history panel; editing opens the modal form.
+- **Risk grid (detail):** the Evaluation card opens on the grid of the assessment's criteria (the default 5 × 5 without one) : cells as cut stones in the four heat bands (critical, high, moderate, low, spread over the levels of the criteria), the initial, current and residual evaluations as pebbles numbered 1, 2 and 3, and a dashed line from the current to the residual cell. The table of the evaluation beside it carries the same values as text.
 
 ### 7.5 ISO 27005 views
 

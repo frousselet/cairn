@@ -13,57 +13,68 @@
  * scale without inventing new hex codes.
  */
 :root {
-  /* Typography - GitLab Sans (Inter v4 derivative, OFL) for body/UI and for
-     titles / emphasized values (KPI); emphasis comes from weight (700) and
-     tighter tracking rather than a separate display face. Single source. */
-  --font-sans: 'GitLab Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-display: 'GitLab Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  /* Machine values (references, counters, dates, keyboard shortcuts) :
-     GitLab Mono, from the same @gitlab/fonts package as GitLab Sans. */
-  --font-mono: 'GitLab Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  /* Neutral palette - "Pierre" : warm limestone, white kept for the cards */
-  --color-stone-0:   #FFFFFF;
-  --color-stone-50:  #F8F7F5;
-  --color-stone-100: #F4F3F0;
-  --color-stone-150: #EEECE8;
-  --color-stone-200: #EDEBE7;
-  --color-stone-250: #E6E3DE;
-  --color-stone-300: #D6D2CB;
-  --color-stone-400: #A8A39A;
-  --color-stone-500: #64605A;
-  --color-stone-600: #57534C;
-  --color-stone-800: #2E2C28;
-  --color-stone-900: #1C1B18;
-  /* Single accent - navy (Cairn identity) */
-  --color-navy-300: #93C5FD;
-  --color-navy-400: #3B5BB8;
-  --color-navy-500: #1E3A8A;
-  --color-navy-600: #1E2E5E;
-  /* Semantic tones - muted, used sparingly for status only */
-  --color-success: #16A34A;
-  --color-warning: #D97706;
-  --color-danger:  #DC2626;
+  /* Typography - Atkinson Hyperlegible Next (OFL-1.1), drawn by the Braille
+     Institute so that I, l and 1, O and 0 never read alike : one family for
+     the body, the interface, titles and key figures. Hierarchy comes from
+     weight (800) and size, never from a second face. Self-hosted. */
+  --font-sans: 'Atkinson Hyperlegible Next', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: 'Atkinson Hyperlegible Next', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  /* References only (RISK-1, CTRL-12) and keyboard shortcuts : Atkinson
+     Hyperlegible Mono, from the same family. */
+  --font-mono: 'Atkinson Hyperlegible Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  /* Neutral palette - "Ardoise" : blue-grey slate, white kept for the sheets
+     (cards, fields), so what can be handled stands out. */
+  --color-slate-0:   #FFFFFF;
+  --color-slate-50:  #F3F5F8;
+  --color-slate-100: #EEF1F5;
+  --color-slate-150: #EAEDF2;
+  --color-slate-200: #E6E9EF;
+  --color-slate-250: #DDE2EA;
+  --color-slate-300: #C0C7D3;
+  --color-slate-400: #8D95A5;
+  --color-slate-500: #576072;
+  --color-slate-600: #444C5C;
+  --color-slate-800: #262D3B;
+  --color-slate-900: #161B26;
+  /* Single identity colour - "balise" blue (the paint mark of a trail) */
+  --color-balise-200: #A8BAF4;
+  --color-balise-400: #4A68D4;
+  --color-balise-500: #2340A8;
+  --color-balise-600: #1A318A;
+  /* Semantic tones - used for status only */
+  --color-success: #2E9E5B;
+  --color-warning: #E08A1E;
+  --color-danger:  #D92D20;
   --color-info:    #0891B2;
-  /* Basalt scale for dark mode : warm charcoal, never true black */
-  --color-basalt-950: #121110;
-  --color-basalt-900: #181715;
-  --color-basalt-850: #1B1A18;
-  --color-basalt-800: #232220;
-  --color-basalt-700: #2B2927;
-  --color-basalt-650: #312F2C;
-  --color-basalt-600: #363431;
-  --color-basalt-400: #A6A198;
-  --color-basalt-300: #B8B3AA;
-  --color-basalt-100: #ECEAE6;
+  /* Night slate for dark mode : blue-black, never true black */
+  --color-night-950: #0F131A;
+  --color-night-900: #121720;
+  --color-night-850: #141922;
+  --color-night-800: #181E28;
+  --color-night-700: #1C222D;
+  --color-night-650: #222936;
+  --color-night-600: #2A3240;
+  --color-night-400: #98A1B1;
+  --color-night-300: #B0B8C6;
+  --color-night-100: #E4E8EF;
+  /* Risk heat : the cells of a risk matrix take one solid fill in both
+     themes, the figures on them #161B26 (4.5:1 or more on each), each fill
+     3:1 or more against the page of either theme. */
+  --heat-critical: #DD766E;
+  --heat-high: #D2802D;
+  --heat-moderate: #8D95A5;
+  --heat-low: #4AA570;
+  --heat-ink: #161B26;
+  /* Not assessed : the part of a gauge, or a cell, nobody has evaluated. */
+  --hatch: #C0C7D3;
 
-  /* Application shell : the module rail, then the panel of the module. */
-  --rail-w: 4.25rem;
-  --panel-w: 15.5rem;
-  --sidebar-w: calc(var(--rail-w) + var(--panel-w));
-  --sidebar-collapsed-w: var(--rail-w);
+  /* Application shell : one sidebar of 248 px, folded into an 84 px rail of
+     icons. */
+  --sidebar-w: 15.5rem;
+  --sidebar-collapsed-w: 5.25rem;
   --sidebar-inset: 0rem;
-  /* Height of the bottom navigation bar of a phone or tablet layout. */
-  --bottom-bar-h: 4.25rem;
+  /* Height of the top bar of a phone or tablet layout. */
+  --topbar-h: 3.75rem;
   /* Height the sticky page title bar occupies once pinned (compact form).
    * Other sticky elements (bulk-actions bar, sticky sidebar cards) clear
    * it so they never slide behind the title bar. What is scrolled to
@@ -83,57 +94,60 @@
   --field-bg-hover: rgba(255,255,255,.95);
   --field-border: rgba(0,0,0,.10);
   --field-border-hover: rgba(0,0,0,.16);
-  /* Radii : 12 px for a button or a kanban card, 18 px for a card, a kanban
-     column or a panel, 24 px for a dialog. */
+  /* Radii (regular components) : 12 px for a button or a kanban card, 18 px
+     for a kanban column or a panel, 20 px for a card, 24 px for a dialog.
+     Mineral components (gauges, risk-grid cells, pebbles) take a unique
+     outline instead, drawn by core/minerals.py. */
   --radius-xs: .375rem;
   --radius-sm: .5rem;
   --radius-md: .75rem;
   --radius-lg: 1.125rem;
   --radius-xl: 1.375rem;
   --radius-2xl: 1.5rem;
+  --radius-card: 1.25rem;
   /* Soft, layered shadows - depth comes from shadows, not outlines. Tinted
-     with the stone ink rather than pure black, so they stay warm. */
-  --shadow-xs: 0 1px 2px rgba(28,27,24,.05);
-  --shadow-sm: 0 1px 2px rgba(28,27,24,.06), 0 0 0 1px rgba(28,27,24,.04);
-  --shadow-md: 0 6px 16px rgba(28,27,24,.07), 0 2px 4px rgba(28,27,24,.04);
-  --shadow-lg: 0 12px 28px rgba(28,27,24,.09), 0 4px 8px rgba(28,27,24,.04);
-  --shadow-xl: 0 24px 56px rgba(28,27,24,.11), 0 8px 16px rgba(28,27,24,.05);
+     with the slate ink rather than pure black. */
+  --shadow-xs: 0 1px 2px rgba(22,27,38,.05);
+  --shadow-sm: 0 1px 2px rgba(22,27,38,.06), 0 0 0 1px rgba(22,27,38,.04);
+  --shadow-md: 0 6px 16px rgba(22,27,38,.07), 0 2px 4px rgba(22,27,38,.04);
+  --shadow-lg: 0 12px 28px rgba(22,27,38,.09), 0 4px 8px rgba(22,27,38,.04);
+  --shadow-xl: 0 24px 56px rgba(22,27,38,.11), 0 8px 16px rgba(22,27,38,.05);
   --shadow-glow: 0 0 0 3px rgba(99,102,241,.15);
-  /* Surfaces, from the back to the front : the application ground (module
-   * rail), the panel of the module, the page, a well (kanban column, inset
+  /* Surfaces, from the back to the front : the application ground (the
+   * sidebar), the panel, the page, a well (kanban column, inset
    * zone), and the white card on top. */
-  --bg-app: var(--color-stone-200);
-  --surface-panel: var(--color-stone-100);
-  --surface-well: var(--color-stone-150);
+  --bg-app: var(--color-slate-200);
+  --surface-panel: var(--color-slate-200);
+  --surface-well: var(--color-slate-150);
   --surface: #FFFFFF;
   --surface-raised: #FFFFFF;
-  --surface-muted: var(--color-stone-100);
-  --surface-subtle: var(--color-stone-250);
+  --surface-muted: var(--color-slate-50);
+  --surface-subtle: var(--color-slate-250);
   --surface-glass: rgba(255,255,255,.85);
   /* Near-opaque glass for floating dialogs: keeps a hint of frosting
    * while guaranteeing legible text over any backdrop */
   --surface-glass-strong: rgba(255,255,255,.97);
-  --bg-page: var(--color-stone-50);
+  --bg-page: var(--color-slate-50);
   /* Borders - hairline-thin, no thick variants */
-  --border-light: rgba(28,27,24,.08);
-  --border-subtle: rgba(28,27,24,.05);
-  --border-hairline: rgba(28,27,24,.03);
+  --border-light: rgba(22,27,38,.14);
+  --border-subtle: rgba(22,27,38,.06);
+  --border-hairline: rgba(22,27,38,.04);
   /* Edge shadow of a horizontally scrolling area (more content that way) */
   --scroll-shadow: rgba(0,0,0,.14);
   --border-glass: rgba(255,255,255,.5);
   /* Text */
-  --text-primary: var(--color-stone-900);
-  --text-secondary: var(--color-stone-600);
+  --text-primary: var(--color-slate-900);
+  --text-secondary: var(--color-slate-600);
   /* The lightest grey that carries text : 4.5:1 or more on every surface it
      sits on (page, card, subtle fill, tinted table row). Lighter greys
-     (stone-400 and below) are for borders and decoration only. */
-  --text-muted: var(--color-stone-500);
-  --text-xs: var(--color-stone-500);
+     (slate-400 and below) are for borders and decoration only. */
+  --text-muted: var(--color-slate-500);
+  --text-xs: var(--color-slate-500);
   /* Accent + semantic aliases (kept for backward compat) */
-  --accent: var(--color-navy-500);
-  --accent-soft: #E9EDF8;
-  --accent-hover: var(--color-navy-600);
-  --accent-glow: rgba(30,58,138,.20);
+  --accent: var(--color-balise-500);
+  --accent-soft: #E4E9F7;
+  --accent-hover: var(--color-balise-600);
+  --accent-glow: rgba(35,64,168,.20);
   --accent-contrast: #fff;
   /* Keyboard focus : one neutral ring, 3:1 or more against every surface in
      both themes (WCAG 1.4.11, 2.4.7). Drawn as an outline, or as a shadow
@@ -143,38 +157,34 @@
      a figure). The plain token stays the fill (dot, bar, icon tile, button),
      which only needs 3:1; the ink clears 4.5:1 on the surfaces and on its own
      soft background, in both themes. Text never uses the fill token. */
-  --accent-text: var(--color-navy-500);
-  --success-text: #146C36;
-  --warning-text: #994A08;
-  --danger-text: #B91C1C;
+  --accent-text: var(--color-balise-500);
+  --success-text: #17663A;
+  --warning-text: #8F4D07;
+  --danger-text: #B42318;
   --info-text: #0C6A82;
   --success: var(--color-success);
-  --success-soft: #E8F3EC;
+  --success-soft: #E5F3EA;
   --warning: var(--color-warning);
-  --warning-soft: #FAEFE2;
+  --warning-soft: #FCF0DF;
   --danger:  var(--color-danger);
-  --danger-soft: #FAEAE8;
+  --danger-soft: #FBE9E7;
   --info: var(--color-info);
   --info-soft: #E6F3F5;
-  /* ── Button fills (solid frosted system) ───────────────
-   * Every button shares the frosted chrome of the sidebar search
-   * field (backdrop blur, hairline border, soft shadow, calm hover).
-   * Colour is carried by a SOLID fill - no outline / wireframe
-   * buttons. The neutral / secondary button IS the search field's
-   * light glass. The primary keeps a hint of real frost (translucent
-   * navy); semantic hues use an opaque, slightly deepened fill so the
-   * white label clears WCAG AA. Fill + text are tuned per theme. */
-  --btn-primary-bg: color-mix(in srgb, var(--accent) 92%, transparent);
-  --btn-primary-bg-hover: var(--color-navy-600);
+  /* ── Button fills ───────────────
+   * Regular buttons : the primary is a solid balise fill, the secondary a
+   * 1 px line on the sheet. Semantic hues use an opaque, slightly deepened
+   * fill so the label clears WCAG AA. Fill + text are tuned per theme. */
+  --btn-primary-bg: var(--accent);
+  --btn-primary-bg-hover: var(--color-balise-600);
   --btn-primary-fg: var(--accent-contrast);
-  --btn-danger-bg: #C01C1C;
-  --btn-danger-bg-hover: #A21717;
+  --btn-danger-bg: #B42318;
+  --btn-danger-bg-hover: #8F1B13;
   --btn-danger-fg: #fff;
-  --btn-success-bg: #0F7A37;
-  --btn-success-bg-hover: #0C652D;
+  --btn-success-bg: #17663A;
+  --btn-success-bg-hover: #11502D;
   --btn-success-fg: #fff;
-  --btn-warning-bg: #B45309;
-  --btn-warning-bg-hover: #8F4207;
+  --btn-warning-bg: #8F4D07;
+  --btn-warning-bg-hover: #723D05;
   --btn-warning-fg: #fff;
   --btn-info-bg: #0E7490;
   --btn-info-bg-hover: #0B5F76;
@@ -190,7 +200,7 @@
   --ease-out-expo: cubic-bezier(.16,1,.3,1);
   /* Module accents - all aliased to the single brand colour.
    * The eyebrow + underline visual signals "you are inside a module"
-   * but the colour stays navy across the whole product. Per-module
+   * but the colour stays balise blue across the whole product. Per-module
    * hues were tried (red/orange/teal/...) and rejected: too much
    * visual noise on top of an already calm canvas. */
   --module-accent-risks:        var(--accent);
@@ -219,7 +229,7 @@
   --module-accent-helpers-soft: var(--accent-soft);
   --module-accent-dashboard:    var(--accent);
   --module-accent-dashboard-soft:var(--accent-soft);
-  /* Bootstrap's own surfaces follow the stone palette. */
+  /* Bootstrap's own surfaces follow the slate palette. */
   --bs-body-bg: var(--bg-page);
   --bs-body-color: var(--text-primary);
   --bs-secondary-bg: var(--surface-subtle);
@@ -228,80 +238,81 @@
 }
 
 [data-bs-theme="dark"] {
-  /* Basalt : warm charcoal, never true black. The surfaces lighten toward
-   * the front : ground, panel, page, well, card. */
-  --bg-app: var(--color-basalt-950);
-  --surface-panel: var(--color-basalt-900);
-  --surface-well: var(--color-basalt-800);
-  --bg-page: var(--color-basalt-850);
-  --surface: var(--color-basalt-700);
-  --surface-raised: var(--color-basalt-650);
-  --surface-muted: var(--color-basalt-800);
-  --surface-subtle: var(--color-basalt-600);
-  --surface-glass: rgba(43,41,39,.82);
-  --surface-glass-strong: rgba(43,41,39,.96);
-  --border-light: rgba(236,234,230,.10);
-  --border-subtle: rgba(236,234,230,.06);
-  --border-hairline: rgba(236,234,230,.05);
+  /* Night slate : blue-black, never true black. The surfaces lighten toward
+   * the front : ground (the sidebar), page, well, sheet. */
+  --hatch: #465061;
+  --bg-app: var(--color-night-950);
+  --surface-panel: var(--color-night-950);
+  --surface-well: var(--color-night-800);
+  --bg-page: var(--color-night-850);
+  --surface: var(--color-night-700);
+  --surface-raised: var(--color-night-650);
+  --surface-muted: var(--color-night-800);
+  --surface-subtle: var(--color-night-600);
+  --surface-glass: rgba(28,34,45,.82);
+  --surface-glass-strong: rgba(28,34,45,.96);
+  --border-light: rgba(228,232,239,.15);
+  --border-subtle: rgba(228,232,239,.06);
+  --border-hairline: rgba(228,232,239,.05);
   --scroll-shadow: rgba(0,0,0,.5);
   --border-glass: rgba(255,255,255,.06);
-  --text-primary: var(--color-basalt-100);
-  --text-secondary: var(--color-basalt-300);
-  --text-muted: var(--color-basalt-400);
-  --text-xs: var(--color-basalt-400);
-  --accent: var(--color-navy-400);
-  --accent-soft: rgba(59,91,184,.14);
-  --accent-hover: var(--color-navy-300);
-  --accent-glow: rgba(59,91,184,.22);
+  --text-primary: var(--color-night-100);
+  --text-secondary: var(--color-night-300);
+  --text-muted: var(--color-night-400);
+  --text-xs: var(--color-night-400);
+  --accent: var(--color-balise-400);
+  --accent-soft: #222D52;
+  --accent-hover: var(--color-balise-200);
+  --accent-glow: rgba(74,104,212,.24);
   --accent-contrast: #fff;
-  /* Ink (dark) : the navy fill is too deep to read as text on charcoal, so
+  /* Ink (dark) : the balise fill is too deep to read as text on night slate, so
      links and accent labels take a lighter tint of the same hue. */
-  --accent-text: #9DB1F2;
-  --success-text: #4FD08F;
-  --warning-text: #F2AE55;
-  --danger-text: #F69A94;
+  --accent-text: #A8BAF4;
+  --success-text: #6FD39A;
+  --warning-text: #F2B565;
+  --danger-text: #F59A90;
   --info-text: #5CCBDF;
-  --success: #10b981;
-  --warning: #f59e0b;
-  --danger: #ef4444;
+  --success: #3DB872;
+  --warning: #E9A23B;
+  --danger: #EC5D61;
   --info: #06b6d4;
   /* Soft fills stay light enough that a badge on a tinted table row (two
      tints stacked) still reads at 4.5:1 : core/tests/test_contrast.py. */
-  --success-soft: rgba(22,163,74,.14);
-  --warning-soft: rgba(217,119,6,.14);
-  --danger-soft: rgba(220,38,38,.14);
+  --success-soft: #1B3325;
+  --warning-soft: #38291A;
+  --danger-soft: #3A1F1C;
   --info-soft: rgba(8,145,178,.14);
   /* Button fills (dark) : vivid semantic hues read best on the dark
-   * canvas with a deep-tinted label rather than white. Primary navy
+   * canvas with a deep-tinted label rather than white. Primary balise blue
    * keeps the white label. */
-  --btn-primary-bg: color-mix(in srgb, var(--accent) 92%, transparent);
-  --btn-primary-bg-hover: #2F4A9E;
+  --btn-primary-bg: var(--accent);
+  --btn-primary-bg-hover: #3A57C0;
   --btn-primary-fg: var(--accent-contrast);
-  --btn-danger-bg: #ef4444;
-  --btn-danger-bg-hover: #f05a5a;
-  --btn-danger-fg: #2a1212;
-  --btn-success-bg: #10b981;
-  --btn-success-bg-hover: #1fc88f;
-  --btn-success-fg: #08251b;
-  --btn-warning-bg: #f59e0b;
-  --btn-warning-bg-hover: #fbae26;
-  --btn-warning-fg: #2a1c00;
+  --btn-danger-bg: #EC5D61;
+  --btn-danger-bg-hover: #F07377;
+  --btn-danger-fg: #0F131A;
+  --btn-success-bg: #3DB872;
+  --btn-success-bg-hover: #52C483;
+  --btn-success-fg: #0F131A;
+  --btn-warning-bg: #E9A23B;
+  --btn-warning-bg-hover: #EDB057;
+  --btn-warning-fg: #141922;
   --btn-info-bg: #06b6d4;
   --btn-info-bg-hover: #1ac3df;
   --btn-info-fg: #04222a;
   --shadow-xs: 0 1px 2px rgba(0,0,0,.25);
-  --shadow-sm: 0 1px 2px rgba(0,0,0,.35), 0 0 0 1px rgba(236,234,230,.05);
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.35), 0 0 0 1px rgba(228,232,239,.05);
   --shadow-md: 0 4px 16px rgba(0,0,0,.24);
   --shadow-lg: 0 12px 32px rgba(0,0,0,.32);
   --shadow-xl: 0 20px 48px rgba(0,0,0,.4);
   --shadow-glow: 0 0 0 1px rgba(129,140,248,.1), 0 4px 16px rgba(129,140,248,.06);
   --text-sidebar-sub: var(--text-secondary);
-  --glass: rgba(43,41,39,.45);
-  --glass-hover: rgba(54,52,49,.65);
-  --field-bg: rgba(43,41,39,.55);
-  --field-bg-hover: rgba(54,52,49,.75);
-  --field-border: rgba(236,234,230,.10);
-  --field-border-hover: rgba(236,234,230,.18);
+  --glass: rgba(28,34,45,.45);
+  --glass-hover: rgba(34,41,54,.65);
+  --field-bg: rgba(28,34,45,.55);
+  --field-bg-hover: rgba(34,41,54,.75);
+  --field-border: rgba(228,232,239,.10);
+  --field-border-hover: rgba(228,232,239,.18);
   /* Module accents (dark mode) - all aliased to the single brand colour. */
   --module-accent-risks:        var(--accent);
   --module-accent-risks-soft:   var(--accent-soft);
@@ -327,7 +338,7 @@
   --module-accent-helpers-soft: var(--accent-soft);
   --module-accent-dashboard:    var(--accent);
   --module-accent-dashboard-soft:var(--accent-soft);
-  /* Bootstrap's own surfaces follow the stone palette. */
+  /* Bootstrap's own surfaces follow the slate palette. */
   --bs-body-bg: var(--bg-page);
   --bs-body-color: var(--text-primary);
   --bs-secondary-bg: var(--surface-subtle);

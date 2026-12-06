@@ -195,7 +195,7 @@ class CompanySettingsForm(forms.ModelForm):
             "assistant_name": forms.TextInput(attrs={"class": "form-control", "placeholder": "Ask Cairn"}),
             "address": forms.Textarea(attrs={"class": "form-control no-richtext", "rows": 3}),
             "accent_color": forms.TextInput(attrs={
-                "class": "form-control", "placeholder": "#1E3A8A",
+                "class": "form-control", "placeholder": "#2340A8",
                 "pattern": "#?[0-9A-Fa-f]{6}", "maxlength": 7,
             }),
             "use_logo_as_app_brand": forms.CheckboxInput(attrs={"class": "form-check-input", "role": "switch"}),

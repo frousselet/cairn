@@ -1,13 +1,13 @@
-{% load i18n %}
+{% load i18n ui %}
 {# Widget: compliance by framework. Expects `active_frameworks`. #}
 <div class="card h-100">
   <div class="card-body">
     <div class="d-flex align-items-center justify-content-between gap-2 mb-3 flex-wrap">
       <h2 class="card-title mb-0"><i class="bi bi-journal-bookmark me-1 text-accent" aria-hidden="true"></i> {% trans "Frameworks" %}</h2>
       <div class="d-flex flex-wrap gap-2" style="font-size:.7rem;color:var(--text-muted)">
-        <span><span class="d-inline-block rounded-1 me-1" style="width:10px;height:10px;background:var(--bs-success);vertical-align:middle"></span>{% trans "Compliant" %}</span>
-        <span><span class="d-inline-block rounded-1 me-1" style="width:10px;height:10px;background:var(--bs-danger);vertical-align:middle"></span>{% trans "Non-compliant" %}</span>
-        <span><span class="d-inline-block rounded-1 me-1" style="width:10px;height:10px;background:var(--bs-secondary);vertical-align:middle"></span>{% trans "Not assessed" %}</span>
+        <span><span class="d-inline-block rounded-1 me-1" style="width:10px;height:10px;background:var(--success);vertical-align:middle"></span>{% trans "Compliant" %}</span>
+        <span><span class="d-inline-block rounded-1 me-1" style="width:10px;height:10px;background:var(--danger);vertical-align:middle"></span>{% trans "Non-compliant" %}</span>
+        <span><span class="d-inline-block rounded-1 me-1" style="width:10px;height:10px;background:var(--hatch);vertical-align:middle"></span>{% trans "Not assessed" %}</span>
         <span><span class="d-inline-block rounded-1 me-1 seg-na" style="width:10px;height:10px;vertical-align:middle"></span>{% trans "Not applicable" %}</span>
       </div>
     </div>
@@ -24,12 +24,7 @@
           {{ fw.computed_compliance|default:0 }}%
         </span>
       </div>
-      <div class="progress" role="img" aria-label="{% blocktrans with name=fw.short_name|default:fw.name pct=fw.computed_compliance|default:0 %}{{ name }} : {{ pct }}% compliant{% endblocktrans %}">
-        {% if fw.seg_conform %}<div class="progress-bar bg-success" style="width:{{ fw.seg_conform }}%" title="{% trans 'Compliant' %}"></div>{% endif %}
-        {% if fw.seg_nonconform %}<div class="progress-bar bg-danger" style="width:{{ fw.seg_nonconform }}%" title="{% trans 'Non-compliant' %}"></div>{% endif %}
-        {% if fw.seg_unassessed %}<div class="progress-bar bg-secondary" style="width:{{ fw.seg_unassessed }}%" title="{% trans 'Not assessed' %}"></div>{% endif %}
-        {% if fw.seg_na %}<div class="progress-bar seg-na" style="width:{{ fw.seg_na }}%" title="{% trans 'Not applicable' %}"></div>{% endif %}
-      </div>
+      <span class="gauge gauge--stacked" role="img" aria-label="{% blocktrans with name=fw.short_name|default:fw.name pct=fw.computed_compliance|default:0 %}{{ name }} : {{ pct }}% compliant{% endblocktrans %}" style="--gauge-mask:{% gauge_mask fw.pk %}">{% if fw.seg_conform %}<span class="gauge__part" style="flex:{{ fw.seg_conform }} 1 0;--gauge-fill:var(--success)" title="{% trans 'Compliant' %}"></span>{% endif %}{% if fw.seg_nonconform %}<span class="gauge__part" style="flex:{{ fw.seg_nonconform }} 1 0;--gauge-fill:var(--danger)" title="{% trans 'Non-compliant' %}"></span>{% endif %}{% if fw.seg_unassessed %}<span class="gauge__part" style="flex:{{ fw.seg_unassessed }} 1 0;--gauge-fill:var(--hatch)" title="{% trans 'Not assessed' %}"></span>{% endif %}{% if fw.seg_na %}<span class="gauge__part seg-na" style="flex:{{ fw.seg_na }} 1 0" title="{% trans 'Not applicable' %}"></span>{% endif %}</span>
     </div>
     {% endfor %}
     </div>

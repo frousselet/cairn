@@ -16,21 +16,21 @@ reason. `get_static_prefix` only reads STATIC_URL.
   <title>{% block title %}{% endblock %} - Cairn</title>
   <style>
     @font-face {
-      font-family: "GitLab Sans";
-      font-weight: 100 900;
+      font-family: "Atkinson Hyperlegible Next";
+      font-weight: 200 800;
       font-display: swap;
-      src: url('{% get_static_prefix %}vendor/gitlab-sans/GitLabSans.woff2') format('woff2');
+      src: url('{% get_static_prefix %}vendor/atkinson-hyperlegible-next/latin-wght-normal.woff2') format('woff2');
     }
     :root {
-      --bg: #F8F7F5; --surface: #FFFFFF; --border: rgba(0,0,0,.08);
-      --text: #1C1B18; --text-secondary: #57534C; --text-muted: #64605A;
-      --accent: #1E3A8A; --accent-text: #1E3A8A; --accent-hover: #1E2E5E; --accent-contrast: #FFFFFF;
+      --bg: #F3F5F8; --surface: #FFFFFF; --border: rgba(0,0,0,.08);
+      --text: #161B26; --text-secondary: #444C5C; --text-muted: #576072;
+      --accent: #2340A8; --accent-text: #2340A8; --accent-hover: #1A318A; --accent-contrast: #FFFFFF;
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #121110; --surface: #232220; --border: rgba(255,255,255,.10);
-        --text: #ECEAE6; --text-secondary: #B8B3AA; --text-muted: #A6A198;
-        --accent: #3B5BB8; --accent-text: #9DB1F2; --accent-hover: #4C6BC6; --accent-contrast: #FFFFFF;
+        --bg: #0F131A; --surface: #181E28; --border: rgba(255,255,255,.10);
+        --text: #E4E8EF; --text-secondary: #B0B8C6; --text-muted: #98A1B1;
+        --accent: #4A68D4; --accent-text: #A8BAF4; --accent-hover: #3A57C0; --accent-contrast: #FFFFFF;
       }
     }
     * { box-sizing: border-box; }
@@ -43,7 +43,7 @@ reason. `get_static_prefix` only reads STATIC_URL.
       padding: 1.5rem;
       background: var(--bg);
       color: var(--text);
-      font: 400 .9375rem/1.6 "GitLab Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+      font: 400 .9375rem/1.6 "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", sans-serif;
       font-synthesis: none;
     }
     .error-card {
@@ -56,7 +56,7 @@ reason. `get_static_prefix` only reads STATIC_URL.
     }
     .error-brand { display: flex; align-items: center; gap: .625rem; margin-bottom: 1.75rem; }
     .error-brand svg { width: 2rem; height: 2rem; flex: none; }
-    .error-brand span { font-size: 1.25rem; font-weight: 810; color: var(--accent-text); }
+    .error-brand span { font-size: 1.25rem; font-weight: 800; color: var(--accent-text); }
     .error-eyebrow {
       margin: 0 0 .5rem;
       font-size: .75rem;
@@ -65,7 +65,7 @@ reason. `get_static_prefix` only reads STATIC_URL.
       text-transform: uppercase;
       color: var(--text-muted);
     }
-    h1 { margin: 0 0 .75rem; font-size: 1.75rem; font-weight: 810; line-height: 1.2; }
+    h1 { margin: 0 0 .75rem; font-size: 1.75rem; font-weight: 800; line-height: 1.2; }
     p { margin: 0 0 1.75rem; color: var(--text-secondary); }
     .error-actions { display: flex; flex-wrap: wrap; gap: .625rem; }
     .btn {
@@ -93,7 +93,7 @@ reason. `get_static_prefix` only reads STATIC_URL.
 <body>
   <main class="error-card">
     <div class="error-brand">
-      {% include "includes/cairn_mark.html" with tile="#1E3A8A" %}
+      {% include "includes/cairn_mark.html" with tile="#2340A8" %}
       <span>Cairn</span>
     </div>
     <p class="error-eyebrow">{% block eyebrow %}{% endblock %}</p>

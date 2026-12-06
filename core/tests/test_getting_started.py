@@ -138,7 +138,7 @@ class TestTheDashboard:
         assert "No framework is followed yet" in html
         # No red arrow, no red bar : nothing has failed, nothing has begun.
         assert 'class="overall-compliance__delta ' not in html
-        assert 'class="overall-compliance__bar overall-compliance__bar--none"' in html
+        assert 'class="gauge gauge--lg gauge--none"' in html
 
     def test_a_started_instance_shows_the_dashboard_alone(self, client, admin):
         _take_every_step()

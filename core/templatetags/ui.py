@@ -468,23 +468,158 @@ def badge(value=None, *, type=None, variant=None, icon=None, label=None, classes
     }
 
 
-@register.inclusion_tag("components/progress_bar.html")
-def progress_bar(pct, *, scheme="progress", variant=None, title=None, count=None, total=None):
-    """Render a standard progress bar (1rem tall, percentage inside, min 60px).
+# ── Mineral components ─────────────────────────────────────────────────
+# Gauges, risk-grid cells and pebbles take a unique rounded outline drawn
+# from a seed (core/minerals.py). Buttons and cards stay regular.
+
+# The fill of a gauge, per tone : the status fills, the identity blue for a
+# plain progress.
+GAUGE_TONES = {
+    "accent": "var(--accent)",
+    "info": "var(--accent)",
+    "primary": "var(--accent)",
+    "success": "var(--success)",
+    "warning": "var(--warning)",
+    "danger": "var(--danger)",
+    "secondary": "var(--hatch)",
+}
+
+
+def _mineral_key(context, kind, key):
+    """The seed of a mineral element : its own key, else its rank on the page.
+
+    A key names what the element stands for (a record, a cell, a row), so
+    the shape follows it from page to page. Without one, the element takes
+    its rank among the elements of its kind on the page : stable for a page,
+    and two elements of one page never share it.
+    """
+    if key not in (None, ""):
+        return f"{kind}:{key}"
+    counters = context.render_context.setdefault("_cairn_mineral_counters", {})
+    counters[kind] = counters.get(kind, 0) + 1
+    request = context.get("request")
+    path = getattr(request, "path", "")
+    return f"{kind}:{path}:{counters[kind]}"
+
+
+@register.simple_tag(takes_context=True)
+def pebble(context, key=None):
+    """``style="{% pebble obj.pk %}"`` : the outline of a pebble.
+
+    For a level badge, a checkbox, a lifecycle marker, a matrix marker or an
+    avatar : eight elliptical radii between 36 and 64 %, unique per key.
+    """
+    from core.minerals import pebble as shape
+
+    return f"border-radius:{shape(_mineral_key(context, 'pebble', key))};"
+
+
+@register.simple_tag(takes_context=True)
+def rock(context, key=None):
+    """``style="{% rock 'current' 4 3 %}"`` : the outline of a cut stone.
+
+    For a cell of a risk grid : a square whose corners are each rounded
+    differently (6 to 17 px), unique per key (the grid and the coordinates).
+    """
+    from core.minerals import rock as shape
+
+    return f"border-radius:{shape(_mineral_key(context, 'rock', key))};"
+
+
+def _percent(value):
+    try:
+        number = float(value) if value not in (None, "") else 0.0
+    except (TypeError, ValueError):
+        number = 0.0
+    return max(0.0, min(100.0, number))
+
+
+@register.simple_tag(takes_context=True)
+def gauge_mask(context, key=None):
+    """``style="--gauge-mask:{% gauge_mask 'overall' %}"`` : the outline of a gauge.
+
+    For a gauge whose markup a widget writes itself (a marker the page's
+    script moves); otherwise use ``{% gauge %}``.
+    """
+    from core.minerals import gauge_mask as shape
+
+    return shape(_mineral_key(context, "gauge", key))
+
+
+@register.inclusion_tag("components/gauge.html", takes_context=True)
+def gauge(context, pct, *, key=None, tone="accent", label=None, target=None, size=None, show_value=False):
+    """``{% gauge 62 key=framework.pk label=_("62 % compliant") %}`` : a mineral gauge.
+
+    One continuous bar, 10 px high (14 px with ``size="lg"``), whose outline
+    is a smooth irregular stratum unique to ``key`` (core.minerals). The fill
+    ends round; ``tone`` picks its colour (accent, success, warning, danger).
+    ``target`` (0-100) draws a tick across the bar where the objective sits.
+    ``label`` is its accessible name (the value by default); ``show_value``
+    prints the percentage beside it.
+    """
+    from core.minerals import gauge_mask
+
+    value = _percent(pct)
+    return {
+        "pct": round(value),
+        "width": f"{value:.1f}",
+        "fill": GAUGE_TONES.get(tone, GAUGE_TONES["accent"]),
+        "mask": gauge_mask(_mineral_key(context, "gauge", key)),
+        "label": label if label is not None else f"{round(value)}%",
+        "target": None if target in (None, "") else f"{_percent(target):.1f}",
+        "large": size == "lg",
+        "show_value": show_value,
+    }
+
+
+@register.inclusion_tag("components/stacked_gauge.html", takes_context=True)
+def stacked_gauge(context, *, compliant=0, non_compliant=0, not_assessed=0, key=None, label=None):
+    """``{% stacked_gauge compliant=12 non_compliant=3 not_assessed=5 key=fw.pk %}``.
+
+    The mineral gauge split into compliant (success), non-compliant (danger)
+    and not assessed (hatch) parts, joined by 2 px gaps. ``label`` is its
+    accessible name.
+    """
+    from core.minerals import gauge_mask
+
+    from django.utils.translation import gettext
+
+    parts = []
+    for count, fill, name in (
+        (compliant, "var(--success)", gettext("Compliant")),
+        (non_compliant, "var(--danger)", gettext("Non-compliant")),
+        (not_assessed, "var(--hatch)", gettext("Not assessed")),
+    ):
+        try:
+            number = max(0, int(count or 0))
+        except (TypeError, ValueError):
+            number = 0
+        parts.append({"count": number, "fill": fill, "name": name})
+    return {
+        "parts": [part for part in parts if part["count"]],
+        "mask": gauge_mask(_mineral_key(context, "gauge", key)),
+        # Without a label, the gauge names its parts : an image needs a name.
+        "label": label or ", ".join(f"{part['name']} : {part['count']}" for part in parts),
+    }
+
+
+@register.inclusion_tag("components/progress_bar.html", takes_context=True)
+def progress_bar(context, pct, *, scheme="progress", variant=None, title=None, count=None, total=None, key=None):
+    """Render a standard progress : a mineral gauge and its percentage beside it.
 
     pct      : percentage value (0-100); rounded for display and width.
     scheme   : colour scheme when ``variant`` is not given -
-               "progress" (>=100 success, >=50 info, else warning) or
+               "progress" (>=100 success, >=50 accent, else warning) or
                "score" (>=80 success, >=50 warning, else danger).
-    variant  : explicit Bootstrap colour (e.g. "info") to bypass the scheme.
-    title    : tooltip on the track; if omitted and ``count``/``total`` are
+    variant  : explicit colour (e.g. "info") to bypass the scheme.
+    title    : tooltip on the gauge; if omitted and ``count``/``total`` are
                given, defaults to ``"count/total"``.
-    Light bars (info / warning) get dark, semibold text for contrast.
+    key      : the seed of the gauge's outline (the record it measures);
+               without one, its rank on the page.
     """
-    try:
-        value = float(pct) if pct is not None else 0
-    except (TypeError, ValueError):
-        value = 0
+    from core.minerals import gauge_mask
+
+    value = _percent(pct)
     if variant is None:
         if scheme == "score":
             variant = "success" if value >= 80 else "warning" if value >= 50 else "danger"
@@ -494,8 +629,9 @@ def progress_bar(pct, *, scheme="progress", variant=None, title=None, count=None
         title = f"{count}/{total}"
     return {
         "pct": round(value),
-        "variant": variant,
-        "text_dark": variant in ("info", "warning"),
+        "width": f"{value:.1f}",
+        "fill": GAUGE_TONES.get(variant, GAUGE_TONES["accent"]),
+        "mask": gauge_mask(_mineral_key(context, "gauge", key)),
         "title": title,
     }
 
@@ -1178,7 +1314,7 @@ def do_section_card(parser, token):
 def _nav_sections(context):
     """The sections the user may open, computed once per request.
 
-    The rail and the panel both render them : the permission checks run once.
+    The sidebar and the dashboard render them : the permission checks run once.
     """
     from core.navigation import visible_menu
 
@@ -1193,27 +1329,23 @@ def _nav_sections(context):
     return cached
 
 
+# The sections set apart at the foot of the sidebar, after a separator : set
+# up once, then rarely opened.
+SIDEBAR_TAIL = ("reference", "administration")
+
+
 @register.inclusion_tag("includes/sidebar_menu.html", takes_context=True)
 def sidebar_menu(context):
-    """``{% sidebar_menu %}`` : the panel of the module, one group per section.
+    """``{% sidebar_menu %}`` : the modules of the sidebar, one level.
 
     Rendered from ``core.navigation.MENU``, the single declaration of the
-    navigation, which the breadcrumbs are derived from as well. Every group
-    ships hidden : the script after the sidebar shows the one holding the
-    current page, or the one picked in the rail.
+    navigation, which the breadcrumbs are derived from as well. Each module
+    is an icon and a name; its pages ship hidden beneath it, and the script
+    after the sidebar opens the list of the module holding the current page.
     """
-    return {"nav_sections": _nav_sections(context)}
-
-
-@register.inclusion_tag("includes/sidebar_rail.html", takes_context=True)
-def sidebar_rail(context):
-    """``{% sidebar_rail %}`` : one button per section in the module rail.
-
-    Its link leads to the first page of the section (without a script, or
-    opened in a new tab); with the script, a click shows the section's pages
-    in the panel.
-    """
-    return {"nav_sections": _nav_sections(context)}
+    sections = _nav_sections(context)
+    tail = next((section["key"] for section in sections if section["key"] in SIDEBAR_TAIL), None)
+    return {"nav_sections": sections, "separator_before": tail}
 
 
 @register.filter

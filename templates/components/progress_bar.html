@@ -1,4 +1,2 @@
 {# Rendered by {% progress_bar %} (core.templatetags.ui) - do not include directly. #}
-<div class="progress" style="height:1rem;min-width:60px"{% if title %} title="{{ title }}"{% endif %}>
-  <div class="progress-bar bg-{{ variant }}{% if text_dark %} text-dark{% endif %} fw-semibold" style="width:{{ pct }}%">{{ pct }}%</div>
-</div>
+<span class="gauge-row"{% if title %} title="{{ title }}"{% endif %}><span class="gauge-wrap"><span class="gauge" role="img" aria-label="{{ pct }}%" style="--gauge-mask:{{ mask }}"><span class="gauge__fill" style="width:{{ width }}%;--gauge-fill:{{ fill }}"></span></span></span><span class="gauge-value tabular-nums" aria-hidden="true">{{ pct }}%</span></span>

@@ -13053,6 +13053,28 @@ def _register_accounts_tools(server):
         get_dashboard_layout,
     )
 
+    def get_module_completeness(user, arguments):
+        """Return how complete each module is for the authenticated user."""
+        from core.module_completeness import module_completeness
+
+        return {"modules": module_completeness(user)}
+
+    server.register_tool(
+        "get_module_completeness",
+        (
+            "Get how complete each module is for the authenticated user, least "
+            "complete first (the dashboard's Completeness by module widget). Each "
+            "entry is {key, label, icon, complete, total, percent, blocking, "
+            "actions}: `complete` records out of `total` records the user may reach "
+            "in the module's registers (archived ones left out), `percent` the "
+            "rounded share, `blocking` the records a blocking requirement holds "
+            "back, and `actions` the first blocking requirements as {record, url, "
+            "action}. A module with no record to complete is left out."
+        ),
+        {"type": "object", "properties": {}},
+        get_module_completeness,
+    )
+
     def update_dashboard_layout(user, arguments):
         """Replace the authenticated user's home-dashboard widget layout.
 

@@ -18,10 +18,10 @@ TEXT_CONTRAST = 4.5
 # The surfaces accent-coloured text sits on, per theme, darkest (light theme)
 # or lightest (dark theme) first : the page, the cards, the subtle fills and
 # the tinted table rows. An ink readable on these is readable everywhere.
-LIGHT_SURFACES = ("#E6E3DE", "#EDEBE7", "#EEECE8", "#F4F3F0", "#F8F7F5", "#FFFFFF")
-DARK_SURFACES = ("#493927", "#363431", "#312F2C", "#2B2927", "#232220", "#1B1A18", "#121110")
+LIGHT_SURFACES = ("#DDE2EA", "#E6E9EF", "#EAEDF2", "#EEF1F5", "#F3F5F8", "#FFFFFF")
+DARK_SURFACES = ("#493927", "#2A3240", "#222936", "#1C222D", "#181E28", "#141922", "#0F131A")
 
-DARK_LABEL = "#1C1B18"
+DARK_LABEL = "#161B26"
 LIGHT_LABEL = "#FFFFFF"
 
 

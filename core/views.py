@@ -995,6 +995,24 @@ class DashboardIndicatorWidgetPartialView(LoginRequiredMixin, TemplateView):
         return ctx
 
 
+class DashboardModuleCompletenessPartialView(LoginRequiredMixin, TemplateView):
+    """The rows of the *Completeness by module* widget, loaded after the page.
+
+    Adding up the completeness of every record of every module the user may
+    open reads each record : the widget asks for it once the dashboard is on
+    screen, so the page itself never waits for it.
+    """
+
+    template_name = "dashboard/widgets/_module_completeness_rows.html"
+
+    def get_context_data(self, **kwargs):
+        from core.module_completeness import module_completeness
+
+        ctx = super().get_context_data(**kwargs)
+        ctx["modules"] = module_completeness(self.request.user)
+        return ctx
+
+
 class DashboardIndicatorsPartialView(LoginRequiredMixin, TemplateView):
     """Return only the indicators partial for WebSocket-triggered refreshes."""
 
@@ -1310,7 +1328,7 @@ def get_calendar_events(user, start=None, end=None, categories=None):
     if "compliance_assessment" in categories:
         qs = _filter_scoped(ComplianceAssessment.objects.all(), user)
         add_range(qs, "assessment_start_date", "assessment_end_date",
-                  "compliance_assessment", "#1E3A8A",
+                  "compliance_assessment", "#2340A8",
                   "compliance:assessment-detail",
                   kind_start=_("Audit start"), kind_end=_("Audit end"),
                   responsible="assessor")
@@ -2730,6 +2748,11 @@ class StyleGuideView(LoginRequiredMixin, TemplateView):
             {"label": _("Delete"), "url": "#", "variant": "danger", "icon": "trash", "confirm": _("Confirm deletion?")},
         ]
 
+        # Mineral components : one cut stone per heat band, a few pebbles.
+        from risks.views import HEAT_BANDS
+
+        ctx["sg_heat_bands"] = HEAT_BANDS
+        ctx["sg_pebble_keys"] = [f"sg-pebble-{index}" for index in range(6)]
         # Samples for "create short, complete on the record" : what a record
         # still needs, and the first steps of a new instance. Built from the
         # real declarations, so the page shows the sentences users read.

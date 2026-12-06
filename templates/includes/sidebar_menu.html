@@ -1,18 +1,25 @@
 {% load i18n %}
 {% comment %}
-The panel of the module, rendered from core.navigation.MENU by
-{% sidebar_menu %}. One group per section, each holding the section's pages.
-Every group ships hidden; the script after the sidebar shows the one holding
-the current page (or the one picked in the rail), so the panel is always
-derived from the URL. `data-nav-paths` lists every URL an entry stands for (its
-views), which is how the entry is marked current on any of them and on their
-detail pages.
+The modules of the sidebar, rendered from core.navigation.MENU by
+{% sidebar_menu %} : one level, an icon and a name per module. Its link leads
+to the module's first page. The pages of a module open beneath it, indented,
+only for the module holding the current page : every list of pages ships
+hidden and the script after the sidebar shows the one holding the current
+page, so the sidebar is always derived from the URL. `data-nav-paths` lists
+every URL an entry stands for (its views), which is how the entry is marked
+current on any of them and on their detail pages. Reference data and
+administration come last, after a separator.
 {% endcomment %}
 {% for section in nav_sections %}
-<div class="sidebar-group" id="nav-{{ section.key }}" role="group" aria-labelledby="nav-{{ section.key }}-title" hidden>
-  <p class="sidebar-group__title" id="nav-{{ section.key }}-title">{{ section.label }}</p>
-  {% for item in section.items %}
-  <a href="{{ item.url }}" class="sidebar-link sidebar-sub" data-nav-paths="{{ item.paths }}">{{ item.label }}</a>
-  {% endfor %}
+{% if section.key == separator_before %}<span class="sidebar-sep" role="presentation"></span>{% endif %}
+<div class="sidebar-module" data-section="{{ section.key }}">
+  <a href="{{ section.items.0.url }}" class="sidebar-module__link" aria-controls="nav-{{ section.key }}" aria-expanded="false" data-tooltip="{{ section.label }}">
+    <i class="bi bi-{{ section.icon }}" aria-hidden="true"></i><span class="sidebar-label">{{ section.label }}</span>
+  </a>
+  <div class="sidebar-group" id="nav-{{ section.key }}" role="group" aria-label="{{ section.label }}" hidden>
+    {% for item in section.items %}
+    <a href="{{ item.url }}" class="sidebar-link sidebar-sub" data-nav-paths="{{ item.paths }}">{{ item.label }}</a>
+    {% endfor %}
+  </div>
 </div>
 {% endfor %}

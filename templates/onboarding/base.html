@@ -35,27 +35,20 @@
   })();
   </script>
   <style>
-    /* GitLab Sans (OFL-1.1) - self-hosted via @gitlab/fonts on jsDelivr. */
-    @font-face {
-      font-family: 'GitLab Sans';
-      font-style: normal;
-      font-weight: 100 900;
-      font-display: swap;
-      src: url('{% static "vendor/gitlab-sans/GitLabSans.woff2" %}') format('woff2');
-    }
+    {% include "includes/font_faces.html" %}
     :root {
-      --accent: #1E3A8A;
-      --accent-text: #1E3A8A;
+      --accent: #2340A8;
+      --accent-text: #2340A8;
       --accent-contrast: #FFFFFF;
-      --accent-hover: #1E2E5E;
+      --accent-hover: #1A318A;
       --accent-soft: #E9EDF8;
       --accent-glow: rgba(30,58,138,.20);
       --surface: #FFFFFF;
       --surface-subtle: #F8FAFC;
       --border-light: rgba(0,0,0,.08);
-      --text-primary: #1C1B18;
-      --text-secondary: #57534C;
-      --text-muted: #64605A;
+      --text-primary: #161B26;
+      --text-secondary: #444C5C;
+      --text-muted: #576072;
       --ok: #15803D;
       --warn: #B45309;
       --radius-lg: 1.125rem;
@@ -64,14 +57,14 @@
       --ease-out-expo: cubic-bezier(.16,1,.3,1);
     }
     [data-bs-theme="dark"] {
-      --surface: #1B1A18;
-      --surface-subtle: #232220;
+      --surface: #141922;
+      --surface-subtle: #181E28;
       --border-light: rgba(255,255,255,.10);
-      --text-primary: #ECEAE6;
-      --text-secondary: #B8B3AA;
-      --text-muted: #A6A198;
-      --accent: #3B5BB8;
-      --accent-text: #9DB1F2;
+      --text-primary: #E4E8EF;
+      --text-secondary: #B0B8C6;
+      --text-muted: #98A1B1;
+      --accent: #4A68D4;
+      --accent-text: #A8BAF4;
       --accent-contrast: #FFFFFF;
       --accent-soft: rgba(59,91,184,.14);
       --accent-glow: rgba(59,91,184,.22);
@@ -79,7 +72,7 @@
       --warn: #FBBF24;
     }
     body {
-      font-family: 'GitLab Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-family: 'Atkinson Hyperlegible Next', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       font-synthesis: none;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
@@ -87,14 +80,14 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: #1E3A8A;
+      background: #2340A8;
       padding: 1.5rem;
       position: relative;
       overflow-x: hidden;
       color: var(--text-primary);
     }
     [data-bs-theme="dark"] body {
-      background: #121110;
+      background: #0F131A;
     }
     .ob-wrapper {
       width: 100%;
@@ -127,7 +120,7 @@
     }
     .ob-brand-icon svg { width: 100%; height: 100%; }
     .ob-brand-text {
-      font-weight: 810;
+      font-weight: 800;
       font-size: 1.3125rem;
       color: #fff;
       letter-spacing: normal;
@@ -149,7 +142,7 @@
       box-shadow: 0 24px 64px rgba(0,0,0,.45), 0 8px 24px rgba(0,0,0,.3);
       border-color: rgba(255,255,255,.06);
     }
-    h1.ob-h1, h2.ob-h2 { font-weight: 810; letter-spacing: normal; color: var(--text-primary); }
+    h1.ob-h1, h2.ob-h2 { font-weight: 800; letter-spacing: normal; color: var(--text-primary); }
     h1.ob-h1 { font-size: 1.25rem; }
     h2.ob-h2 { font-size: 1rem; }
     .form-label { font-size: .78rem; font-weight: 550; color: var(--text-secondary); margin-bottom: .375rem; }
@@ -183,7 +176,7 @@
   <div class="ob-wrapper">
     <div class="ob-brand">
       <span class="ob-brand-icon">
-        {% include "includes/cairn_mark.html" with tile="#1E3A8A" %}
+        {% include "includes/cairn_mark.html" with tile="#2340A8" %}
       </span>
       <span class="ob-brand-text">Cairn</span>
     </div>

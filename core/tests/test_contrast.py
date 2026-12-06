@@ -240,7 +240,7 @@ def test_a_colour_that_already_reads_is_left_alone():
     assert colors.ink_on_light("#1E3A8A") == "#1E3A8A"
     assert colors.fill_under_white("#1E3A8A") == "#1E3A8A"
     assert colors.label_on("#1E3A8A") == "#FFFFFF"
-    assert colors.label_on("#FFD400") == "#1C1B18"
+    assert colors.label_on("#FFD400") == "#161B26"
 
 
 def test_the_ink_keeps_the_hue():
@@ -275,7 +275,7 @@ def test_a_pale_company_accent_is_given_a_readable_text_tone():
     light = response.context["ACCENT_LIGHT_TEXT"]
     assert colors.contrast_ratio(light, "#FFFFFF") >= colors.TEXT_CONTRAST
     assert colors.contrast_ratio(response.context["ACCENT_DARK_TEXT"], "#312F2C") >= colors.TEXT_CONTRAST
-    assert response.context["ACCENT_LIGHT_FG"] == "#1C1B18"
+    assert response.context["ACCENT_LIGHT_FG"] == "#161B26"
     html = response.content.decode()
     assert f"--accent-text: {light};" in html
-    assert "--accent-contrast: #1C1B18;" in html
+    assert "--accent-contrast: #161B26;" in html

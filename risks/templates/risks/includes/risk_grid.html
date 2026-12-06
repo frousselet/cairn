@@ -1,0 +1,32 @@
+{% load i18n ui %}
+{% comment %}
+The evaluation grid of one risk (risks.views.build_risk_grid) : the cells of
+its criteria's matrix as cut stones in their heat fill, a pebble on the cells
+of the initial (1), current (2) and residual (3) evaluations, numbered in
+the order of time,, and the
+trajectory from the current to the residual cell. The table of the
+evaluation beside it carries the same values as text.
+{% endcomment %}
+{% if grid %}
+<figure class="risk-grid" aria-label="{% trans 'Risk grid' %}">
+  <div class="risk-grid__axis risk-grid__axis--y" aria-hidden="true">{% trans "Likelihood" %} &rarr;</div>
+  <div class="risk-grid__board">
+    <div class="risk-grid__cells" style="grid-template-columns:repeat({{ grid.columns }}, minmax(0, 1fr))">
+      {% for row in grid.rows %}{% for cell in row.cells %}
+      <div class="risk-grid__cell risk-matrix-cell--{{ cell.heat|default:'none' }}" style="{% rock cell.shape_key %}" title="{{ row.name }} / {{ cell.risk_level_name }}">
+        {% for mark in cell.marks %}<span class="risk-grid__mark risk-grid__mark--{{ mark.key }}" style="{% pebble cell.shape_key|add:mark.key %}" role="img" aria-label="{{ mark.name }} : {{ row.name }} / {{ cell.risk_level_name }}">{{ mark.letter }}</span>{% endfor %}
+      </div>
+      {% endfor %}{% endfor %}
+    </div>
+    {% if grid.trajectory %}
+    <svg class="risk-grid__trajectory" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <line x1="{{ grid.trajectory.x1 }}" y1="{{ grid.trajectory.y1 }}" x2="{{ grid.trajectory.x2 }}" y2="{{ grid.trajectory.y2 }}" vector-effect="non-scaling-stroke"/>
+    </svg>
+    {% endif %}
+  </div>
+  <div class="risk-grid__axis risk-grid__axis--x" aria-hidden="true">{% trans "Impact" %} &rarr;</div>
+  <figcaption class="risk-grid__legend">
+    {% for mark in grid.legend %}<span><span class="risk-grid__mark risk-grid__mark--{{ mark.key }}" style="{% pebble 'legend'|add:mark.key %}" aria-hidden="true">{{ mark.letter }}</span>{{ mark.name }}</span>{% endfor %}
+  </figcaption>
+</figure>
+{% endif %}

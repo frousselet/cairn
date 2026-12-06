@@ -39,7 +39,7 @@ class TrustCenterSettings(models.Model):
         _("Accent colour"),
         max_length=7,
         blank=True,
-        default="#1E3A8A",
+        default="#2340A8",
         validators=[HEX_COLOR_VALIDATOR],
     )
     custom_domain = models.CharField(

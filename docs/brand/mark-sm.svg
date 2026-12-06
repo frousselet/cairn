@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="64" height="64">
   <!--
     Cairn - Small mark (22 px and below : favicon, browser tab, dense
-    lists) : three white stones on the navy tile, upright, so the
+    lists) : three white stones on the balise tile, its corners each rounded differently, upright, so the
     silhouette holds at 16 px. See docs/brand/brand-guidelines.md, Logo.
   -->
-  <rect width="32" height="32" rx="6.5" fill="#1E3A8A"/>
-  <g transform="translate(4 4) scale(0.75)"><path transform="translate(2.500 20.100)" d="M0 5.040C0 1.440 6.480 0 13.500 0C21.330 0 27.000 1.800 27.000 5.040C27.000 7.830 21.330 9.000 13.500 9.000C5.400 9.000 0 8.100 0 5.040Z" fill="#FFFFFF"/><path transform="translate(5.100 11.300)" d="M0 4.256C0 1.216 4.560 0 9.500 0C15.010 0 19.000 1.520 19.000 4.256C19.000 6.612 15.010 7.600 9.500 7.600C3.800 7.600 0 6.840 0 4.256Z" fill="#FFFFFF"/><path transform="translate(11.550 3.700)" d="M0 3.584C0 1.024 3.000 0 6.250 0C9.875 0 12.500 1.280 12.500 3.584C12.500 5.568 9.875 6.400 6.250 6.400C2.500 6.400 0 5.760 0 3.584Z" fill="#FFFFFF"/></g>
+  <path d="M11.09 0.64C16 0.32 20.27 0.43 24.32 0.75C28.48 1.07 31.15 3.63 31.36 7.79C31.68 12.8 31.68 17.49 31.36 21.55C30.93 27.73 28.05 31.25 21.76 31.47C16.64 31.68 13.23 31.68 8.96 31.36C3.63 31.04 0.85 28.27 0.64 23.04C0.43 17.71 0.32 14.29 0.64 10.45C0.96 4.05 4.69 0.96 11.09 0.64Z" fill="#2340A8"/>
+  <g transform="translate(16 16) scale(0.76) translate(-16 -16) translate(4 4) scale(0.75)"><path transform="translate(2.500 20.100)" d="M0 5.040C0 1.440 6.480 0 13.500 0C21.330 0 27.000 1.800 27.000 5.040C27.000 7.830 21.330 9.000 13.500 9.000C5.400 9.000 0 8.100 0 5.040Z" fill="#FFFFFF"/><path transform="translate(5.100 11.300)" d="M0 4.256C0 1.216 4.560 0 9.500 0C15.010 0 19.000 1.520 19.000 4.256C19.000 6.612 15.010 7.600 9.500 7.600C3.800 7.600 0 6.840 0 4.256Z" fill="#FFFFFF"/><path transform="translate(11.550 3.700)" d="M0 3.584C0 1.024 3.000 0 6.250 0C9.875 0 12.500 1.280 12.500 3.584C12.500 5.568 9.875 6.400 6.250 6.400C2.500 6.400 0 5.760 0 3.584Z" fill="#FFFFFF"/></g>
 </svg>

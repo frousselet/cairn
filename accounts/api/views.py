@@ -135,6 +135,24 @@ class MeAPIView(APIView):
         return Response({"status": "success", "data": serializer.data})
 
 
+class ModuleCompletenessAPIView(APIView):
+    """How complete each module is for the authenticated user, least complete first.
+
+    Each entry gives the module, the number of complete records out of all the
+    records the user may reach in its registers (archived ones left out), the
+    number held back by a blocking requirement and the first blocking actions
+    with their record. The same figures as the dashboard's *Completeness by
+    module* widget and the ``get_module_completeness`` MCP tool.
+    """
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        from core.module_completeness import module_completeness
+
+        return Response({"modules": module_completeness(request.user)})
+
+
 class DashboardLayoutAPIView(APIView):
     """Read and update the authenticated user's configurable dashboard layout.
 

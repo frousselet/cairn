@@ -218,7 +218,7 @@
       <button type="button" class="calendar-filter active" aria-pressed="true" data-category="risk_assessment" style="--ev:#ef4444">
         <span class="dot" aria-hidden="true"></span> {% trans "Risk assessments" %}
       </button>
-      <button type="button" class="calendar-filter active" aria-pressed="true" data-category="compliance_assessment" style="--ev:#1E3A8A">
+      <button type="button" class="calendar-filter active" aria-pressed="true" data-category="compliance_assessment" style="--ev:#2340A8">
         <span class="dot" aria-hidden="true"></span> {% trans "Compliance assessments" %}
       </button>
       <button type="button" class="calendar-filter active" aria-pressed="true" data-category="action_plan" style="--ev:#f59e0b">
@@ -599,7 +599,7 @@
           var ds=shortDate(d);
           var cat=CAT[ev.category]||ev.category;
           var href=ev.url?' href="'+esc(ev.url)+'"':'';
-          h+='<a class="tl-event"'+href+'><span class="tl-event-dot" style="background:'+(ev.color||'#1E3A8A')+'"></span>'
+          h+='<a class="tl-event"'+href+'><span class="tl-event-dot" style="background:'+(ev.color||'#2340A8')+'"></span>'
             +'<span class="tl-event-date">'+ds+'</span>'
             +'<span><span class="tl-event-title">'+esc(ev.title)+'</span><br><span class="tl-event-cat">'+esc(cat)+'</span></span></a>';
         });

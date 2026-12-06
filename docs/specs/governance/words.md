@@ -44,7 +44,7 @@ the same way.
 | REST | `GET /api/v1/glossary/`, `?q=` | Any authenticated caller | `{"terms": [{key, name, definition, also_called, url}], "acronyms": [{key, acronym, meaning, definition}]}`, in the language of the request |
 | MCP | `get_glossary(query, language)` | Any authenticated caller, no permission : it holds no record | Same payload, in the language of the user unless `language` (`en`, `fr`) is given |
 
-The glossary is reached from the account menu at the foot of the module rail and from the foot
+The glossary is reached from the account menu at the foot of the sidebar and from the foot
 of every help.
 
 ## 2. The help of a page

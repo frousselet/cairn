@@ -1,0 +1,10 @@
+{% load i18n %}
+{# Widget: completeness by module. Its rows are loaded once the dashboard is on screen (core.views.DashboardModuleCompletenessPartialView). #}
+<div class="card h-100 module-completeness">
+  <div class="card-body">
+    <h2 class="card-title mb-3"><i class="bi bi-list-check me-1 text-accent" aria-hidden="true"></i> {% trans "Completeness by module" %}</h2>
+    <div class="module-completeness__rows" hx-get="{% url 'dashboard-module-completeness' %}" hx-trigger="load" hx-swap="innerHTML" aria-busy="true">
+      <div class="module-completeness__loading" role="status">{% trans "Loading" %}</div>
+    </div>
+  </div>
+</div>

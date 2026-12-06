@@ -1330,3 +1330,20 @@ class TestModelStrMethods:
         criteria = RiskCriteriaFactory(name="Test Criteria")
         result = str(criteria)
         assert "Test Criteria" in result
+
+
+class TestHeatBand:
+    def test_four_levels_take_one_band_each(self):
+        from risks.views import heat_band
+
+        assert [heat_band(level, [1, 2, 3, 4]) for level in (1, 2, 3, 4)] == ["low", "moderate", "high", "critical"]
+
+    def test_three_levels_keep_both_ends(self):
+        from risks.views import heat_band
+
+        assert [heat_band(level, [1, 2, 3]) for level in (1, 2, 3)] == ["low", "high", "critical"]
+
+    def test_a_cell_with_no_level_reads_as_not_assessed(self):
+        from risks.views import heat_band
+
+        assert heat_band(None, [1, 2, 3]) is None

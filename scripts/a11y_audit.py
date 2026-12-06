@@ -53,7 +53,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import capture_screenshots as shots  # noqa: E402
 
 DEBUG_PORT = 9334
-# Tall enough for the longest group of the panel and the whole module rail
+# Tall enough for the longest module opened in the sidebar
 # to show without scrolling : a link sliding out of sight is a scroll
 # position, not a small target.
 WIDTH, HEIGHT = 1440, 1400
@@ -132,10 +132,9 @@ OPEN_STATES: dict[str, tuple[str, str]] = {
         "document.querySelector('a[hx-target=\"#drawer-form-content\"]').click()",
     ),
     "filter-panel": ("/risks/register/", "document.querySelector('.list-filter-toggle').click()"),
-    # The panel folded away : a click on the section already shown leaves the
-    # module rail alone, with the section's mark on it.
-    "panel-folded": ("/context/scopes/", "document.querySelector('.rail-section.is-current-section').click()"),
-    # The account card, opened from the foot of the module rail.
+    # The sidebar folded into its rail of icons, the current module marked.
+    "sidebar-folded": ("/context/scopes/", "document.getElementById('sidebarFoldBtn').click()"),
+    # The account card, opened from the foot of the sidebar.
     "account-menu": ("/context/scopes/", "document.querySelector('.sidebar-user').click()"),
     "calendar-year": ("/calendar/", "document.querySelector('#viewToggle [data-view=year]').click()"),
     # Where the product states its own accessibility : the statement is held

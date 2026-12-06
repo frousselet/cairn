@@ -103,6 +103,28 @@ def _text_color_for_bg(hex_color):
     return label_on(hex_color)
 
 
+# The four fills of a risk grid (brand guidelines, Colour) : one solid fill
+# per band of severity, the same in both themes, the figures in --heat-ink.
+HEAT_BANDS = ("low", "moderate", "high", "critical")
+
+
+def heat_band(level, levels):
+    """The heat band of a risk level among the ``levels`` of its criteria.
+
+    The levels are spread over the four bands from the lowest to the highest :
+    with four levels each takes its band, with three they take low, high and
+    critical, with five the middle ones share moderate and high. A cell with
+    no level (an unset matrix) is ``None`` and reads as not assessed.
+    """
+    ranked = sorted(set(levels))
+    if level not in ranked:
+        return None
+    if len(ranked) == 1:
+        return HEAT_BANDS[-1]
+    position = ranked.index(level) / (len(ranked) - 1)
+    return HEAT_BANDS[round(position * (len(HEAT_BANDS) - 1))]
+
+
 def build_risk_matrix(risks_qs, criteria, likelihood_field, impact_field):
     """Build a risk matrix data structure for template rendering.
 
@@ -157,6 +179,8 @@ def build_risk_matrix(risks_qs, criteria, likelihood_field, impact_field):
                 "likelihood": ls.level,
                 "impact": im.level,
                 "risk_level": rl_value,
+                "heat": heat_band(rl_value, risk_level_map),
+                "shape_key": f"{criteria.pk}:{likelihood_field}:{ls.level},{im.level}",
                 "risk_level_name": rl_info.get("name", ""),
                 "color": color,
                 "text_color": _text_color_for_bg(color),
@@ -207,6 +231,8 @@ def build_default_risk_matrix(risks_qs=None, likelihood_field="current_likelihoo
                 "likelihood": l_level,
                 "impact": i_level,
                 "risk_level": rl_value,
+                "heat": heat_band(rl_value, risk_levels),
+                "shape_key": f"default:{likelihood_field}:{l_level},{i_level}",
                 "risk_level_name": rl_info["name"],
                 "color": color,
                 "text_color": _text_color_for_bg(color),
@@ -223,6 +249,58 @@ def build_default_risk_matrix(risks_qs=None, likelihood_field="current_likelihoo
         "impact_labels": [{"level": i, "name": n} for i, n in impact_scales],
         "risk_levels": risk_levels,
         "has_data": bool(cell_counts),
+    }
+
+
+def build_risk_grid(risk):
+    """The evaluation grid of one risk : its criteria's matrix and its marks.
+
+    The grid of the assessment's criteria (the default 5 x 5 without one),
+    with a pebble on the cells of the initial, current and residual
+    evaluations, and the trajectory from the current to the residual cell.
+    Returns ``None`` when no evaluation places the risk on the grid.
+    """
+
+    criteria = getattr(risk.assessment, "risk_criteria", None) if risk.assessment_id else None
+    matrix = None
+    if criteria is not None:
+        matrix = build_risk_matrix([], criteria, "current_likelihood", "current_impact")
+    if matrix is None:
+        matrix = build_default_risk_matrix(None)
+    marks = (
+        ("initial", "1", _("Initial risk"),
+         risk.initial_likelihood, risk.initial_impact),
+        ("current", "2", _("Current risk"),
+         risk.current_likelihood, risk.current_impact),
+        ("residual", "3", _("Residual risk"),
+         risk.residual_likelihood, risk.residual_impact),
+    )
+    rows = matrix["rows"]
+    columns = len(matrix["impact_labels"])
+    placed = {}
+    for row_index, row in enumerate(rows):
+        for column_index, cell in enumerate(row["cells"]):
+            cell["shape_key"] = f"risk:{risk.pk}:{cell['likelihood']},{cell['impact']}"
+            cell["marks"] = []
+            for key, letter, name, likelihood, impact in marks:
+                if likelihood == cell["likelihood"] and impact == cell["impact"]:
+                    cell["marks"].append({"key": key, "letter": letter, "name": name})
+                    placed[key] = (
+                        (column_index + 0.5) / columns * 100,
+                        (row_index + 0.5) / len(rows) * 100,
+                    )
+    if not placed:
+        return None
+    trajectory = None
+    if "current" in placed and "residual" in placed and placed["current"] != placed["residual"]:
+        (x1, y1), (x2, y2) = placed["current"], placed["residual"]
+        trajectory = {"x1": f"{x1:.2f}", "y1": f"{y1:.2f}", "x2": f"{x2:.2f}", "y2": f"{y2:.2f}"}
+    return {
+        "rows": rows,
+        "impact_labels": matrix["impact_labels"],
+        "columns": columns,
+        "trajectory": trajectory,
+        "legend": [{"key": key, "letter": letter, "name": name} for key, letter, name, *_ in marks],
     }
 
 
@@ -1166,6 +1244,7 @@ class RiskDetailView(
         # RG-CTL-20 : the controls and their effectiveness justify the
         # residual level the assessor sets.
         ctx["linked_controls"] = linked_controls(self.object, self.request.user)
+        ctx["risk_grid"] = build_risk_grid(self.object)
         return ctx
 
 

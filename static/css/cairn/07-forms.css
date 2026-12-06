@@ -513,6 +513,6 @@
 
 /* ── Utilities ─────────────────────────────────── */
 .tabular-nums { font-variant-numeric: tabular-nums; }
-/* A machine value (reference, counter, date, shortcut) set in GitLab Mono. */
+/* A machine value (reference, counter, date, shortcut) set in Atkinson Hyperlegible Mono. */
 .text-mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: 0; }
 .text-on-accent { color: var(--accent-contrast); }

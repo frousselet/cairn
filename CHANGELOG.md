@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- A *Completeness by module* dashboard widget lists the modules from the least to the most complete, with their blocking records and what to do about each (also `GET /api/v1/dashboard/module-completeness/` and the `get_module_completeness` MCP tool).
+
+### Changed
+
+- The Ardoise visual identity : slate neutrals, balise blue `#2340A8`, Atkinson Hyperlegible Next and Mono, a one-level sidebar folding into a rail of icons (a top bar on a phone), regular cards and buttons, seeded mineral shapes for gauges, risk grid cells and markers, and the risk page's evaluations placed on its grid.
+
 ## [0.38.0] - 2026-12-05
 
 ### Added

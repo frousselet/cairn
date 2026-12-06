@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n ui %}
 {# Widget: overall compliance. Expects `overall_compliance`, `tracked_requirement_count`. #}
 <div class="card overall-compliance h-100">
   <div class="card-body">
@@ -20,16 +20,11 @@
         {% endif %}
       </div>
       <div class="col-lg-5">
-        <div class="overall-compliance__bar overall-compliance__bar--{% if not active_frameworks %}none{% elif overall_compliance >= 80 %}good{% elif overall_compliance >= 50 %}warn{% else %}bad{% endif %}">
-          <div class="overall-compliance__bar-track">
-            <div class="overall-compliance__bar-fill overall-compliance__bar-fill--{% if overall_compliance >= 80 %}good{% elif overall_compliance >= 50 %}warn{% else %}bad{% endif %}"
-                 role="progressbar" aria-label="{% trans 'Overall compliance' %}"
-                 style="width: {{ overall_compliance|floatformat:0 }}%"
-                 aria-valuenow="{{ overall_compliance|floatformat:0 }}"
-                 aria-valuemin="0"
-                 aria-valuemax="100"></div>
+        <div class="overall-compliance__bar">
+          <div class="gauge-wrap">
+            {% if active_frameworks %}<span class="gauge gauge--lg" role="img" aria-label="{% trans 'Overall compliance' %} : {{ overall_compliance|floatformat:0 }}%" style="--gauge-mask:{% gauge_mask 'overall-compliance' %}"><span class="gauge__fill" style="width:{{ overall_compliance|floatformat:0 }}%;--gauge-fill:{% if overall_compliance >= 80 %}var(--success){% elif overall_compliance >= 50 %}var(--warning){% else %}var(--danger){% endif %}"></span></span>{% else %}<span class="gauge gauge--lg gauge--none" role="img" aria-label="{% trans 'Overall compliance' %} : -" style="--gauge-mask:{% gauge_mask 'overall-compliance' %}"></span>{% endif %}
+            <span class="overall-compliance__target gauge__target" style="left:{{ placed.params.target }}%{% if not placed.params.show_target %};display:none{% endif %}" aria-hidden="true"></span>
           </div>
-          <span class="overall-compliance__target" style="left:{{ placed.params.target }}%{% if not placed.params.show_target %};display:none{% endif %}" aria-hidden="true"></span>
           <div class="overall-compliance__bar-legend">
             <span>0%</span>
             <span>100%</span>
@@ -55,10 +50,10 @@
   .overall-compliance__value {
     font-family: var(--font-display);
     font-variant-numeric: tabular-nums;
-    font-size: 2.75rem;
+    font-size: 2.8125rem;
     letter-spacing: normal;
     line-height: 1;
-    font-weight: 900;
+    font-weight: 800;
     color: var(--text-primary);
   }
   .overall-compliance__delta {
@@ -77,38 +72,7 @@
     margin: .875rem 0 0; max-width: 32rem;
   }
   .overall-compliance__bar { position: relative; }
-  /* Vivid status colour pair, used for both the gradient fill and the glow. */
-  .overall-compliance__bar--good { --oc-c1: #34D399; --oc-c2: #16A34A; }
-  .overall-compliance__bar--warn { --oc-c1: #FBBF24; --oc-c2: #F59E0B; }
-  .overall-compliance__bar--bad  { --oc-c1: #FB7185; --oc-c2: #EF4444; }
-  /* No framework followed : a neutral, empty track, with no status glow. */
-  .overall-compliance__bar--none { --oc-c1: transparent; --oc-c2: transparent; }
-  .overall-compliance__bar--none .overall-compliance__bar-track { box-shadow: inset 0 1px 2px rgba(0,0,0,.06); }
   .overall-compliance__value--none { color: var(--text-muted); }
-  .overall-compliance__bar-track {
-    height: 1.375rem;
-    background: var(--surface-muted);
-    border-radius: 100px;
-    overflow: hidden;
-    /* Inset depth + a punchy, status-coloured glow so the bar reads at a glance. */
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, .08),
-                0 4px 14px color-mix(in srgb, var(--oc-c2, transparent) 45%, transparent);
-  }
-  .overall-compliance__bar-fill {
-    height: 100%;
-    border-radius: 100px;
-    /* Vivid diagonal gradient + a glossy top highlight. */
-    background: linear-gradient(135deg, var(--oc-c1), var(--oc-c2));
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35);
-    transition: width .9s var(--ease-out);
-  }
-  /* Target marker: a dashed vertical line at 80%, overhanging the bar slightly. */
-  .overall-compliance__target {
-    position: absolute; top: -3px; bottom: -3px; left: 80%;
-    transform: translateX(-1px);
-    border-left: 2px dashed var(--text-secondary);
-    opacity: .55; z-index: 2;
-  }
   /* The legend floats just under the bar (out of flow) so only the bar itself is
      what gets vertically centred against the big percentage, not bar + legend. */
   .overall-compliance__bar-legend {
@@ -122,9 +86,6 @@
   .overall-compliance__bar-target-label {
     position: absolute; right: 20%; bottom: 0;
     color: var(--text-secondary); font-weight: 600; white-space: nowrap;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .overall-compliance__bar-fill { transition: none; }
   }
   @media (max-width: 575.98px) {
     .overall-compliance .card-body { padding: 1.25rem 1.25rem; }

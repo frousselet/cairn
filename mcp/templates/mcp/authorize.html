@@ -38,65 +38,51 @@
   })();
   </script>
   <style>
-    /* GitLab Sans (OFL-1.1) - self-hosted via @gitlab/fonts on jsDelivr. */
-    @font-face {
-      font-family: 'GitLab Sans';
-      font-style: normal;
-      font-weight: 100 900;
-      font-display: swap;
-      src: url('{% static "vendor/gitlab-sans/GitLabSans.woff2" %}') format('woff2');
-    }
-    @font-face {
-      font-family: 'GitLab Sans';
-      font-style: italic;
-      font-weight: 100 900;
-      font-display: swap;
-      src: url('{% static "vendor/gitlab-sans/GitLabSans-Italic.woff2" %}') format('woff2');
-    }
+    {% include "includes/font_faces.html" %}
     :root {
-      --accent: #1E3A8A;
-      --accent-text: #1E3A8A;
+      --accent: #2340A8;
+      --accent-text: #2340A8;
       --accent-contrast: #FFFFFF;
-      --accent-hover: #1E2E5E;
+      --accent-hover: #1A318A;
       --accent-soft: #E9EDF8;
       --accent-glow: rgba(30,58,138,.20);
       --surface: #FFFFFF;
       --border-light: rgba(0,0,0,.08);
-      --text-primary: #1C1B18;
-      --text-secondary: #57534C;
-      --text-muted: #64605A;
+      --text-primary: #161B26;
+      --text-secondary: #444C5C;
+      --text-muted: #576072;
       --radius-lg: 1.125rem;
       --radius-md: .75rem;
       --radius-sm: .5rem;
       --ease-out-expo: cubic-bezier(.16,1,.3,1);
     }
     [data-bs-theme="dark"] {
-      --surface: #1B1A18;
+      --surface: #141922;
       --border-light: rgba(255,255,255,.10);
-      --text-primary: #ECEAE6;
-      --text-secondary: #B8B3AA;
-      --text-muted: #A6A198;
-      --accent: #3B5BB8;
-      --accent-text: #9DB1F2;
+      --text-primary: #E4E8EF;
+      --text-secondary: #B0B8C6;
+      --text-muted: #98A1B1;
+      --accent: #4A68D4;
+      --accent-text: #A8BAF4;
       --accent-contrast: #FFFFFF;
       --accent-soft: rgba(59,91,184,.14);
       --accent-glow: rgba(59,91,184,.22);
     }
     body {
-      font-family: 'GitLab Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-family: 'Atkinson Hyperlegible Next', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       font-synthesis: none;
       -webkit-font-smoothing: antialiased;
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: linear-gradient(135deg, #1E3A8A 0%, #1E2E5E 100%);
+      background: linear-gradient(135deg, #2340A8 0%, #1A318A 100%);
       padding: 1.5rem;
       position: relative;
       overflow: hidden;
     }
     [data-bs-theme="dark"] body {
-      background: linear-gradient(135deg, #121110 0%, #1B1A18 50%, #232220 100%);
+      background: linear-gradient(135deg, #0F131A 0%, #141922 50%, #181E28 100%);
     }
     .auth-wrapper {
       max-width: 420px;

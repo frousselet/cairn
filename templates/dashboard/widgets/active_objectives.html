@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n ui %}
 {# Widget: active objectives progression. Expects `active_objectives`. #}
 <div class="card h-100">
   <div class="card-body">
@@ -18,14 +18,7 @@
           {{ obj.progress_percentage|default:0 }}%
         </span>
       </div>
-      <div class="progress">
-        <div class="progress-bar bg-{% if obj.progress_percentage >= 80 %}success{% elif obj.progress_percentage >= 50 %}warning{% else %}danger{% endif %}"
-             role="progressbar" aria-label="{{ obj.name }}"
-             style="width: {{ obj.progress_percentage|default:0 }}%"
-             aria-valuenow="{{ obj.progress_percentage|default:0 }}"
-             aria-valuemin="0" aria-valuemax="100">
-        </div>
-      </div>
+      {% if obj.progress_percentage >= 80 %}{% gauge obj.progress_percentage|default:0 key=obj.pk tone="success" label=obj.name %}{% elif obj.progress_percentage >= 50 %}{% gauge obj.progress_percentage|default:0 key=obj.pk tone="warning" label=obj.name %}{% else %}{% gauge obj.progress_percentage|default:0 key=obj.pk tone="danger" label=obj.name %}{% endif %}
     </div>
     {% endfor %}
     </div>

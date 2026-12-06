@@ -1,9 +1,9 @@
-{% load i18n %}
+{% load i18n ui %}
 {% comment %}
 One step of the lifecycle bar. A step the user may move to is a transition
 form whose button carries the transition's own label ("Validate", not
 "Validated"); the current step is the status badge; the others are plain
-markers. Only a forward move is highlighted : a way back (rework, refusal) and
+markers, each a pebble (core/minerals.py). Only a forward move is highlighted : a way back (rework, refusal) and
 an exit (archive) are quiet buttons. Expects `step` and `lc_transition_url`.
 {% endcomment %}
 {% if step.actionable %}
@@ -25,7 +25,7 @@ an exit (archive) are quiet buttons. Expects `step` and `lc_transition_url`.
 </li>
 {% else %}
 <li class="lc-step lc-step--{{ step.path }}" title="{{ step.label }}">
-  <i class="bi bi-{% if step.path == 'done' %}check-lg{% else %}circle{% endif %} lc-step__mark" aria-hidden="true"></i>
+  <span class="lc-step__mark" style="{% pebble 'lifecycle-step:'|add:step.value %}" aria-hidden="true">{% if step.path == 'done' %}<i class="bi bi-check-lg"></i>{% endif %}</span>
   <span class="lc-step__label">{{ step.label }}</span>
 </li>
 {% endif %}

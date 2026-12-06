@@ -44,7 +44,7 @@ def safe_html(markup):
 
 
 # The accent the Trust Center falls back to when none is set : the Cairn navy.
-DEFAULT_ACCENT = "#1E3A8A"
+DEFAULT_ACCENT = "#2340A8"
 
 
 @register.filter(name="accent_ink")

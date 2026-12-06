@@ -39,14 +39,14 @@ are locked out and cannot wait, an administrator can unlock you.
 
 ## The shape of the interface
 
-Every screen has the same three parts.
+Every screen has the same two parts.
 
-**The module rail**, the narrow column on the left, is the navigation : the
-search, three everyday links, then one button per area of work (Governance,
-Assets and suppliers, Risk management, Compliance, Incidents, Reference data,
-and Administration for those who have it), and at its foot your notifications
-and your account menu. **The panel** beside it lists the pages of the area
-you are in. You only see the pages you can open.
+**The sidebar**, the column on the left, is the navigation : the search,
+three everyday links, then one line per module with its icon and its name
+(Governance, Assets and suppliers, Risk management, Compliance, Incidents,
+Reference data, and Administration for those who have it), and at its foot
+your account and your notifications. The pages of the module you are in open
+beneath its name. You only see the pages you can open.
 
 **The page** itself. Lists on the left of a detail page, metadata on the right :
 the layout is consistent enough that once you can read one entity's detail page,

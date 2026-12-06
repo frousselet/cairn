@@ -37,7 +37,7 @@
 
   .node-label {
     font-size: 11px;
-    font-family: 'GitLab Sans', sans-serif;
+    font-family: 'Atkinson Hyperlegible Next', sans-serif;
     pointer-events: none;
     fill: var(--text-primary);
     font-weight: 500;
@@ -46,7 +46,7 @@
   /* ── Cascade highlight: spotlight a selected node's dependency chain ── */
   #graph-svg .dep-dim { opacity: .1; transition: opacity .18s var(--ease-out, ease); }
   #graph-svg .dep-on { opacity: 1; transition: opacity .18s var(--ease-out, ease); }
-  #graph-svg .dep-root > circle { stroke: var(--color-navy, #1E3A8A); stroke-width: 3.5px; }
+  #graph-svg .dep-root > circle { stroke: var(--color-navy, #2340A8); stroke-width: 3.5px; }
 
   /* ── Header toolbar: stats · legend · zoom ─────── */
   .graph-toolbar {
@@ -118,7 +118,7 @@
         <i class="bi bi-palette"></i> <span class="d-none d-sm-inline">{% trans "Legend" %}</span>
       </button>
       <div class="dropdown-menu dropdown-menu-end graph-legend-menu p-2">
-        <div class="graph-legend-item"><span class="legend-dot" style="background:#1E3A8A"></span>{% trans "Essential asset" %}</div>
+        <div class="graph-legend-item"><span class="legend-dot" style="background:#2340A8"></span>{% trans "Essential asset" %}</div>
         <div class="graph-legend-item"><span class="legend-dot" style="background:#34d399"></span>{% trans "Support asset" %}</div>
         <div class="graph-legend-item"><span class="legend-dot" style="background:#22d3ee"></span>{% trans "Site" %}</div>
         <div class="graph-legend-item"><span class="legend-dot" style="background:#fbbf24"></span>{% trans "Supplier" %}</div>
@@ -214,7 +214,7 @@
 
   // Colors - slightly brighter for readability on page background
   var colorMap = {
-    essential: '#1E3A8A',
+    essential: '#2340A8',
     support: '#34d399',
     site: '#22d3ee',
     supplier: '#fbbf24'
@@ -263,7 +263,7 @@
     measureCtx.font = font;
     return measureCtx.measureText(text).width;
   }
-  var NODE_FONT = '500 11px "GitLab Sans", sans-serif';
+  var NODE_FONT = '500 11px "Atkinson Hyperlegible Next", sans-serif';
 
   // Layered (Sugiyama) layout via dagre. The dependency data is a directed
   // acyclic flow Essential -> Support -> Site -> Supplier, so ranking the
