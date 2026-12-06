@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n ui %}
 {% comment %}
   The first steps of a new instance (core/getting_started.py) : what to do
   first, in the order the work is done. The step to take next carries its
@@ -27,7 +27,7 @@
   <ol class="first-steps__list">
     {% for step in first_steps.steps %}
     <li class="first-step{% if step.done %} is-done{% elif step.is_next %} is-next{% endif %}">
-      <span class="first-step__mark" aria-hidden="true">{% if step.done %}<i class="bi bi-check-lg"></i>{% else %}{{ forloop.counter }}{% endif %}</span>
+      <span class="first-step__mark" style="{% pebble %}" aria-hidden="true">{% if step.done %}<i class="bi bi-check-lg"></i>{% else %}{{ forloop.counter }}{% endif %}</span>
       <div class="first-step__body">
         {% if step.done %}
         <span class="first-step__title">{{ step.title }}<span class="visually-hidden"> ({% trans "done" %})</span></span>

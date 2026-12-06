@@ -473,8 +473,11 @@ The shell has one column, declared once in `core.navigation.MENU` :
   module that was open (one at a time). The module holding the current page
   opens on every navigation and keeps its icon in `--accent-text`; nothing is
   stored per user. The pages sit on a guide line under the module's icon;
-  the current page takes `--accent-soft` with `--accent-text` and a 2 px
-  `--accent` mark on the guide line. A hover takes `--surface-muted`.
+  the current page takes `--accent-soft` with `--accent-text` and an
+  `--accent` pebble set on the guide line. A hover takes `--surface-muted`.
+  Every line of the sidebar is a chip of stone : its own `{% rock %}` outline,
+  which its hover and its selection take (the one exception to regular
+  buttons, see Mineral components).
 - **Folded** (`--sidebar-collapsed-w`, 84 px) : a rail of icons. An icon's
   name shows beside it on hover and on keyboard focus, and the icon carries it
   as its accessible name; the current module takes `--accent-soft`. A click
@@ -603,7 +606,10 @@ operational reference when building any create, edit or delete modal.
 A cairn is made of stones, none like another. The elements that carry data or
 identity take an organic outline : the gauges, the cells of a risk grid and
 the pebbles (a level badge, a checkbox of the *To complete* list, a lifecycle
-marker, a mark on a risk grid, the avatar). Buttons and cards stay regular.
+marker, a numbered step marker, a mark on a risk grid, every avatar of a person
+or a supplier, the mark of the current page in the sidebar). Buttons and
+cards stay regular, save the lines of the sidebar, each a chip of stone. Every progress bar is a gauge :
+there is no Bootstrap `.progress` left in the interface.
 
 ### Rules
 
@@ -626,7 +632,8 @@ round and carries a light sheen; the empty part takes `--surface-subtle`. A
 target is a 2 px tick in the primary ink across the bar. A gauge split into
 compliant, non-compliant and not assessed parts joins them with 2 px gaps.
 Templates use `{% gauge %}`, `{% stacked_gauge %}` or `{% gauge_mask %}`
-(`docs/sdk/ui-components.md`).
+(`docs/sdk/ui-components.md`). A bar that a script fills (the meter of a
+form, the installation progress) is a `.gauge` with its `{% gauge_mask %}`.
 
 ### Risk grid
 

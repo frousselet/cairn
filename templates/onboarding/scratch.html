@@ -1,5 +1,5 @@
 {% extends "onboarding/base.html" %}
-{% load i18n %}
+{% load i18n ui %}
 
 {% block title %}{% trans "Set up Cairn" %}{% endblock %}
 
@@ -136,8 +136,8 @@
         {# ── Side rail ───────────────────────────────────────────── #}
         <aside class="ob-rail">
           <ol class="ob-stepper" id="ob-stepper">
-            <li data-step="1" id="ob-dot-1"><span class="sd">1</span>{% trans "Company" %}</li>
-            <li data-step="2" id="ob-dot-2"><span class="sd">2</span>{% trans "Administrator" %}</li>
+            <li data-step="1" id="ob-dot-1"><span class="sd" style="{% pebble %}">1</span>{% trans "Company" %}</li>
+            <li data-step="2" id="ob-dot-2"><span class="sd" style="{% pebble %}">2</span>{% trans "Administrator" %}</li>
           </ol>
           <div class="ob-actions">
             {# Step 1 actions #}

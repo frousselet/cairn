@@ -63,9 +63,9 @@
             <td>
               <span class="cell-people cell-people--sm">
                 {% if u.avatar %}
-                <img src="{{ u.avatar_32|default:u.avatar }}" alt="" class="cell-avatar">
+                <img src="{{ u.avatar_32|default:u.avatar }}" alt="" class="cell-avatar" style="{% pebble u.pk %}">
                 {% else %}
-                <span class="cell-avatar-fallback">{{ u.display_name|initials }}</span>
+                <span class="cell-avatar-fallback" style="{% pebble u.pk %}">{{ u.display_name|initials }}</span>
                 {% endif %}
                 <span class="cell-stack">
                   <a href="{% url 'accounts:user-detail' u.pk %}" class="cell-link">{{ u.display_name }}</a>

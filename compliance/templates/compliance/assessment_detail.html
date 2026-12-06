@@ -26,17 +26,14 @@
     font-variant-numeric: tabular-nums;
   }
   .finding-label { font-size: .8125rem; color: var(--text-secondary); flex: 0 0 auto; width: 190px; }
-  .finding-track { flex: 1; height: 4px; background: var(--surface-subtle); border-radius: 2px; overflow: hidden; }
-  .finding-fill { display: block; height: 100%; border-radius: 2px; background: var(--row-tone); }
+  .finding-track { flex: 1; min-width: 0; }
   @media (max-width: 575.98px) { .finding-label { width: 120px; } }
   /* Results grid (assessment_results_table_body.html) : framework and section group rows. */
   .table .results-framework-row > td { background: var(--surface-subtle); border-left: 12px solid var(--accent); padding: .6rem .75rem; font-size: .92rem; font-weight: 700; }
   .table .results-section-row > td { background: var(--surface-subtle); border-left: 3px solid var(--accent); font-size: .88rem; font-weight: 600; }
   .table .results-section-row--nested > td { padding-left: 1.5rem; }
-  .results-section-bar { width: 80px; height: 6px; }
+  .results-section-bar { width: 80px; flex-shrink: 0; }
   .results-section-bar .is-soft { opacity: .7; }
-  .results-section-bar .is-faint { opacity: .4; }
-  .results-section-bar .is-accent { background-color: var(--accent); }
   .results-name { max-width: 250px; }
   /* Findings grid (findings_table_body.html) : two-line description clamp. */
   .finding-desc-cell { max-width: 300px; }
@@ -109,56 +106,56 @@
             <div class="finding-row finding-row--success">
               <span class="finding-count">{{ assessment.strength_count }}</span>
               <span class="finding-label">{% trans "Strength" context "compliance" %}</span>
-              <span class="finding-track"><span class="finding-fill" style="width:{% widthratio assessment.strength_count assessment.total_requirements 100 %}%"></span></span>
+              <span class="finding-track">{% widthratio assessment.strength_count assessment.total_requirements 100 as share %}{% gauge share tone="success" %}</span>
             </div>
             {% endif %}
             {% if assessment.compliant_count %}
             <div class="finding-row finding-row--success">
               <span class="finding-count">{{ assessment.compliant_count }}</span>
               <span class="finding-label">{% trans "Compliant" %}</span>
-              <span class="finding-track"><span class="finding-fill" style="width:{% widthratio assessment.compliant_count assessment.total_requirements 100 %}%"></span></span>
+              <span class="finding-track">{% widthratio assessment.compliant_count assessment.total_requirements 100 as share %}{% gauge share tone="success" %}</span>
             </div>
             {% endif %}
             {% if assessment.improvement_opportunity_count %}
             <div class="finding-row finding-row--warning">
               <span class="finding-count">{{ assessment.improvement_opportunity_count }}</span>
               <span class="finding-label">{% trans "Improvement opportunity" %}</span>
-              <span class="finding-track"><span class="finding-fill" style="width:{% widthratio assessment.improvement_opportunity_count assessment.total_requirements 100 %}%"></span></span>
+              <span class="finding-track">{% widthratio assessment.improvement_opportunity_count assessment.total_requirements 100 as share %}{% gauge share tone="warning" %}</span>
             </div>
             {% endif %}
             {% if assessment.observation_count %}
             <div class="finding-row finding-row--warning">
               <span class="finding-count">{{ assessment.observation_count }}</span>
               <span class="finding-label">{% trans "Observation" context "compliance" %}</span>
-              <span class="finding-track"><span class="finding-fill" style="width:{% widthratio assessment.observation_count assessment.total_requirements 100 %}%"></span></span>
+              <span class="finding-track">{% widthratio assessment.observation_count assessment.total_requirements 100 as share %}{% gauge share tone="warning" %}</span>
             </div>
             {% endif %}
             {% if assessment.minor_non_conformity_count %}
             <div class="finding-row finding-row--danger">
               <span class="finding-count">{{ assessment.minor_non_conformity_count }}</span>
               <span class="finding-label">{% trans "Minor non-conformity" %}</span>
-              <span class="finding-track"><span class="finding-fill" style="width:{% widthratio assessment.minor_non_conformity_count assessment.total_requirements 100 %}%"></span></span>
+              <span class="finding-track">{% widthratio assessment.minor_non_conformity_count assessment.total_requirements 100 as share %}{% gauge share tone="danger" %}</span>
             </div>
             {% endif %}
             {% if assessment.major_non_conformity_count %}
             <div class="finding-row finding-row--danger">
               <span class="finding-count">{{ assessment.major_non_conformity_count }}</span>
               <span class="finding-label">{% trans "Major non-conformity" %}</span>
-              <span class="finding-track"><span class="finding-fill" style="width:{% widthratio assessment.major_non_conformity_count assessment.total_requirements 100 %}%"></span></span>
+              <span class="finding-track">{% widthratio assessment.major_non_conformity_count assessment.total_requirements 100 as share %}{% gauge share tone="danger" %}</span>
             </div>
             {% endif %}
             {% if assessment.evaluated_count %}
             <div class="finding-row finding-row--accent">
               <span class="finding-count">{{ assessment.evaluated_count }}</span>
               <span class="finding-label">{% trans "Evaluation planned" %}</span>
-              <span class="finding-track"><span class="finding-fill" style="width:{% widthratio assessment.evaluated_count assessment.total_requirements 100 %}%"></span></span>
+              <span class="finding-track">{% widthratio assessment.evaluated_count assessment.total_requirements 100 as share %}{% gauge share tone="accent" %}</span>
             </div>
             {% endif %}
             {% if assessment.not_applicable_count %}
             <div class="finding-row finding-row--neutral">
               <span class="finding-count">{{ assessment.not_applicable_count }}</span>
               <span class="finding-label">{% trans "Not applicable" %}</span>
-              <span class="finding-track"><span class="finding-fill" style="width:{% widthratio assessment.not_applicable_count assessment.total_requirements 100 %}%"></span></span>
+              <span class="finding-track">{% widthratio assessment.not_applicable_count assessment.total_requirements 100 as share %}{% gauge share tone="neutral" %}</span>
             </div>
             {% endif %}
           </div>

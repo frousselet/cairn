@@ -27,18 +27,18 @@
       <div class="d-flex align-items-center gap-2 text-meta fw-normal">
         <span class="tabular-nums">{{ group.evaluated }}/{{ group.total }}</span>
         {% with sc=group.status_counts tot=group.total %}
-        <div class="progress results-section-bar" role="img" aria-label="{{ group.evaluated }}/{{ group.total }}">
+        <span class="gauge gauge--stacked results-section-bar" role="img" aria-label="{{ group.evaluated }}/{{ group.total }}" style="--gauge-mask:{% gauge_mask %}">
           {% if tot > 0 %}
-          {% if sc.compliant %}<div class="progress-bar bg-success" style="width:{% widthratio sc.compliant tot 100 %}%"></div>{% endif %}
-          {% if sc.strength %}<div class="progress-bar bg-success is-soft" style="width:{% widthratio sc.strength tot 100 %}%"></div>{% endif %}
-          {% if sc.evaluated %}<div class="progress-bar is-accent" style="width:{% widthratio sc.evaluated tot 100 %}%"></div>{% endif %}
-          {% if sc.improvement %}<div class="progress-bar bg-info" style="width:{% widthratio sc.improvement tot 100 %}%"></div>{% endif %}
-          {% if sc.observation %}<div class="progress-bar bg-warning" style="width:{% widthratio sc.observation tot 100 %}%"></div>{% endif %}
-          {% if sc.minor_nc %}<div class="progress-bar bg-danger is-soft" style="width:{% widthratio sc.minor_nc tot 100 %}%"></div>{% endif %}
-          {% if sc.major_nc %}<div class="progress-bar bg-danger" style="width:{% widthratio sc.major_nc tot 100 %}%"></div>{% endif %}
-          {% if sc.not_assessed %}<div class="progress-bar bg-secondary is-faint" style="width:{% widthratio sc.not_assessed tot 100 %}%"></div>{% endif %}
+          {% if sc.compliant %}<span class="gauge__part" style="flex:{{ sc.compliant }} 1 0;--gauge-fill:var(--success)"></span>{% endif %}
+          {% if sc.strength %}<span class="gauge__part is-soft" style="flex:{{ sc.strength }} 1 0;--gauge-fill:var(--success)"></span>{% endif %}
+          {% if sc.evaluated %}<span class="gauge__part" style="flex:{{ sc.evaluated }} 1 0;--gauge-fill:var(--accent)"></span>{% endif %}
+          {% if sc.improvement %}<span class="gauge__part" style="flex:{{ sc.improvement }} 1 0;--gauge-fill:var(--info)"></span>{% endif %}
+          {% if sc.observation %}<span class="gauge__part" style="flex:{{ sc.observation }} 1 0;--gauge-fill:var(--warning)"></span>{% endif %}
+          {% if sc.minor_nc %}<span class="gauge__part is-soft" style="flex:{{ sc.minor_nc }} 1 0;--gauge-fill:var(--danger)"></span>{% endif %}
+          {% if sc.major_nc %}<span class="gauge__part" style="flex:{{ sc.major_nc }} 1 0;--gauge-fill:var(--danger)"></span>{% endif %}
+          {% if sc.not_assessed %}<span class="gauge__part" style="flex:{{ sc.not_assessed }} 1 0;--gauge-fill:var(--hatch)"></span>{% endif %}
           {% endif %}
-        </div>
+        </span>
         {% endwith %}
       </div>
     </div>

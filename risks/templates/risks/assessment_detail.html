@@ -40,7 +40,7 @@
 {% section_card _("ISO 27005 workflow") icon="diagram-2" %}
   <div class="iso-workflow-steps">
     <div class="iso-step {% if threat_count > 0 %}iso-step-done{% else %}iso-step-active{% endif %}">
-      <span class="iso-step-num">1</span>
+      <span class="iso-step-num" style="{% pebble %}">1</span>
       <div class="iso-step-body">
         <div class="iso-step-title">{% trans "Identify threats" %}</div>
         <div class="iso-step-desc">{% trans "Define or select threats from the catalog that apply to your scope." %}</div>
@@ -51,7 +51,7 @@
       </div>
     </div>
     <div class="iso-step {% if vulnerability_count > 0 %}iso-step-done{% elif threat_count > 0 %}iso-step-active{% else %}iso-step-pending{% endif %}">
-      <span class="iso-step-num">2</span>
+      <span class="iso-step-num" style="{% pebble %}">2</span>
       <div class="iso-step-body">
         <div class="iso-step-title">{% trans "Identify vulnerabilities" %}</div>
         <div class="iso-step-desc">{% trans "Define or select vulnerabilities from the catalog." %}</div>
@@ -62,7 +62,7 @@
       </div>
     </div>
     <div class="iso-step {% if iso27005_risks %}iso-step-done{% elif vulnerability_count > 0 %}iso-step-active{% else %}iso-step-pending{% endif %}">
-      <span class="iso-step-num">3</span>
+      <span class="iso-step-num" style="{% pebble %}">3</span>
       <div class="iso-step-body">
         <div class="iso-step-title">{% trans "Analyze risk scenarios" %}</div>
         <div class="iso-step-desc">{% trans "Create threat × vulnerability scenarios and evaluate their likelihood and impact." %}</div>
@@ -73,7 +73,7 @@
       </div>
     </div>
     <div class="iso-step {% if risks %}iso-step-done{% elif iso27005_risks %}iso-step-active{% else %}iso-step-pending{% endif %}">
-      <span class="iso-step-num">4</span>
+      <span class="iso-step-num" style="{% pebble %}">4</span>
       <div class="iso-step-body">
         <div class="iso-step-title">{% trans "Consolidate risks" %}</div>
         <div class="iso-step-desc">{% trans "Promote analyses to the risk register for treatment planning." %}</div>

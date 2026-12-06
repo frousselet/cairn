@@ -111,7 +111,7 @@
       {% for manager in managers %}
       <div class="contact-card">
         <div class="contact-card__head">
-          <span class="contact-card__avatar" aria-hidden="true">{{ manager.display_name.0|upper }}</span>
+          <span class="contact-card__avatar" style="{% pebble manager.pk %}" aria-hidden="true">{{ manager.display_name.0|upper }}</span>
           <div class="min-w-0">
             <div class="contact-card__name">{{ manager.display_name }}</div>
             {% if manager.email %}<div class="contact-card__title">{{ manager.email }}</div>{% endif %}

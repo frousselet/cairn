@@ -15,9 +15,9 @@
     {% if acc.accepted_by %}
     <span class="cell-people cell-people--sm">
       {% if acc.accepted_by.avatar %}
-      <img src="{{ acc.accepted_by.avatar_32|default:acc.accepted_by.avatar }}" alt="" class="cell-avatar">
+      <img src="{{ acc.accepted_by.avatar_32|default:acc.accepted_by.avatar }}" alt="" class="cell-avatar" style="{% pebble acc.accepted_by.pk %}">
       {% else %}
-      <span class="cell-avatar-fallback">{{ acc.accepted_by.display_name|initials }}</span>
+      <span class="cell-avatar-fallback" style="{% pebble acc.accepted_by.pk %}">{{ acc.accepted_by.display_name|initials }}</span>
       {% endif %}
       <span class="cell-stack">
         <span class="fw-semibold">{{ acc.accepted_by.display_name }}</span>

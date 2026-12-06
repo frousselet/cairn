@@ -28,10 +28,10 @@
         <div class="position-relative flex-shrink-0">
           {% if user.avatar %}
           <img id="avatar-preview" src="{{ user.avatar }}" alt=""
-               style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid var(--border-light)">
+               style="width:80px;height:80px;{% pebble user.pk %}object-fit:cover;border:3px solid var(--border-light)">
           {% else %}
           <div id="avatar-preview"
-               style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--accent-soft),color-mix(in srgb,var(--accent) 18%,transparent));color:var(--accent-text);display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:600;letter-spacing:.02em;border:3px solid var(--border-light)">
+               style="width:80px;height:80px;{% pebble user.pk %}background:linear-gradient(135deg,var(--accent-soft),color-mix(in srgb,var(--accent) 18%,transparent));color:var(--accent-text);display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:600;letter-spacing:.02em;border:3px solid var(--border-light)">
             {{ user.display_name|initials }}
           </div>
           {% endif %}
@@ -219,7 +219,7 @@ document.getElementById('{{ form.avatar.id_for_label }}').addEventListener('chan
       var img = document.createElement('img');
       img.id = 'avatar-preview';
       img.src = dataUri;
-      img.style.cssText = 'width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid var(--border-light)';
+      img.style.cssText = 'width:80px;height:80px;{% pebble user.pk %}object-fit:cover;border:3px solid var(--border-light)';
       el.parentNode.replaceChild(img, el);
     }
     hideSpinner();
@@ -234,7 +234,7 @@ function removeAvatar() {
   var el = document.getElementById('avatar-preview');
   var div = document.createElement('div');
   div.id = 'avatar-preview';
-  div.style.cssText = 'width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--accent-soft),color-mix(in srgb,var(--accent) 18%,transparent));color:var(--accent-text);display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:600;letter-spacing:.02em;border:3px solid var(--border-light)';
+  div.style.cssText = 'width:80px;height:80px;{% pebble user.pk %}background:linear-gradient(135deg,var(--accent-soft),color-mix(in srgb,var(--accent) 18%,transparent));color:var(--accent-text);display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:600;letter-spacing:.02em;border:3px solid var(--border-light)';
   div.textContent = '{{ user.display_name|initials }}';
   el.parentNode.replaceChild(div, el);
   var btn = document.getElementById('remove-avatar-btn');

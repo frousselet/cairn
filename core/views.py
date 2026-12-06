@@ -2018,14 +2018,17 @@ def _person_chip_html(user):
     from django.utils.html import escape
 
     from accounts.templatetags.accounts_tags import initials
+    from core.minerals import pebble
 
     name = escape(user.display_name or "")
     avatar = user.avatar_32 or user.avatar
+    # The avatar is a pebble, the user's own outline (as {% pebble user.pk %}).
+    shape = f'style="border-radius:{pebble(f"pebble:{user.pk}")};"'
     if avatar:
-        media = f'<img class="ask-cairn__chip-img" src="{escape(avatar)}" alt="">'
+        media = f'<img class="ask-cairn__chip-img" {shape} src="{escape(avatar)}" alt="">'
     else:
         media = (
-            '<span class="ask-cairn__chip-img ask-cairn__chip-img--fb">'
+            f'<span class="ask-cairn__chip-img ask-cairn__chip-img--fb" {shape}>'
             f'{escape(initials(user.display_name or ""))}</span>'
         )
     return f'<span class="ask-cairn__chip">{media}{name}</span>'

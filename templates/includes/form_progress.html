@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n ui %}
 {% comment %}
   Progress header for a stepped modal form: a stepper for multi-step forms,
   a required-fields completion meter for single-step forms.
@@ -15,7 +15,7 @@
     {% for step in form.iter_steps %}
     <li class="mform-pill{% if step.is_first %} is-current{% endif %}">
       <button type="button" class="mform-pill-btn" data-mform-pill="{{ step.index }}" title="{{ step.title }}"{% if step.is_first %} aria-current="step"{% endif %}>
-        <span class="mform-pill-num" aria-hidden="true">{{ step.number }}</span>
+        <span class="mform-pill-num" style="{% pebble %}" aria-hidden="true">{{ step.number }}</span>
         <span class="mform-pill-label">{{ step.title }}</span>
       </button>
     </li>
@@ -24,7 +24,7 @@
 </nav>
 {% elif form.required_field_count %}
 <div class="mform-meter" data-mform-meter>
-  <div class="mform-meter-track"><span class="mform-meter-fill"></span></div>
+  <span class="gauge mform-meter-track" style="--gauge-mask:{% gauge_mask 'form-meter' %}" aria-hidden="true"><span class="gauge__fill mform-meter-fill"></span></span>
   <span class="mform-meter-text" data-mform-meter-text data-template="{% trans '{done} of {total} required' %}"></span>
 </div>
 {% endif %}

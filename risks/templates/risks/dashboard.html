@@ -9,13 +9,7 @@
      tone comes from the badge registry (badge_variant). */
   .bar-row { display: flex; align-items: center; gap: .5rem; padding: .35rem 0; }
   .bar-row .label { flex: 0 0 9rem; min-width: 0; font-size: .8125rem; color: var(--text-secondary); }
-  .bar-row .track { flex: 1; height: .55rem; background: var(--surface-raised); border-radius: 999px; overflow: hidden; }
-  .bar-row .fill { height: 100%; background: var(--accent); }
-  .bar-row .fill.info { background: var(--info); }
-  .bar-row .fill.warning { background: var(--warning); }
-  .bar-row .fill.danger { background: var(--danger); }
-  .bar-row .fill.success { background: var(--success); }
-  .bar-row .fill.neutral { background: var(--text-muted); }
+  .bar-row .track { flex: 1; min-width: 0; }
   .bar-row .count { flex: 0 0 2.5rem; text-align: right; font-size: .8125rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 </style>
 {% endblock %}
@@ -67,7 +61,7 @@
       {% if entry.count or forloop.counter <= 4 %}
       <div class="bar-row">
         <div class="label text-truncate">{{ entry.label }}</div>
-        <div class="track"><div class="fill" style="width: {% widthratio entry.count risk_count_total|default:1 100 %}%;"></div></div>
+        <div class="track">{% widthratio entry.count risk_count_total|default:1 100 as share %}{% gauge share %}</div>
         <div class="count">{{ entry.count }}</div>
       </div>
       {% endif %}
@@ -79,7 +73,7 @@
       {% for entry in risk_priority_breakdown %}
       <div class="bar-row">
         <div class="label text-truncate">{{ entry.label }}</div>
-        <div class="track"><div class="fill {{ entry.key|badge_variant:'level' }}" style="width: {% widthratio entry.count risk_count_total|default:1 100 %}%;"></div></div>
+        <div class="track">{% widthratio entry.count risk_count_total|default:1 100 as share %}{% gauge share tone=entry.key|badge_variant:'level' %}</div>
         <div class="count">{{ entry.count }}</div>
       </div>
       {% endfor %}
@@ -90,7 +84,7 @@
       {% for entry in treatment_decision_breakdown %}
       <div class="bar-row">
         <div class="label text-truncate">{{ entry.label }}</div>
-        <div class="track"><div class="fill {{ entry.key|badge_variant:'treatment_decision' }}" style="width: {% widthratio entry.count risk_count_total|default:1 100 %}%;"></div></div>
+        <div class="track">{% widthratio entry.count risk_count_total|default:1 100 as share %}{% gauge share tone=entry.key|badge_variant:'treatment_decision' %}</div>
         <div class="count">{{ entry.count }}</div>
       </div>
       {% endfor %}

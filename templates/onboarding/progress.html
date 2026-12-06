@@ -1,13 +1,14 @@
 {% extends "onboarding/base.html" %}
-{% load i18n %}
+{% load i18n ui %}
 
 {% block title %}{{ heading }} - Cairn{% endblock %}
 
 {% block extra_style %}
     .ob-progress-card { max-width: 540px; margin: 0 auto; text-align: center; }
     .ob-spinner { font-size: 2rem; color: var(--accent-text); margin-bottom: 1rem; }
-    .ob-bar-track { height: 10px; border-radius: 999px; background: var(--surface-subtle); border: 1px solid var(--border-light); overflow: hidden; margin: 1.25rem 0 1rem; }
-    .ob-bar-fill { height: 100%; width: 0; border-radius: 999px; background: var(--accent); transition: width .35s var(--ease-out-expo); }
+    /* A mineral gauge : its outline a stratum of rock (core/minerals.py). */
+    .ob-bar-track { height: 10px; background: var(--border-light); overflow: hidden; margin: 1.25rem 0 1rem; -webkit-mask-image: var(--gauge-mask); mask-image: var(--gauge-mask); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+    .ob-bar-fill { height: 100%; width: 0; border-radius: 0 999px 999px 0; background-color: var(--accent); background-image: linear-gradient(180deg, rgba(255,255,255,.20), rgba(255,255,255,0) 50%, rgba(0,0,0,.10)); transition: width .35s var(--ease-out-expo); }
     /* Prominent step counter. */
     .ob-count { font-size: 1.0625rem; font-weight: 700; color: var(--text-primary); letter-spacing: normal; }
     .ob-count .ob-pct { color: var(--text-muted); font-weight: 550; }
@@ -25,7 +26,7 @@
     <div id="ob-running">
       <div class="ob-spinner"><span class="spinner-border" role="status" aria-hidden="true"></span></div>
       <h1 class="ob-h1">{{ heading }}</h1>
-      <div class="ob-bar-track"><div class="ob-bar-fill" id="ob-bar"></div></div>
+      <div class="ob-bar-track" style="--gauge-mask:{% gauge_mask 'onboarding' %}"><div class="ob-bar-fill" id="ob-bar"></div></div>
       <div class="ob-count" id="ob-count">{% trans "Preparing..." %}</div>
       <div class="ob-step" id="ob-step"></div>
       <p class="ob-hint">{% trans "It may take a while. You can close this window and come back later." %}</p>

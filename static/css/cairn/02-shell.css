@@ -221,9 +221,11 @@
   display: flex;
   flex-direction: column;
   gap: .0625rem;
-  margin-left: 1.3125rem;
-  padding: .125rem 0 .25rem .625rem;
-  border-left: 1px solid var(--border-light);
+  /* The guide line is drawn inside the box (not a border), so the pebble of
+     the current page sits on it without being clipped by the overflow. */
+  margin-left: calc(1.3125rem - 5px);
+  padding: .125rem 0 .25rem calc(.625rem + 5px);
+  background: linear-gradient(var(--border-light), var(--border-light)) no-repeat 5px 0 / 1px 100%;
 }
 .sidebar-group.is-open .sidebar-group__pages { margin-block: .125rem .375rem; }
 .sidebar-nav .sidebar-link.sidebar-sub {
@@ -247,17 +249,21 @@
   color: var(--accent-text);
   font-weight: 700;
 }
-/* The mark of the current page on the guide line. */
-.sidebar-nav .sidebar-link.sidebar-sub.active::before {
-  content: "";
+/* The mark of the current page : a pebble set on the guide line (its
+   outline inline, from core/minerals.py). */
+.sidebar-sub__mark {
   position: absolute;
-  left: calc(-.625rem - 1.5px);
-  top: .5rem;
-  bottom: .5rem;
-  width: 2px;
-  border-radius: 2px;
+  left: calc(-.625rem - 3.5px);
+  top: 50%;
+  width: 8px;
+  height: 10px;
+  margin-top: -5px;
   background: var(--accent);
+  transform: scale(0);
+  transition: transform var(--transition-fast);
 }
+.sidebar-nav .sidebar-link.sidebar-sub.active .sidebar-sub__mark { transform: scale(1); }
+@media (prefers-reduced-motion: reduce) { .sidebar-sub__mark { transition: none; } }
 @media (prefers-reduced-motion: reduce) {
   .sidebar-group,
   .sidebar-module__toggle .sidebar-module__chevron { transition: none; }

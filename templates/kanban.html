@@ -201,7 +201,7 @@
         <dd><span class="badge-dot {{ card.badge_variant|default:'secondary' }}">{{ card.status_label }}</span></dd>
         {% if card.owner %}
         <dt>{% trans "Owner" %}</dt>
-        <dd><span class="kanban-avatar kanban-avatar--inline" aria-hidden="true">{{ card.owner|initials }}</span>{{ card.owner }}</dd>
+        <dd><span class="kanban-avatar kanban-avatar--inline" style="{% pebble card.owner %}" aria-hidden="true">{{ card.owner|initials }}</span>{{ card.owner }}</dd>
         {% endif %}
         {% if card.due_date %}
         <dt>{% trans "Due date" %}</dt>

@@ -158,21 +158,9 @@
   color: var(--text-secondary);
 }
 .mform-meter { padding: .7rem 1.5rem .1rem; display: flex; align-items: center; gap: .625rem; flex-shrink: 0; }
-.mform-meter-track {
-  flex: 1 1 auto;
-  height: 4px;
-  border-radius: 999px;
-  background: var(--surface-subtle);
-  overflow: hidden;
-}
-.mform-meter-fill {
-  display: block;
-  height: 100%;
-  width: 0;
-  background: var(--accent);
-  border-radius: 999px;
-  transition: width .22s var(--ease-out);
-}
+/* The meter is a mineral gauge (.gauge, 10-framework.css). */
+.mform-meter-track { flex: 1 1 auto; }
+.mform-meter-fill { width: 0; }
 .mform-meter-text { font-size: .7rem; color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .form-required { color: var(--text-muted); font-weight: 400; }
 

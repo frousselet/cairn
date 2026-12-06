@@ -594,6 +594,9 @@ a marker or an avatar; `rock` (eight radii between 6 and 17 px) for a cell of
 a risk grid; `gauge_mask` (an inline SVG `mask-image`) for a gauge. All three
 are computed in `core/minerals.py` from the key given. Never write a radius or
 a mask by hand for these elements, and never give one to a button or a card.
+An avatar is keyed on its person (`{% pebble user.pk %}`), so a person keeps
+one outline across the pages; Python markup takes the same value from
+`core.minerals.pebble(f"pebble:{user.pk}")`.
 
 ### dash / or_dash
 
