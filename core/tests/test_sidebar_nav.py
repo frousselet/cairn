@@ -3,12 +3,12 @@
 """Tests for the navigation : the sidebar and the breadcrumbs.
 
 The navigation is declared once (``core.navigation.MENU``). The sidebar is
-rendered from it, one level : an icon and a name per module, the pages of the
-module holding the current page indented beneath it. Every group of pages
-ships hidden and the one holding the current page is shown client-side, so the
-sidebar is always derived from the URL : nothing is stored per user, and a
-group shipping visible would put a second module open at once. The sidebar
-folds into a rail of icons.
+rendered from it : an icon and a name per module, a button that folds and
+unfolds its pages beneath it, one module open at a time. Every group of pages
+ships folded and the one holding the current page is opened client-side, so
+the sidebar is always derived from the URL : nothing is stored per user, and a
+group shipping open would put a second module open at once. The sidebar folds
+into a rail of icons.
 """
 
 import re
@@ -62,18 +62,19 @@ class TestSidebarStructure:
         for section in MENU:
             assert f'aria-controls="nav-{section.key}" aria-expanded="false"' in sidebar, section.key
 
-    def test_each_module_link_leads_to_its_first_page_with_its_icon_and_name(self):
-        """Without a script, or in a new tab, a module link opens the module's first page."""
+    def test_each_module_is_a_button_that_folds_its_pages(self):
+        """A click on a module unfolds its pages without leaving the page : a button, never a link."""
         menu = visible_menu(UserFactory(is_superuser=True))
-        links = re.findall(
-            r'<div class="sidebar-module" data-section="([a-z]+)">\s*<a href="([^"]+)" class="sidebar-module__link"'
-            r'[^>]*>\s*<i class="bi bi-([a-z0-9-]+)" aria-hidden="true"></i><span class="sidebar-label">([^<]+)</span>',
+        toggles = re.findall(
+            r'<div class="sidebar-module" data-section="([a-z]+)">\s*<button type="button" class="sidebar-module__toggle"'
+            r' aria-controls="nav-\1" aria-expanded="false"[^>]*>\s*<i class="bi bi-([a-z0-9-]+)" aria-hidden="true"></i>'
+            r'<span class="sidebar-label">([^<]+)</span>',
             _sidebar_html(),
         )
-        assert [(key, url, icon) for key, url, icon, _label in links] == [
-            (section["key"], section["items"][0]["url"], section["icon"]) for section in menu
+        assert [(key, icon) for key, icon, _label in toggles] == [
+            (section["key"], section["icon"]) for section in menu
         ]
-        assert all(label.strip() for *_rest, label in links)
+        assert all(label.strip() for *_rest, label in toggles)
 
     def test_reference_data_and_administration_come_last_after_a_separator(self):
         sidebar = _sidebar_html()
