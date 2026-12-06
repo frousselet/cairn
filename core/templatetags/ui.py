@@ -1375,6 +1375,47 @@ def sidebar_menu(context):
     return {"nav_sections": sections, "separator_before": tail}
 
 
+@register.inclusion_tag("includes/scope_selector.html", takes_context=True)
+def scope_selector(context):
+    """``{% scope_selector %}`` : the scope the interface is focused on.
+
+    Offered only to a user who reaches more than one scope; choosing one
+    narrows the registers and the counters of the sidebar to it and its
+    sub-scopes (``core/scope_focus.py``).
+    """
+    from core.scope_focus import focused_scope, reachable_scopes
+
+    request = context.get("request")
+    user = getattr(request, "user", None)
+    if user is None or not user.is_authenticated:
+        return {"scopes": []}
+    scopes = list(reachable_scopes(user)[:201])
+    if len(scopes) < 2:
+        return {"scopes": []}
+    # In the order of the tree : a scope under its parent, indented by its
+    # depth among the scopes offered (a parent out of reach is not shown).
+    by_pk = {scope.pk: scope for scope in scopes}
+
+    def path(scope):
+        names, seen = [], set()
+        while scope is not None and scope.pk not in seen:
+            seen.add(scope.pk)
+            names.insert(0, scope.name.casefold())
+            scope = by_pk.get(scope.parent_scope_id)
+        return names
+
+    for scope in scopes:
+        scope.tree_path = path(scope)
+        scope.tree_depth = min(len(scope.tree_path) - 1, 3)
+    scopes.sort(key=lambda scope: scope.tree_path)
+    return {
+        "scopes": scopes,
+        "focused": focused_scope(request),
+        "next": request.get_full_path(),
+        "csrf_token": context.get("csrf_token"),
+    }
+
+
 @register.filter
 def iso_datetime(value):
     """``{{ snapshot.captured_at|iso_datetime }}`` : an ISO 8601 string as a date.

@@ -493,6 +493,39 @@ def _refresh_internal_indicators(user):
         indicator.record_measurement(str(round(value, 1)), recorded_by=user)
 
 
+def _seed_compliance_snapshots():
+    """Thirty days of compliance snapshots, ending on today's real rate.
+
+    The trend of the overall compliance is drawn from one snapshot per
+    framework and day. A fresh instance has only today's; the demo shows a
+    month of history climbing to the rate the seeded assessments give, with
+    a few days missing (a day without snapshot has no point), and one
+    framework slipping back while the others climb, so the dashboard shows a real movement.
+    """
+    from compliance.models import FrameworkComplianceSnapshot
+    from compliance.services import (
+        active_frameworks_for_scoring,
+        annotate_compliance_segments,
+        record_compliance_snapshots,
+    )
+
+    frameworks = annotate_compliance_segments(list(active_frameworks_for_scoring()))
+    record_compliance_snapshots(frameworks)
+    rows = []
+    for index, fw in enumerate(frameworks):
+        current = int(fw.computed_compliance or 0)
+        slope = -1 if index == 1 else 1  # one framework slips back
+        for offset in range(29, 0, -1):
+            if offset % 7 == 3:
+                continue  # a few days nobody recorded
+            drift = slope * round(offset * 8 / 29)
+            rows.append(FrameworkComplianceSnapshot(
+                framework_id=fw.pk, day=timezone.localdate() - timedelta(days=offset),
+                compliance=max(0, min(100, current - drift)), requirement_count=fw.req_count or 0,
+            ))
+    FrameworkComplianceSnapshot.objects.bulk_create(rows, ignore_conflicts=True)
+
+
 # Progress reporting. When the onboarding runner exec()s this script it injects a
 # ``SEED_PROGRESS`` callable in the namespace; each phase then both prints (for
 # the CLI/shell path) and reports its label to the live progress bar. Outside the
@@ -6913,6 +6946,7 @@ with transaction.atomic():
     _phase("Lifecycle states...")
     _spread_lifecycle_states(elise)
     _refresh_internal_indicators(elise)
+    _seed_compliance_snapshots()
 
 print("Seed completed.")
 print(f"  Users: {User.objects.count()}  Scopes: {Scope.objects.count()}  Sites: {Site.objects.count()}")

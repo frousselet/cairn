@@ -13,7 +13,7 @@ to ask.
 
 | Widget | Answers |
 | --- | --- |
-| **Overall compliance** | Where are we, on average, across active frameworks, against the target |
+| **Overall compliance** | Where are we, on average, across active frameworks, against the target, and how that moved over the last 30 days |
 | **Summary** | Cairn's briefing of the day, if [Ask Cairn](ask-cairn.md) is on |
 | **Frameworks** | Which framework is dragging the average down |
 | **Indicator** | One KPI, with its trend and an optional sparkline |
@@ -32,6 +32,12 @@ what to do first, in order, until the instance holds its first records (see
 dashboard reports nothing it has not begun : the summary says there is nothing
 to report yet, and the overall compliance shows no rate before a framework is
 followed.
+
+The movement of the overall compliance comes from a daily record of each
+framework's rate (the `compliance_snapshot` command, and the first dashboard
+opened each day). A day nothing was recorded has no point : the line and the
+*Down 2 points since* line start at the oldest record of the last 30 days, and
+appear once two days are recorded.
 
 Two behaviours are deliberate and worth knowing.
 

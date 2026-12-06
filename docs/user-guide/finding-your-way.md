@@ -3,7 +3,7 @@
 ## The sidebar
 
 **The sidebar**, the column on the left, is the navigation. At its top the
-search, then three entries you use every day (the dashboard, the calendar,
+scope you work on (when you reach more than one), the search, then three entries you use every day (the dashboard, the calendar,
 your tasks), then one line per module, its icon and its name, and at its foot
 your account and your notifications. What you see depends on your
 permissions : a page you cannot open is absent rather than disabled, and a
@@ -15,6 +15,8 @@ module with nothing for you is not shown at all.
 | **Assets and suppliers** | Essential assets, support assets, sites, suppliers, contracts, certificates, dependencies |
 | **Risk management** | Assessments, risks, treatment plans, acceptances |
 | **Compliance** | Frameworks, requirements, audits, nonconformities, action plans, controls and their tests, documents and acknowledgement campaigns |
+| **Training and awareness** | Training courses, competencies, training campaigns, the competency matrix |
+| **Business continuity** | Impact analyses, continuity plans, exercises, activations |
 | **Incidents** | Incidents, security events, notification obligations, response plans |
 | **Reference data** | What the registers draw on, set up once and rarely opened : asset groups, supplier types, risk criteria, threats, vulnerabilities, requirement mappings, reporting authorities, obligation templates |
 | **Administration** | Company, users, groups, permissions, tags, lifecycles, calendar subscriptions, Trust Center, Ask Cairn, the access and action logs |
@@ -23,7 +25,18 @@ A click on a module opens its pages beneath its name, without leaving the
 page you are on, and folds the module that was open : one module is open at a
 time. The module of the page you are on opens by itself, and its page stays
 marked while you are on one of its records. Reference data and
-administration come last, after a separator.
+administration come last, after a separator. Beside each page of an open
+module, the number of records its list shows when you open it.
+
+### Working on one scope
+
+When you reach more than one scope, the top of the sidebar names the scope
+the interface is focused on (*All scopes* at first). Choose one, and every
+list, and the numbers beside the pages, keep only what is filed under that
+scope or one of its sub-scopes. It narrows what you see and never widens it :
+the scopes offered are the ones you reach, a record outside the focus still
+opens from a link, and the REST API and the MCP tools are not affected. The
+choice lasts until you sign out; *All scopes* brings everything back.
 
 The button beside the name Cairn folds the sidebar into a rail of icons,
 leaving more room to the page; hover an icon, or reach it with `Tab`, and its

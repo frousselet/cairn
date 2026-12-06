@@ -131,3 +131,115 @@ def overall_compliance_rate(queryset=None, precision=0):
         return 0
     avg = sum(fw.computed_compliance for fw in frameworks) / len(frameworks)
     return round(avg, precision) if precision else round(avg)
+
+
+TREND_DAYS = 30
+
+
+def record_compliance_snapshots(frameworks, day=None):
+    """Keep the compliance of each framework of *frameworks* for *day*.
+
+    *frameworks* have been through :func:`annotate_compliance_segments`
+    (``computed_compliance``, ``req_count``). The row of the day is replaced
+    when it exists : the last value of the day is the one kept.
+    """
+    from django.utils import timezone
+
+    from compliance.models import FrameworkComplianceSnapshot
+
+    day = day or timezone.localdate()
+    rows = [
+        FrameworkComplianceSnapshot(
+            framework_id=fw.pk,
+            day=day,
+            compliance=max(0, min(100, int(fw.computed_compliance or 0))),
+            requirement_count=int(getattr(fw, "req_count", 0) or 0),
+        )
+        for fw in frameworks
+    ]
+    if rows:
+        FrameworkComplianceSnapshot.objects.bulk_create(
+            rows,
+            update_conflicts=True,
+            unique_fields=["framework", "day"],
+            update_fields=["compliance", "requirement_count", "recorded_at"],
+        )
+    return len(rows)
+
+
+def record_todays_snapshots_once(frameworks):
+    """Record today's snapshots of *frameworks* unless each already has one.
+
+    Called by the dashboard : the first reader of the day records the rate
+    of the frameworks they see, so a trend exists even where the daily
+    command is not scheduled.
+    """
+    from django.utils import timezone
+
+    from compliance.models import FrameworkComplianceSnapshot
+
+    today = timezone.localdate()
+    ids = [fw.pk for fw in frameworks]
+    if not ids:
+        return 0
+    done = set(
+        FrameworkComplianceSnapshot.objects.filter(framework_id__in=ids, day=today)
+        .values_list("framework_id", flat=True)
+    )
+    missing = [fw for fw in frameworks if fw.pk not in done]
+    return record_compliance_snapshots(missing, today) if missing else 0
+
+
+def overall_compliance_trend(frameworks, days=TREND_DAYS, today=None):
+    """The overall compliance of *frameworks* on each recorded day of the window.
+
+    *frameworks* is a queryset or a list of the frameworks whose average the
+    overall compliance is (already restricted to what the reader reaches).
+    Returns ``[{"date": date, "value": int, "frameworks": n}, ...]``, oldest
+    first : the average of the snapshots of that day, over the frameworks
+    that have one. A day with no snapshot has no point.
+    """
+    from collections import defaultdict
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    from compliance.models import FrameworkComplianceSnapshot
+
+    days = max(2, min(366, int(days)))
+    today = today or timezone.localdate()
+    start = today - timedelta(days=days - 1)
+    ids = [fw.pk for fw in frameworks]
+    if not ids:
+        return []
+    by_day = defaultdict(list)
+    for day, value in (
+        FrameworkComplianceSnapshot.objects
+        .filter(framework_id__in=ids, day__gte=start, day__lte=today)
+        .order_by("day")
+        .values_list("day", "compliance")
+    ):
+        by_day[day].append(value)
+    return [
+        {"date": day, "value": round(sum(values) / len(values)), "frameworks": len(values)}
+        for day, values in sorted(by_day.items())
+    ]
+
+
+def trend_summary(points):
+    """``{"points", "first", "last", "delta", "change", "values"}``, ``None`` under two points."""
+    if len(points) < 2:
+        return None
+    first, last = points[0], points[-1]
+    delta = last["value"] - first["value"]
+    values = [point["value"] for point in points]
+    # The scale of the sparkline : at least 20 points tall, within 0-100, so a
+    # one-point move reads as one point and not as a cliff.
+    low, high = min(values), max(values)
+    pad = max(0, 20 - (high - low)) / 2
+    low, high = max(0, low - pad), min(100, high + pad)
+    return {
+        "scale_min": round(low), "scale_max": round(high),
+        "points": points, "first": first, "last": last, "delta": delta, "change": abs(delta),
+        "values": values,
+    }

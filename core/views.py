@@ -18,7 +18,7 @@ from django.db.models import (
     Value,
     When,
 )
-from django.http import HttpResponse, JsonResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import formats, timezone
@@ -309,6 +309,13 @@ class GeneralDashboardView(LoginRequiredMixin, TemplateView):
             ctx["overall_compliance"] = round(sum(vals) / len(vals))
         else:
             ctx["overall_compliance"] = 0
+
+        # How the overall compliance moved over the last 30 days, drawn from
+        # the daily snapshots of the same frameworks (never interpolated).
+        from compliance.services import overall_compliance_trend, record_todays_snapshots_once, trend_summary
+
+        record_todays_snapshots_once(active_frameworks)
+        ctx["overall_compliance_trend"] = trend_summary(overall_compliance_trend(active_frameworks))
 
         # Indicators available to the per-indicator widget's config dialog
         # (each indicator can be placed as its own 1x1 widget).
@@ -779,6 +786,49 @@ class ChangelogDismissView(LoginRequiredMixin, View):
             request.user.last_seen_version = version
             request.user.save(update_fields=["last_seen_version"])
         return JsonResponse({"ok": True})
+
+
+class ScopeFocusView(LoginRequiredMixin, View):
+    """Focus the interface on one scope, or on every scope again.
+
+    POST ``scope`` (an identifier, empty for every scope) and ``next``, the
+    page to return to. A scope the user does not reach answers as an unknown
+    one. A plain form post : it works without scripts.
+    """
+
+    def post(self, request, *args, **kwargs):
+        from django.utils.http import url_has_allowed_host_and_scheme
+
+        from core.scope_focus import set_focus
+        from core.scoping import get_scoped_object_or_404
+
+        raw = (request.POST.get("scope") or "").strip()
+        pk = parse_uuid(raw)
+        if raw and pk is None:
+            raise Http404
+        scope = get_scoped_object_or_404(request.user, Scope, pk=pk) if pk else None
+        set_focus(request, scope)
+        target = request.POST.get("next") or ""
+        if url_has_allowed_host_and_scheme(
+            target, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+        ):
+            return redirect(target)
+        return redirect("home")
+
+
+class NavCountsView(LoginRequiredMixin, View):
+    """``{url: count}`` for the pages of one module of the sidebar.
+
+    Fetched when the module unfolds, so a page render never pays for the
+    counters of the modules nobody opens.
+    """
+
+    def get(self, request, key, *args, **kwargs):
+        from core.navigation import section_counts
+
+        response = JsonResponse({"counts": section_counts(request, key)})
+        response["Cache-Control"] = "private, no-store"
+        return response
 
 
 class FirstStepsVisibilityView(LoginRequiredMixin, View):

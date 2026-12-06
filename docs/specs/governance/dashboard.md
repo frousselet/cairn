@@ -186,7 +186,7 @@ Sizes are `"WxH"` tile tokens (see *Layout model*).
 
 | id | Default | Sizes | Notes |
 | -- | ------- | ----- | ----- |
-| `overall_compliance` | 4x1, visible | 2x1, 3x1, 4x1 | Average compliance + target |
+| `overall_compliance` | 4x1, visible | 2x1, 3x1, 4x1 | Average compliance + target, and its 30-day trend |
 | `module_completeness` | 4x2, main, visible | 2x2, 3x2, 4x2, 4x3 | Completeness by module (lazy-loaded rows) |
 | `ask_cairn` | 2x2, **rail**, visible | 2x2, 2x3, 3x2, 3x3 | "Summary": LLM briefing + references (async, cached) |
 | `ongoing_audits` | 1x2, **rail**, visible | 1x2, 1x3, 2x2 | Audits running now (**conditional**: hidden when none; multi-column when wide) |
@@ -419,6 +419,8 @@ wiggle and zone transitions honour `prefers-reduced-motion`.
 - `update_dashboard_layout` - replace the layout (sanitised against the registry).
 - `get_module_completeness` - the completeness of each module, as the REST
   endpoint gives it.
+- `get_overall_compliance_trend` - the 30-day trend of the overall compliance
+  (see [the compliance snapshots](../m3-compliance/framework.md)).
 
 They operate on own-data (no extra permission beyond authentication); the
 completeness reads only the modules and the records the user may reach.
