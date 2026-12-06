@@ -57,14 +57,6 @@
   --color-night-400: #98A1B1;
   --color-night-300: #B0B8C6;
   --color-night-100: #E4E8EF;
-  /* Risk heat : the cells of a risk matrix take one solid fill in both
-     themes, the figures on them #161B26 (4.5:1 or more on each), each fill
-     3:1 or more against the page of either theme. */
-  --heat-critical: #DD766E;
-  --heat-high: #D2802D;
-  --heat-moderate: #8D95A5;
-  --heat-low: #4AA570;
-  --heat-ink: #161B26;
   /* Not assessed : the part of a gauge, or a cell, nobody has evaluated. */
   --hatch: #C0C7D3;
 

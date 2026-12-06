@@ -103,26 +103,22 @@ def _text_color_for_bg(hex_color):
     return label_on(hex_color)
 
 
-# The four fills of a risk grid (brand guidelines, Colour) : one solid fill
-# per band of severity, the same in both themes, the figures in --heat-ink.
-HEAT_BANDS = ("low", "moderate", "high", "critical")
+def _cell_colours(colour):
+    """The fill of a cell (the colour of its risk level, set by an
+    administrator in the risk criteria) and the label that reads on it.
 
-
-def heat_band(level, levels):
-    """The heat band of a risk level among the ``levels`` of its criteria.
-
-    The levels are spread over the four bands from the lowest to the highest :
-    with four levels each takes its band, with three they take low, high and
-    critical, with five the middle ones share moderate and high. A cell with
-    no level (an unset matrix) is ``None`` and reads as not assessed.
+    The fill is normalised to ``#RRGGBB``; the label is the near-black or the
+    white that reaches 4.5:1 on it (``core.colors.label_on``). A level with no
+    colour, or a malformed one, gives ``(None, None)`` : the cell then reads as
+    not assessed (``--hatch``), and nothing typed reaches a style attribute.
     """
-    ranked = sorted(set(levels))
-    if level not in ranked:
-        return None
-    if len(ranked) == 1:
-        return HEAT_BANDS[-1]
-    position = ranked.index(level) / (len(ranked) - 1)
-    return HEAT_BANDS[round(position * (len(HEAT_BANDS) - 1))]
+    from core.colors import label_on, parse_hex, to_hex
+
+    rgb = parse_hex(colour)
+    if rgb is None:
+        return None, None
+    fill = to_hex(*rgb)
+    return fill, label_on(fill)
 
 
 def build_risk_matrix(risks_qs, criteria, likelihood_field, impact_field):
@@ -173,17 +169,16 @@ def build_risk_matrix(risks_qs, criteria, likelihood_field, impact_field):
             if rl_value is not None:
                 rl_value = int(rl_value)
             rl_info = risk_level_map.get(rl_value, {})
-            color = rl_info.get("color", "#e9ecef")
+            color, text_color = _cell_colours(rl_info.get("color"))
             count = cell_counts.get((ls.level, im.level), 0)
             cells.append({
                 "likelihood": ls.level,
                 "impact": im.level,
                 "risk_level": rl_value,
-                "heat": heat_band(rl_value, risk_level_map),
                 "shape_key": f"{criteria.pk}:{likelihood_field}:{ls.level},{im.level}",
                 "risk_level_name": rl_info.get("name", ""),
                 "color": color,
-                "text_color": _text_color_for_bg(color),
+                "text_color": text_color,
                 "count": count,
             })
         rows.append({
@@ -225,17 +220,16 @@ def build_default_risk_matrix(risks_qs=None, likelihood_field="current_likelihoo
         for i_level, _ in impact_scales:
             rl_value = matrix_map.get((l_level, i_level), 1)
             rl_info = risk_levels[rl_value]
-            color = rl_info["color"]
+            color, text_color = _cell_colours(rl_info["color"])
             count = cell_counts.get((l_level, i_level), 0)
             cells.append({
                 "likelihood": l_level,
                 "impact": i_level,
                 "risk_level": rl_value,
-                "heat": heat_band(rl_value, risk_levels),
                 "shape_key": f"default:{likelihood_field}:{l_level},{i_level}",
                 "risk_level_name": rl_info["name"],
                 "color": color,
-                "text_color": _text_color_for_bg(color),
+                "text_color": text_color,
                 "count": count,
             })
         rows.append({

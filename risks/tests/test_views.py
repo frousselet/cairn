@@ -1332,18 +1332,39 @@ class TestModelStrMethods:
         assert "Test Criteria" in result
 
 
-class TestHeatBand:
-    def test_four_levels_take_one_band_each(self):
-        from risks.views import heat_band
 
-        assert [heat_band(level, [1, 2, 3, 4]) for level in (1, 2, 3, 4)] == ["low", "moderate", "high", "critical"]
+class TestCellColours:
+    """A cell of a risk matrix takes the colour of its level, set in the risk criteria."""
 
-    def test_three_levels_keep_both_ends(self):
-        from risks.views import heat_band
+    def test_the_cell_takes_the_level_colour_and_a_label_that_reads_on_it(self):
+        from core import colors
+        from risks.views import _cell_colours
 
-        assert [heat_band(level, [1, 2, 3]) for level in (1, 2, 3)] == ["low", "high", "critical"]
+        for colour in ("#4caf50", "#ffc107", "#ff9800", "#e53935", "#2340a8", "#fff"):
+            fill, label = _cell_colours(colour)
+            assert fill == colors.to_hex(*colors.parse_hex(colour))
+            assert colors.contrast_ratio(fill, label) >= colors.TEXT_CONTRAST
 
-    def test_a_cell_with_no_level_reads_as_not_assessed(self):
-        from risks.views import heat_band
+    def test_a_level_without_a_valid_colour_reads_as_not_assessed(self):
+        from risks.views import _cell_colours
 
-        assert heat_band(None, [1, 2, 3]) is None
+        for colour in ("", None, "red;x:y", "#12345"):
+            assert _cell_colours(colour) == (None, None)
+
+    def test_two_levels_keep_two_colours_on_the_matrix(self):
+        """Five levels, five fills : no level is folded into a neighbour's colour."""
+        from risks.constants import DEFAULT_RISK_LEVELS
+        from risks.views import build_default_risk_matrix
+
+        matrix = build_default_risk_matrix(None)
+        fills = {cell["risk_level"]: cell["color"] for row in matrix["rows"] for cell in row["cells"]}
+        assert fills == {level: info["color"].upper() for level, info in DEFAULT_RISK_LEVELS.items()}
+
+    def test_the_rendered_cell_carries_the_level_colour(self):
+        from django.template.loader import render_to_string
+
+        from risks.views import build_default_risk_matrix
+
+        html = render_to_string("risks/includes/risk_matrix.html", {"matrix": build_default_risk_matrix(None), "title": "M"})
+        assert "--cell-color:#E53935;--cell-ink:#000000" in html
+        assert "--cell-color:#4CAF50;" in html

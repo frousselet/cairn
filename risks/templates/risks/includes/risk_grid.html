@@ -1,7 +1,7 @@
 {% load i18n ui %}
 {% comment %}
 The evaluation grid of one risk (risks.views.build_risk_grid) : the cells of
-its criteria's matrix as cut stones in their heat fill, a pebble on the cells
+its criteria's matrix as cut stones in the colour of their risk level, a pebble on the cells
 of the initial (1), current (2) and residual (3) evaluations, numbered in
 the order of time,, and the
 trajectory from the current to the residual cell. The table of the
@@ -13,7 +13,7 @@ evaluation beside it carries the same values as text.
   <div class="risk-grid__board">
     <div class="risk-grid__cells" style="grid-template-columns:repeat({{ grid.columns }}, minmax(0, 1fr))">
       {% for row in grid.rows %}{% for cell in row.cells %}
-      <div class="risk-grid__cell risk-matrix-cell--{{ cell.heat|default:'none' }}" style="{% rock cell.shape_key %}" title="{{ row.name }} / {{ cell.risk_level_name }}">
+      <div class="risk-grid__cell" style="{% rock cell.shape_key %}{% if cell.color %}--cell-color:{{ cell.color }};--cell-ink:{{ cell.text_color }}{% endif %}" title="{{ row.name }} / {{ cell.risk_level_name }}">
         {% for mark in cell.marks %}<span class="risk-grid__mark risk-grid__mark--{{ mark.key }}" style="{% pebble cell.shape_key|add:mark.key %}" role="img" aria-label="{{ mark.name }} : {{ row.name }} / {{ cell.risk_level_name }}">{{ mark.letter }}</span>{% endfor %}
       </div>
       {% endfor %}{% endfor %}
