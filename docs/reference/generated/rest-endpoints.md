@@ -6,7 +6,7 @@
 
 The complete route table under `/api/v1/`. Authentication, pagination, filtering and the error contract are documented in [../rest-api.md](../rest-api.md); the field-level contract of each resource is in its [specification](../../specs/README.md).
 
-**528 routes** are published across **29 groups**. Every route also answers at a `.<format>` suffix (`.json`, `.api`), which is omitted here.
+**529 routes** are published across **29 groups**. Every route also answers at a `.<format>` suffix (`.json`, `.api`), which is omitted here.
 
 ## Groups
 
@@ -18,7 +18,7 @@ The complete route table under `/api/v1/`. Authentication, pagination, filtering
 | [`assistant`](#assistant) | 7 |
 | [`auth`](#auth) | 4 |
 | [`company-settings`](#company-settings) | 1 |
-| [`compliance`](#compliance) | 36 |
+| [`compliance`](#compliance) | 37 |
 | [`context`](#context) | 68 |
 | [`continuity`](#continuity) | 23 |
 | [`controls`](#controls) | 18 |
@@ -182,6 +182,7 @@ The complete route table under `/api/v1/`. Authentication, pagination, filtering
 | `/api/v1/compliance/frameworks/<pk>/compliance_summary/` | GET | `compliance.api.views.FrameworkViewSet` | `framework-compliance-summary` |
 | `/api/v1/compliance/frameworks/<pk>/history/` | GET | `compliance.api.views.FrameworkViewSet` | `framework-history` |
 | `/api/v1/compliance/frameworks/<pk>/transition/` | GET, POST | `compliance.api.views.FrameworkViewSet` | `framework-transition` |
+| `/api/v1/compliance/frameworks/overall-trend/` | GET | `compliance.api.views.FrameworkViewSet` | `framework-overall-trend` |
 | `/api/v1/compliance/mappings/` | GET, POST | `compliance.api.views.RequirementMappingViewSet` | `requirementmapping-list` |
 | `/api/v1/compliance/mappings/<pk>/` | DELETE, GET, PATCH, PUT | `compliance.api.views.RequirementMappingViewSet` | `requirementmapping-detail` |
 | `/api/v1/compliance/requirements/` | GET, POST | `compliance.api.views.RequirementViewSet` | `requirement-list` |

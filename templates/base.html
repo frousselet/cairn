@@ -304,6 +304,7 @@
     </div>
 
     {% if user.is_authenticated %}
+    {% scope_selector %}
     <button type="button" class="sidebar-search" style="{% rock 'nav:search' %}" id="sidebarSearchBtn" aria-keyshortcuts="Control+K" data-tooltip="{% trans 'Search' %}" data-tooltip-kbd="Ctrl K">
       <i class="bi bi-search" aria-hidden="true"></i><span class="sidebar-label">{% trans "Search" %}</span><kbd class="search-kbd sidebar-label" style="{% pill 'nav:search-kbd' %}" aria-hidden="true">Ctrl K</kbd>
     </button>
@@ -454,6 +455,7 @@
       if (!group || !toggle) return;
       toggle.setAttribute('aria-expanded', on ? 'true' : 'false');
       module.classList.toggle('is-open', on);
+      if (on) loadCounts(module);
       if (!animate || reduced.matches) {
         group.hidden = !on;
         group.classList.toggle('is-open', on);
@@ -472,12 +474,39 @@
         });
       }
     }
+    /* The counters of a module's pages, read each time it opens : the
+     * number of records each register lists, within the user's scopes and
+     * the scope the sidebar is focused on. */
+    function loadCounts(module) {
+      var url = module.getAttribute('data-counts-url');
+      if (!url || !window.fetch) return;
+      fetch(url, {credentials: 'same-origin', headers: {'Accept': 'application/json'}})
+        .then(function(r) { return r.ok ? r.json() : null; })
+        .then(function(data) {
+          if (!data || !data.counts) return;
+          module.querySelectorAll('.sidebar-sub[href]').forEach(function(link) {
+            var slot = link.querySelector('.sidebar-sub__count');
+            var n = data.counts[link.getAttribute('href')];
+            if (!slot) return;
+            slot.textContent = (typeof n === 'number') ? String(n) : '';
+          });
+        })
+        .catch(function() {});
+    }
     function openOnly(module, animate) {
       document.querySelectorAll('.sidebar-module').forEach(function(item) {
         var on = item === module;
         if (on !== item.classList.contains('is-open')) setOpen(item, on, animate);
       });
     }
+    /* The scope selector returns to the page shown when it is sent : the
+     * sidebar outlives the navigations made without reloading the page. */
+    document.addEventListener('submit', function(e) {
+      var form = e.target;
+      if (!(form instanceof HTMLFormElement) || !form.classList.contains('sidebar-scope__menu')) return;
+      var next = form.querySelector('input[name="next"]');
+      if (next) next.value = location.pathname + location.search;
+    }, true);
     var nav = document.querySelector('.sidebar-nav');
     if (nav) {
       nav.addEventListener('click', function(e) {
@@ -516,7 +545,11 @@
       document.querySelectorAll('.sidebar-module').forEach(function(item) {
         item.classList.toggle('is-current', item === module);
       });
-      if (module) openOnly(module, !initial);
+      if (module) {
+        var wasOpen = module.classList.contains('is-open');
+        openOnly(module, !initial);
+        if (wasOpen) loadCounts(module);
+      }
     }
 
     /* A partial swap (a sorted table, a filter) keeps the page : only a new
@@ -3551,7 +3584,8 @@
     Global SVG sparklines. Any element with class .sparkline-slot and a
     data-sparkline="v1,v2,…" attribute is rendered as a mini line+area chart.
     Used by the dashboard indicator cards and the indicators list rows.
-    data-trend (up/down) and data-critical="1" tint the line.
+    data-trend (up/down) and data-critical="1" tint the line; data-min and
+    data-max fix the scale (by default the values span the whole height).
   {% endcomment %}
   <script nonce="{% csp_nonce %}">
   window.initSparklines = function(root) {
@@ -3568,6 +3602,12 @@
       var h = el.clientHeight || 30;
       var min = Math.min.apply(null, values);
       var max = Math.max.apply(null, values);
+      /* A fixed scale (data-min / data-max) keeps a one-point move from
+       * filling the whole height. */
+      var fixedMin = parseFloat(el.getAttribute('data-min'));
+      var fixedMax = parseFloat(el.getAttribute('data-max'));
+      if (!isNaN(fixedMin) && fixedMin <= min) min = fixedMin;
+      if (!isNaN(fixedMax) && fixedMax >= max) max = fixedMax;
       var range = max - min || 1;
       var pad = 2;
 

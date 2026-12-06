@@ -14,6 +14,7 @@ COMPLIANCE_ACTION_MAP = {
     "matrix": "read",
     "coverage": "read",
     "compliance_summary": "read",
+    "overall_trend": "read",
 }
 
 

@@ -8,7 +8,7 @@ Every persisted model in the project, with the platform-wide behaviours it inher
 
 The field-by-field contract of each entity lives in its [specification](../../specs/README.md); this page is the inventory.
 
-**137 models** are registered.
+**138 models** are registered.
 
 ## Inventory
 
@@ -49,6 +49,7 @@ The field-by-field contract of each entity lives in its [specification](../../sp
 | compliance | `ComplianceActionPlan` | `compliance_complianceactionplan` | `CAPL` | `action_plan` | yes | yes | 19 |
 | compliance | `ComplianceAssessment` | `compliance_complianceassessment` | `CAST` | `compliance_assessment` | yes | yes | 24 |
 | compliance | `Finding` | `compliance_finding` | - | `default` | - | yes | 20 |
+| compliance | `FrameworkComplianceSnapshot` | `compliance_frameworkcompliancesnapshot` | - | - | - | - | 6 |
 | compliance | `Framework` | `compliance_framework` | `FWRK` | `default` | yes | yes | 32 |
 | compliance | `RequirementMapping` | `compliance_requirementmapping` | - | - | - | yes | 10 |
 | compliance | `Requirement` | `compliance_requirement` | `REQT` | `default` | - | yes | 27 |

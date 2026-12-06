@@ -79,6 +79,36 @@ class FrameworkViewSet(
             return FrameworkListSerializer
         return FrameworkSerializer
 
+    @action(detail=False, methods=["get"], url_path="overall-trend")
+    def overall_trend(self, request):
+        """The overall compliance on each recorded day of the last ``days`` (30).
+
+        Averaged over the active frameworks the caller reaches, from the daily
+        snapshots : a day with no snapshot has no point.
+        """
+        from compliance.services import (
+            TREND_DAYS,
+            active_frameworks_for_scoring,
+            overall_compliance_trend,
+            overall_compliance_rate,
+        )
+
+        try:
+            days = int(request.query_params.get("days", TREND_DAYS))
+        except (TypeError, ValueError):
+            return Response({"days": ["Expected an integer."]}, status=status.HTTP_400_BAD_REQUEST)
+        days = max(2, min(366, days))
+        frameworks = list(active_frameworks_for_scoring(self.get_queryset()))
+        points = overall_compliance_trend(frameworks, days=days)
+        return Response({
+            "days": days,
+            "current": overall_compliance_rate(self.get_queryset()),
+            "points": [
+                {"date": p["date"].isoformat(), "value": p["value"], "frameworks": p["frameworks"]}
+                for p in points
+            ],
+        })
+
     @action(detail=True, methods=["get"])
     def compliance_summary(self, request, pk=None):
         """Compliance summary by section and status."""

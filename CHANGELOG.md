@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- A scope selector at the top of the sidebar, for a user who reaches more than one scope, narrows every list to the chosen scope and its sub-scopes, and each page of an open module shows the number of records its list holds.
+- The *Overall compliance* widget shows the last 30 days (a sparkline and the movement since the oldest point), drawn from daily compliance snapshots of each framework (`compliance_snapshot` command, also `GET /api/v1/compliance/frameworks/overall-trend/` and the `get_overall_compliance_trend` MCP tool).
+
 ## [0.39.0] - 2026-12-06
 
 ### Added
