@@ -245,7 +245,7 @@ Platform surfaces : global search, calendar (`training` category : campaign due 
 - [x] An import dry run changes nothing; its confirmation completes only pending rows of persons in the audience, and reports the rest.
 - [x] The matrix status follows the latest valid completion of any satisfying course and the course validity.
 - [x] The documents acknowledgement campaigns behave exactly as before on the shared engine.
-- [ ] Scope tenancy, light / dark, desktop / mobile, translations, generated reference.
+- [x] Scope tenancy, light / dark, desktop / mobile, translations, generated reference.
 
 ---
 
