@@ -1,0 +1,2 @@
+{# Rendered by {% stacked_gauge %} (core.templatetags.ui) - do not include directly. #}
+<span class="gauge gauge--stacked" role="img" aria-label="{{ label }}" style="--gauge-mask:{{ mask }}">{% for part in parts %}<span class="gauge__part" style="flex:{{ part.count }} 1 0;--gauge-fill:{{ part.fill }}"></span>{% endfor %}</span>

@@ -46,11 +46,11 @@ class TestShell:
     def test_the_landmarks_are_named(self):
         html = _page()
         assert re.search(r'<aside class="sidebar" id="sidebar" aria-label="[^"]+"', html)
-        assert re.search(r'<nav class="sidebar-body" aria-label="[^"]+"', html)
+        assert re.search(r'<nav class="sidebar-nav" aria-label="[^"]+"', html)
         assert html.count("<main") == 1
 
     def test_the_mobile_menu_button_has_a_name(self):
-        assert re.search(r'<button type="button" class="mobile-menu-toggle"[^>]*aria-label="[^"]+"', _page())
+        assert re.search(r'<button type="button" class="mobile-topbar__btn mobile-menu-toggle"[^>]*aria-label="[^"]+"', _page())
 
     def test_the_page_declares_its_language(self):
         assert re.search(r'<html lang="[a-z-]+"', _page())

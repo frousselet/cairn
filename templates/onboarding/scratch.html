@@ -87,7 +87,7 @@
             <div class="mb-3">
               <label for="{{ company_form.accent_color.id_for_label }}" class="form-label">{{ company_form.accent_color.label }}</label>
               <div class="d-flex align-items-center gap-2">
-                <input type="color" id="ob-accent-picker" class="ob-color-picker" value="{{ company_form.instance.accent_color|default:'#1E3A8A' }}" aria-label="{% trans 'Pick accent colour' %}">
+                <input type="color" id="ob-accent-picker" class="ob-color-picker" value="{{ company_form.instance.accent_color|default:'#2340A8' }}" aria-label="{% trans 'Pick accent colour' %}">
                 <div style="max-width:11rem">{{ company_form.accent_color }}</div>
               </div>
               <div class="form-text">{{ company_form.accent_color.help_text }}</div>

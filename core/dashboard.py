@@ -278,6 +278,17 @@ DASHBOARD_WIDGETS: list[DashboardWidget] = [
         description=_("Average compliance across all active frameworks, with the target."),
     ),
     DashboardWidget(
+        id="module_completeness",
+        title=_("Completeness by module"),
+        icon="list-check",
+        template="dashboard/widgets/module_completeness.html",
+        category=CATEGORY_GOVERNANCE,
+        sizes=("2x2", "3x2", "4x2", "4x3"),
+        default_size="4x2",
+        default_order=12,
+        description=_("The share of complete records in each module, least complete first, with what blocks them."),
+    ),
+    DashboardWidget(
         id="ask_cairn",
         title=pgettext_lazy("dashboard widget title", "Summary"),
         icon="stars",

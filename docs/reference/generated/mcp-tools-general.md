@@ -4,7 +4,7 @@
 
 # MCP tool parameters : General
 
-Input schemas for the 23 `general` tools. The index of every module is in [mcp-tools.md](mcp-tools.md); a live server answers the same thing authoritatively through the `tools/list` JSON-RPC method.
+Input schemas for the 24 `general` tools. The index of every module is in [mcp-tools.md](mcp-tools.md); a live server answers the same thing authoritatively through the `tools/list` JSON-RPC method.
 
 ## `acknowledge_policy_version`
 
@@ -72,6 +72,12 @@ The vocabulary of the application : each notion under the one name the interface
 ## `get_me`
 
 Get information about the currently authenticated user, including capability flags: 'can_override_import_dates' (may set created_at / updated_at on import) and 'can_create_users'.
+
+No parameters.
+
+## `get_module_completeness`
+
+Get how complete each module is for the authenticated user, least complete first (the dashboard's Completeness by module widget). Each entry is {key, label, icon, complete, total, percent, blocking, actions}: `complete` records out of `total` records the user may reach in the module's registers (archived ones left out), `percent` the rounded share, `blocking` the records a blocking requirement holds back, and `actions` the first blocking requirements as {record, url, action}. A module with no record to complete is left out.
 
 No parameters.
 

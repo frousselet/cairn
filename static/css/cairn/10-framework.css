@@ -26,14 +26,14 @@
   gap: .5rem;
   min-width: 0;
   margin: 0;
-  font-size: .75rem;
-  font-weight: 600;
-  line-height: 1.4;
-  text-transform: uppercase;
-  letter-spacing: .04em;
-  color: var(--text-secondary);
+  font-family: var(--font-display);
+  font-size: 1.1875rem;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: normal;
+  color: var(--text-primary);
 }
-.section-card__title > .bi { font-size: .875rem; color: var(--text-muted); }
+.section-card__title > .bi { font-size: 1rem; color: var(--text-muted); }
 .section-card__count {
   display: inline-flex;
   align-items: center;
@@ -121,8 +121,8 @@
 }
 a.todo-item:hover { background: var(--surface-muted); color: var(--text-primary); }
 a.todo-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--focus-ring); }
-.todo-item__mark { flex-shrink: 0; font-size: .875rem; color: var(--text-muted); }
-.todo-item--blocking .todo-item__mark { color: var(--warning-text); }
+.todo-item__mark { flex-shrink: 0; width: 1.25rem; height: 1.125rem; background: var(--surface); border: 2px solid var(--text-muted); }
+.todo-item--blocking .todo-item__mark { border-color: var(--warning); }
 .todo-item__label { min-width: 0; }
 .todo-item__go { margin-left: auto; flex-shrink: 0; font-size: .75rem; color: var(--text-muted); }
 
@@ -131,7 +131,7 @@ a.todo-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--surface),
    next is opened (its sentence, its button), the others are a line each. */
 .first-steps { padding: 1.25rem 1.5rem 1.375rem; margin-bottom: 1.5rem; }
 .first-steps__head { display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1rem; }
-.first-steps__title { margin: 0; font-size: 1.0625rem; font-weight: 810; letter-spacing: normal; color: var(--text-primary); }
+.first-steps__title { margin: 0; font-size: 1.0625rem; font-weight: 800; letter-spacing: normal; color: var(--text-primary); }
 .first-steps__lead { margin: .25rem 0 0; font-size: .875rem; color: var(--text-secondary); }
 .first-steps__meta { margin-left: auto; display: flex; align-items: center; gap: .75rem; flex-shrink: 0; }
 .first-steps__count { font-size: .8125rem; color: var(--text-secondary); white-space: nowrap; }
@@ -457,3 +457,101 @@ a.ref-link__label:hover { text-decoration: underline; }
   padding: .75rem 1rem; max-height: 32rem; overflow-y: auto;
 }
 .source-text:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
+
+/* ── Mineral components ─────────────────────────────────
+ * Gauges, risk-grid cells and pebbles take a unique rounded outline drawn
+ * from a seed (core/minerals.py), handed over inline : a mask for a gauge, a
+ * border-radius for a cell or a pebble. Never a corner, a facet or a slanted
+ * cut. Buttons and cards stay regular. See docs/sdk/ui-components.md. */
+
+/* A gauge : one continuous bar, 10 px high (14 px large), its outline a
+   stratum of rock (the mask), its fill ending round with a light sheen. */
+.gauge-row { display: flex; align-items: center; gap: .625rem; min-width: 3.75rem; }
+.gauge-wrap { position: relative; flex: 1 1 auto; min-width: 2.5rem; }
+.gauge {
+  display: flex;
+  height: .625rem;
+  overflow: hidden;
+  background: var(--border-light);
+  -webkit-mask-image: var(--gauge-mask);
+  mask-image: var(--gauge-mask);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+.gauge--lg { height: .875rem; }
+.gauge__fill,
+.gauge__part {
+  display: block;
+  height: 100%;
+  background-color: var(--gauge-fill, var(--accent));
+  background-image: linear-gradient(180deg, rgba(255,255,255,.20), rgba(255,255,255,0) 50%, rgba(0,0,0,.10));
+}
+.gauge__fill { border-radius: 0 999px 999px 0; transition: width var(--transition-slow); }
+.gauge--stacked { gap: 2px; background: transparent; }
+.gauge__part { border-radius: 999px; }
+/* The objective : a 2 px tick in ink across the bar. */
+.gauge__target {
+  position: absolute;
+  top: -.25rem;
+  bottom: -.25rem;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--text-primary);
+}
+.gauge-value { flex: 0 0 auto; min-width: 2.5rem; text-align: right; font-size: .8125rem; font-weight: 700; color: var(--text-primary); }
+@media (prefers-reduced-motion: reduce) { .gauge__fill { transition: none; } }
+
+/* The evaluation grid of a risk : cut stones in their heat fill, pebbles on
+   the evaluated cells, the trajectory from the current to the residual. */
+.risk-grid {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  grid-template-areas: "y board" ". x" ". legend";
+  gap: .375rem;
+  max-width: 26rem;
+  margin: 0 0 1.25rem;
+  padding: 1.25rem 1.5rem 0;
+}
+.risk-grid__board { grid-area: board; position: relative; }
+.risk-grid__cells { display: grid; gap: 4px; }
+.risk-grid__cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  aspect-ratio: 1;
+  background: var(--cell-color, var(--hatch));
+  color: var(--heat-ink);
+}
+.risk-grid__axis { color: var(--text-muted); font-size: .75rem; }
+.risk-grid__axis--y { grid-area: y; writing-mode: vertical-lr; transform: rotate(180deg); text-align: center; }
+.risk-grid__axis--x { grid-area: x; text-align: center; }
+.risk-grid__mark {
+  position: relative;
+  z-index: 1;
+  display: inline-grid;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.25rem;
+  font-size: .75rem;
+  font-weight: 800;
+  line-height: 1;
+  background: var(--surface);
+  color: var(--text-primary);
+  border: 2px solid var(--heat-ink);
+}
+.risk-grid__mark--current { background: var(--heat-ink); color: var(--color-slate-0); }
+.risk-grid__mark--residual { border-style: dashed; }
+.risk-grid__trajectory { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.risk-grid__trajectory line { stroke: var(--heat-ink); stroke-width: 2; stroke-dasharray: 4 3; stroke-linecap: round; }
+.risk-grid__legend { grid-area: legend; display: flex; flex-wrap: wrap; gap: .375rem 1rem; padding-top: .5rem; color: var(--text-secondary); font-size: .8125rem; }
+.risk-grid__legend > span { display: inline-flex; align-items: center; gap: .375rem; }
+.risk-grid__legend .risk-grid__mark { border-color: var(--text-primary); }
+.risk-grid__legend .risk-grid__mark--current { background: var(--text-primary); color: var(--surface); }
+/* Styleguide samples of the mineral components. */
+.sg-rock { width: 3rem; }
+.sg-pebble { width: 1.5rem; height: 1.5rem; }

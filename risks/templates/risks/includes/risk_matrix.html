@@ -1,5 +1,5 @@
-{% load i18n %}
-{% comment %}Reusable risk matrix grid. Expected: matrix (dict), title (str). Cell colours are computed per cell (inline --cell-color / background / text colour); the table spacing has no utility class yet. The column of the vertical axis label has a width of its own (.risk-matrix-axis) : left to the width of its rotated text, it collapsed in some browsers and the label slid under the first column of cells.{% endcomment %}
+{% load i18n ui %}
+{% comment %}Reusable risk matrix grid. Expected: matrix (dict), title (str). Each cell takes the heat fill of its band (low, moderate, high, critical : the same in both themes, figures in --heat-ink) and the outline of a cut stone, unique to its matrix and coordinates ({% rock %}, core/minerals.py); the table spacing has no utility class yet. The column of the vertical axis label has a width of its own (.risk-matrix-axis) : left to the width of its rotated text, it collapsed in some browsers and the label slid under the first column of cells.{% endcomment %}
 {% if matrix %}
 <div class="risk-matrix-wrapper mb-2">
   {% if title %}<h3 class="h6 text-center mb-3 fw-semibold text-meta">{{ title }}</h3>{% endif %}
@@ -22,7 +22,7 @@
       </td>
       {% endif %}
       {% for cell in row.cells %}
-      <td class="risk-matrix-cell text-center align-middle py-2 px-1" style="--cell-color:{{ cell.color }};background-color:{{ cell.color }};color:{{ cell.text_color }}" title="{{ row.name }} / {{ cell.impact_name|default:cell.risk_level_name }}{% if cell.count %} - {{ cell.count }} {% trans 'risk(s)' %}{% endif %}">
+      <td class="risk-matrix-cell risk-matrix-cell--{{ cell.heat|default:'none' }} text-center align-middle py-2 px-1" style="{% rock cell.shape_key %}" title="{{ row.name }} / {{ cell.impact_name|default:cell.risk_level_name }}{% if cell.count %} - {{ cell.count }} {% trans 'risk(s)' %}{% endif %}">
         {% if cell.count %}
         <span class="risk-matrix-count">{{ cell.count }}</span>
         {% endif %}

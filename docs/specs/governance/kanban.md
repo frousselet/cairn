@@ -2,8 +2,7 @@
 
 Cross-cutting, read-only **To do / Doing / Done** board that aggregates governance
 work items from several modules into a single view. It lives at the top level of the
-navigation (`/kanban/`, *Tasks* in the module rail, right under the Calendar, and in
-the bottom bar of a phone) and is implemented in the `core` app.
+navigation (`/kanban/`, *Tasks* in the sidebar, right under the Calendar) and is implemented in the `core` app.
 
 ## Purpose
 

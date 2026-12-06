@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{% trans "Trust Center" %}{% if company.name %} : {{ company.name }}{% endif %}{% endblock %}</title>
-  <meta name="theme-color" content="{{ tc.theme_accent|default:'#1E3A8A' }}">
+  <meta name="theme-color" content="{{ tc.theme_accent|default:'#2340A8' }}">
   {% with fav=company.logo_64|default:company.logo|tc_logo_href %}{% if fav %}<link rel="icon" href="{{ fav }}">{% endif %}{% endwith %}
   <link href="{% static 'vendor/bootstrap/bootstrap.min.css' %}" rel="stylesheet">
   <link href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}" rel="stylesheet">
@@ -36,23 +36,9 @@
   })();
   </script>
   <style>
-    /* GitLab Sans (OFL-1.1) - self-hosted via @gitlab/fonts on jsDelivr. */
-    @font-face {
-      font-family: 'GitLab Sans';
-      font-style: normal;
-      font-weight: 100 900;
-      font-display: swap;
-      src: url('{% static "vendor/gitlab-sans/GitLabSans.woff2" %}') format('woff2');
-    }
-    @font-face {
-      font-family: 'GitLab Sans';
-      font-style: italic;
-      font-weight: 100 900;
-      font-display: swap;
-      src: url('{% static "vendor/gitlab-sans/GitLabSans-Italic.woff2" %}') format('woff2');
-    }
+    {% include "includes/font_faces.html" %}
     :root {
-      --accent: {{ tc.theme_accent|default:'#1E3A8A' }};
+      --accent: {{ tc.theme_accent|default:'#2340A8' }};
       --accent-text: {{ tc.theme_accent|accent_ink:"light" }};
       --accent-fill: {{ tc.theme_accent|accent_fill }};
       --accent-soft: color-mix(in srgb, var(--accent) 12%, white);
@@ -60,9 +46,9 @@
       --bg: #F8F9FB;
       --surface: #FFFFFF;
       --border-light: rgba(0,0,0,.08);
-      --text-primary: #1C1B18;
-      --text-secondary: #57534C;
-      --text-muted: #64605A;
+      --text-primary: #161B26;
+      --text-secondary: #444C5C;
+      --text-muted: #576072;
       --radius-lg: 1.125rem;
       --radius-md: .75rem;
       --radius-sm: .5rem;
@@ -72,15 +58,15 @@
       --accent-text: {{ tc.theme_accent|accent_ink:"dark" }};
       --accent-soft: color-mix(in srgb, var(--accent) 18%, transparent);
       --accent-glow: color-mix(in srgb, var(--accent) 22%, transparent);
-      --bg: #121110;
-      --surface: #1B1A18;
+      --bg: #0F131A;
+      --surface: #141922;
       --border-light: rgba(255,255,255,.10);
-      --text-primary: #ECEAE6;
-      --text-secondary: #B8B3AA;
-      --text-muted: #A6A198;
+      --text-primary: #E4E8EF;
+      --text-secondary: #B0B8C6;
+      --text-muted: #98A1B1;
     }
     body {
-      font-family: 'GitLab Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-family: 'Atkinson Hyperlegible Next', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       font-synthesis: none;
       -webkit-font-smoothing: antialiased;
       background: var(--bg);

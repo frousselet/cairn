@@ -27,53 +27,47 @@
   })();
   </script>
   <style>
-    @font-face {
-      font-family: 'GitLab Sans';
-      font-style: normal;
-      font-weight: 100 900;
-      font-display: swap;
-      src: url('{% static "vendor/gitlab-sans/GitLabSans.woff2" %}') format('woff2');
-    }
+    {% include "includes/font_faces.html" %}
     :root {
-      --accent: #1E3A8A;
-      --accent-text: #1E3A8A;
+      --accent: #2340A8;
+      --accent-text: #2340A8;
       --accent-contrast: #FFFFFF;
-      --accent-hover: #1E2E5E;
+      --accent-hover: #1A318A;
       --accent-soft: #E9EDF8;
       --accent-glow: rgba(30,58,138,.20);
       --surface: #FFFFFF;
       --border-light: rgba(0,0,0,.08);
-      --text-primary: #1C1B18;
-      --text-secondary: #57534C;
-      --text-muted: #64605A;
+      --text-primary: #161B26;
+      --text-secondary: #444C5C;
+      --text-muted: #576072;
       --radius-lg: 1.125rem;
       --radius-sm: .5rem;
       --ease-out-expo: cubic-bezier(.16,1,.3,1);
     }
     [data-bs-theme="dark"] {
-      --surface: #1B1A18;
+      --surface: #141922;
       --border-light: rgba(255,255,255,.10);
-      --text-primary: #ECEAE6;
-      --text-secondary: #B8B3AA;
-      --text-muted: #A6A198;
-      --accent: #3B5BB8;
-      --accent-text: #9DB1F2;
+      --text-primary: #E4E8EF;
+      --text-secondary: #B0B8C6;
+      --text-muted: #98A1B1;
+      --accent: #4A68D4;
+      --accent-text: #A8BAF4;
       --accent-contrast: #FFFFFF;
       --accent-soft: rgba(59,91,184,.14);
       --accent-glow: rgba(59,91,184,.22);
     }
     body {
-      font-family: 'GitLab Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-family: 'Atkinson Hyperlegible Next', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: {{ company.accent_color|default:'#1E3A8A' }};
+      background: {{ company.accent_color|default:'#2340A8' }};
       padding: 1.5rem;
     }
-    [data-bs-theme="dark"] body { background: #121110; }
+    [data-bs-theme="dark"] body { background: #0F131A; }
     .login-wrapper {
       max-width: 420px;
       width: 100%;
@@ -98,7 +92,7 @@
       overflow: hidden; box-shadow: 0 4px 12px var(--accent-glow);
     }
     .login-brand-icon svg { width: 100%; height: 100%; }
-    .login-brand-text { font-weight: 810; font-size: 1.3125rem; color: var(--text-primary); letter-spacing: normal; }
+    .login-brand-text { font-weight: 800; font-size: 1.3125rem; color: var(--text-primary); letter-spacing: normal; }
     .login-subtitle { text-align: center; color: var(--text-muted); font-size: .8125rem; margin-bottom: 1.75rem; }
     .form-label { font-size: .78rem; font-weight: 550; color: var(--text-secondary); margin-bottom: .375rem; }
     .form-control {
@@ -124,7 +118,7 @@
     <div class="login-card">
       <div class="login-brand">
         <span class="login-brand-icon">
-          {% include "includes/cairn_mark.html" with tile=company.accent_color|default:"#1E3A8A" %}
+          {% include "includes/cairn_mark.html" with tile=company.accent_color|default:"#2340A8" %}
         </span>
         <span class="login-brand-text">{{ APP_NAME|default:"Cairn" }}</span>
       </div>

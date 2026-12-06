@@ -24,7 +24,7 @@
     return (v || "").trim() || fb;
   }
   function measure(t) {
-    mctx.font = '600 13px "GitLab Sans", system-ui, sans-serif';
+    mctx.font = '600 13px "Atkinson Hyperlegible Next", system-ui, sans-serif';
     return mctx.measureText(t || "").width;
   }
   function pillWidth(n) {
@@ -119,7 +119,7 @@
   // whether the step is clickable.
   function toneColor(tone) {
     switch (tone) {
-      case "primary": return token("--accent", "#1E3A8A");
+      case "primary": return token("--accent", "#2340A8");
       case "success": return token("--bs-success", "#16a34a");
       case "warning": return token("--bs-warning", "#f59e0b");
       case "danger": return token("--bs-danger", "#dc2626");
@@ -165,7 +165,7 @@
     svg.setAttribute("width", L.width); svg.setAttribute("height", L.height);
     svg.style.width = L.width + "px"; svg.style.height = L.height + "px"; svg.style.maxWidth = "none";
 
-    var accent = token("--accent", "#1E3A8A"), muted = token("--text-muted", "#94a3b8");
+    var accent = token("--accent", "#2340A8"), muted = token("--text-muted", "#94a3b8");
     var uid = "lg" + Math.floor(L.width) + "x" + Math.floor(L.height) + "_" + Math.floor(L.edges.length);
     var line = d3.line().x(function (p) { return p.x; }).y(function (p) { return p.y; }).curve(d3.curveBasis);
     var defs = document.createElementNS(SVGNS, "defs");

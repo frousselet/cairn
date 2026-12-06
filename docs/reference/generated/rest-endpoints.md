@@ -6,7 +6,7 @@
 
 The complete route table under `/api/v1/`. Authentication, pagination, filtering and the error contract are documented in [../rest-api.md](../rest-api.md); the field-level contract of each resource is in its [specification](../../specs/README.md).
 
-**527 routes** are published across **28 groups**. Every route also answers at a `.<format>` suffix (`.json`, `.api`), which is omitted here.
+**528 routes** are published across **29 groups**. Every route also answers at a `.<format>` suffix (`.json`, `.api`), which is omitted here.
 
 ## Groups
 
@@ -22,6 +22,7 @@ The complete route table under `/api/v1/`. Authentication, pagination, filtering
 | [`context`](#context) | 68 |
 | [`continuity`](#continuity) | 23 |
 | [`controls`](#controls) | 18 |
+| [`dashboard`](#dashboard) | 1 |
 | [`dashboard-layout`](#dashboard-layout) | 1 |
 | [`dependencies`](#dependencies) | 1 |
 | [`documents`](#documents) | 24 |
@@ -318,6 +319,12 @@ The complete route table under `/api/v1/`. Authentication, pagination, filtering
 | `/api/v1/controls/tests/<pk>/history/` | GET | `controls.api.views.ControlTestViewSet` | `controltest-history` |
 | `/api/v1/controls/tests/<pk>/transition/` | GET, POST | `controls.api.views.ControlTestViewSet` | `controltest-transition` |
 | `/api/v1/controls/tests/batch/` | POST | `controls.api.views.ControlTestViewSet` | `controltest-batch-create` |
+
+## dashboard
+
+| Path | Methods | View | URL name |
+| --- | --- | --- | --- |
+| `/api/v1/dashboard/module-completeness/` | GET, OPTIONS | `accounts.api.views.ModuleCompletenessAPIView` | `api-module-completeness` |
 
 ## dashboard-layout
 

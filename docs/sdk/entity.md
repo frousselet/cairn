@@ -138,7 +138,7 @@ page that lists what is missing and edits one card at a time. That page walks
 the eight steps, with scopes and the assets module as the examples.
 
 Add the entry to the navigation : one `NavItem` in the right section of `MENU`
-(`core/navigation.py`). The module rail, the panel and the breadcrumb of the entity's pages
+(`core/navigation.py`). The sidebar and the breadcrumb of the entity's pages
 both come from it, and the entry is shown to the users its list view lets in
 (`permission_required`), so there is nothing to add to a template. A register
 people work in goes in its area's section; a catalog or a type set up once goes

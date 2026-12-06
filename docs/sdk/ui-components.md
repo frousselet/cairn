@@ -191,11 +191,13 @@ its own modal, in a table row for example, is `{% confirm_delete url=... name=..
 | `empty_state` | tag | An empty section (`compact=True` inside a card), with an optional action (`cta_url`, `cta_label`, `cta_modal=True` for a form opened in the dialog, `cta_icon`) |
 | `iso_datetime` | filter | A timestamp stored as an ISO 8601 string (in a JSON snapshot), rendered like any other date-time |
 | `plain_empty_option` | filter | A form field whose select opens on *Choose…* / *None*; applied by `includes/form_field.html` |
-| `progress_bar` | tag | A percentage |
+| `progress_bar` | tag | A percentage : a gauge and its value |
+| [`gauge` / `stacked_gauge`](#gauge--stacked_gauge) | tags | A mineral gauge, whole or split into compliant / non-compliant / not assessed |
+| [`pebble` / `rock` / `gauge_mask`](#pebble--rock--gauge_mask) | tags | The seeded outline of a pebble, a cut stone or a gauge, as a CSS value |
 | `confirm_delete` | tag | An inline delete button with its confirmation modal |
 | `bulk_actions_bar`, `filter_chip`, `kpi_card`, `sidebar_card`, `illustration` | tags | See their docstrings in `core/templatetags/ui.py` |
-| `sidebar_rail` / `sidebar_menu` | tags | The shell only (`base.html`) : the section buttons of the module rail and the groups of the panel, both from `core.navigation.MENU` |
-| `.text-mono` | utility class | A machine value (reference, counter, dense date, shortcut) in GitLab Mono with tabular figures |
+| `sidebar_menu` | tag | The shell only (`base.html`) : the modules of the sidebar and their pages, from `core.navigation.MENU` |
+| `.text-mono` | utility class | A machine value (reference, counter, dense date, shortcut) in Atkinson Hyperlegible Mono with tabular figures |
 | [`back_url`](#back_url) | tag | A safe "back to where I came from" link |
 
 ### Slots
@@ -561,6 +563,38 @@ template and fails on a text field shown any other way, with an explicit list
 of exceptions (a CharField sharing a name, a text written in the code, the
 plain-text page help) and the reason of each.
 
+### gauge / stacked_gauge
+
+```django
+{% gauge objective.progress key=objective.pk tone="success" label=gauge_label %}
+{% gauge 48 key="overall" size="lg" target=90 show_value=True %}
+{% stacked_gauge compliant=12 non_compliant=3 not_assessed=5 key=framework.pk label=name %}
+```
+
+A mineral gauge (`docs/brand/brand-guidelines.md`, Mineral components) : one
+bar masked by a smooth irregular outline drawn from `key`, so two gauges never
+share a shape and a page renders the same shapes on every load. Give the key
+of the record the gauge measures; without one, the gauge takes its rank on
+the page. `tone` is `accent`, `success`, `warning` or `danger`; `target`
+draws a tick; `label` is the accessible name (the value by default), since
+the gauge is an image (`role="img"`). `stacked_gauge` splits the bar into
+compliant, non-compliant and not assessed parts.
+
+### pebble / rock / gauge_mask
+
+```django
+<span class="lc-step__mark" style="{% pebble 'lifecycle-step:'|add:step.value %}"></span>
+<td style="{% rock cell.shape_key %}">...</td>
+<span class="gauge" style="--gauge-mask:{% gauge_mask framework.pk %}">...</span>
+```
+
+The outline of an element whose markup is its own, as a CSS value :
+`pebble` (a `border-radius` of eight radii between 36 and 64 %) for a badge,
+a marker or an avatar; `rock` (eight radii between 6 and 17 px) for a cell of
+a risk grid; `gauge_mask` (an inline SVG `mask-image`) for a gauge. All three
+are computed in `core/minerals.py` from the key given. Never write a radius or
+a mask by hand for these elements, and never give one to a button or a card.
+
 ### dash / or_dash
 
 ```django
@@ -615,16 +649,16 @@ and the file order is the cascade :
 | --- | --- |
 | `00-tokens.css` | Design tokens : palette, semantic colours, dark theme, button fills, module accents |
 | `01-base.css` | Element defaults and the typography ladder |
-| `02-shell.css` | The module rail, the panel of the module, the account and notification cards, main content area, vertical rhythm |
+| `02-shell.css` | The sidebar (open and folded), the account and notification cards, main content area, vertical rhythm |
 | `03-elements.css` | Bootstrap elements restyled : cards, tables, buttons, badges, tabs, alerts, forms, progress, pagination |
 | `04-overlays.css` | Command palette and the assistant panel |
 | `05-content.css` | Hero, references, table links, avatars, filters, TomSelect, rich text, modals |
-| `06-responsive.css` | Mobile adjustments : the drawer and the bottom bar |
+| `06-responsive.css` | Mobile adjustments : the drawer and the top bar |
 | `07-forms.css` | The modal form engine |
 | `08-motion.css` | Page transitions, skeleton loader |
 | `09-components.css` | Page header, empty state, KPI, list and detail layouts, lifecycle bar and graph |
-| `10-framework.css` | The primitives on this page and the utilities |
+| `10-framework.css` | The primitives on this page, the mineral components (gauges, risk grid) and the utilities |
 
 Only rules that need the template engine stay inline in `base.html` : the
-`@font-face` declarations of GitLab Sans and GitLab Mono (`{% static %}`) and the per-company accent override
+`@font-face` declarations of Atkinson Hyperlegible Next and Mono (`templates/includes/font_faces.html`, `{% static %}`) and the per-company accent override
 (company settings).

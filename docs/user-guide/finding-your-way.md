@@ -1,15 +1,13 @@
 # Finding your way
 
-## The module rail and the panel
+## The sidebar
 
-The navigation has two columns. **The module rail**, the narrow column on the
-far left, holds the search, three entries you use every day (the dashboard,
-the calendar, your tasks), then one button per area of work, and at its foot
-your notifications and your account. Hover a button, or reach it with `Tab`,
-and its name shows beside it. **The panel**, next to it, lists the pages of
-the area shown, under its name. What you see depends on your permissions : a
-page you cannot open is absent rather than disabled, and an area with nothing
-for you is not shown at all.
+**The sidebar**, the column on the left, is the navigation. At its top the
+search, then three entries you use every day (the dashboard, the calendar,
+your tasks), then one line per module, its icon and its name, and at its foot
+your account and your notifications. What you see depends on your
+permissions : a page you cannot open is absent rather than disabled, and a
+module with nothing for you is not shown at all.
 
 | Section | Pages |
 | --- | --- |
@@ -21,16 +19,17 @@ for you is not shown at all.
 | **Reference data** | What the registers draw on, set up once and rarely opened : asset groups, supplier types, risk criteria, threats, vulnerabilities, requirement mappings, reporting authorities, obligation templates |
 | **Administration** | Company, users, groups, permissions, tags, lifecycles, calendar subscriptions, Trust Center, Ask Cairn, the access and action logs |
 
-The panel shows **the area of the page you are on**, and the page itself
-stays marked while you are on one of its records. Click another area in the
-rail and the panel shows its pages without leaving yours; click the area
-already shown and the panel folds away, leaving more room to the page (the
-rail keeps a navy mark on the area you are in, and the device remembers the
-choice). The dashboard, the calendar and the tasks belong to no area : they
-show the rail alone.
+The pages of **the module you are in** open beneath its name, indented, and
+the page itself stays marked while you are on one of its records. A click on
+another module opens its first page. Reference data and administration come
+last, after a separator.
 
-On a phone or a tablet, a bar at the bottom of the screen holds the dashboard,
-the tasks, the search and **Menu**, which opens the rail and the panel.
+The button beside the name Cairn folds the sidebar into a rail of icons,
+leaving more room to the page; hover an icon, or reach it with `Tab`, and its
+name shows beside it. The device remembers the choice.
+
+On a phone or a tablet, a bar at the top of the screen holds the search and
+the menu button, which opens the sidebar.
 
 Two entries cover several lists of the same subject. **Indicators** opens on
 the organizational ones and **Dependencies** on those between assets; a row of
@@ -43,7 +42,7 @@ STKH-1`.
 
 ## Global search
 
-The search (the magnifier at the top of the rail, or `Ctrl K`) looks across every module you have access to :
+The search (at the top of the sidebar, or `Ctrl K`) looks across every module you have access to :
 scopes, assets, risks, requirements, incidents, suppliers, and the rest. Results
 are grouped by type, and they are filtered by your permissions and scopes, so
 search never reveals a record a list would have hidden.

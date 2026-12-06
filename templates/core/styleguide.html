@@ -49,6 +49,29 @@
     <div class="sg-swatch"><div class="sg-swatch__box" style="background:var(--danger)"></div><span class="sg-swatch__label">--danger</span></div>
     <div class="sg-swatch"><div class="sg-swatch__box" style="background:var(--info)"></div><span class="sg-swatch__label">--info</span></div>
   </div>
+  <h2 class="sg-section__title">{% trans "Design tokens - risk heat" %}</h2>
+  <div class="sg-row">
+    <div class="sg-swatch"><div class="sg-swatch__box" style="background:var(--heat-critical)"></div><span class="sg-swatch__label">--heat-critical</span></div>
+    <div class="sg-swatch"><div class="sg-swatch__box" style="background:var(--heat-high)"></div><span class="sg-swatch__label">--heat-high</span></div>
+    <div class="sg-swatch"><div class="sg-swatch__box" style="background:var(--heat-moderate)"></div><span class="sg-swatch__label">--heat-moderate</span></div>
+    <div class="sg-swatch"><div class="sg-swatch__box" style="background:var(--heat-low)"></div><span class="sg-swatch__label">--heat-low</span></div>
+    <div class="sg-swatch"><div class="sg-swatch__box" style="background:var(--hatch)"></div><span class="sg-swatch__label">--hatch</span></div>
+  </div>
+</section>
+
+{# ── Mineral components ──────────────────────────────────── #}
+<section class="sg-section">
+  <h2 class="sg-section__title">{% trans "Component - mineral (gauge, stacked_gauge, pebble, rock)" %}</h2>
+  <div class="d-flex flex-column gap-3 mb-3" style="max-width:32rem">
+    {% gauge 72 key="sg-gauge-1" tone="accent" show_value=True %}
+    {% gauge 45 key="sg-gauge-2" tone="warning" target=80 show_value=True %}
+    {% gauge 92 key="sg-gauge-3" tone="success" size="lg" show_value=True %}
+    {% stacked_gauge compliant=12 non_compliant=3 not_assessed=5 key="sg-stacked" %}
+  </div>
+  <div class="sg-row">
+    {% for heat in sg_heat_bands %}<div class="risk-grid__cell risk-matrix-cell--{{ heat }} sg-rock" style="{% rock 'sg-rock-'|add:heat %}"></div>{% endfor %}
+    {% for key in sg_pebble_keys %}<span class="lc-step__mark sg-pebble" style="{% pebble key %}" aria-hidden="true"></span>{% endfor %}
+  </div>
 </section>
 
 {# ── Page header ─────────────────────────────────────────── #}
@@ -73,8 +96,8 @@
 
 {# ── Buttons ─────────────────────────────────────────────── #}
 <section class="sg-section">
-  <h2 class="sg-section__title">{% trans "Component - buttons (solid frosted system)" %}</h2>
-  <p class="text-muted small mb-3">{% trans "Solid fills sharing the frosted chrome of the sidebar search field. Navy = primary action; the neutral button is the search field's light glass; semantic hues fill danger / warning / success / info. No outline / wireframe buttons. The btn-outline-* names are remapped to the same solid fill." %}</p>
+  <h2 class="sg-section__title">{% trans "Component - buttons (regular, solid fills)" %}</h2>
+  <p class="text-muted small mb-3">{% trans "Regular corners and solid fills. Balise blue = primary action; the neutral button is white with a light border; semantic hues fill danger / warning / success / info. No outline / wireframe buttons. The btn-outline-* names are remapped to the same solid fill." %}</p>
   <h3 class="sg-subtitle mt-2 mb-1 text-muted">{% trans "Variants" %}</h3>
   <div class="sg-row">
     <button type="button" class="btn btn-primary"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>{% trans "Primary" %}</button>

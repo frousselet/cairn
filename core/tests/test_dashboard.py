@@ -1533,7 +1533,7 @@ class TestDashboardGridRendering:
         user.save(update_fields=["dashboard_layout"])
         content = client.get(reverse("home")).content.decode()
         # The marker carries an inline display:none when the target is hidden.
-        assert 'overall-compliance__target" style="left:80%;display:none"' in content
+        assert 'overall-compliance__target gauge__target" style="left:80%;display:none"' in content
 
     def test_progress_widget_renders_sort_config(self):
         # The progress-bar widgets expose the sort gear, declare the sort config

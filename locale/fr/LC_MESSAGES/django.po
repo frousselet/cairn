@@ -17700,20 +17700,19 @@ msgstr "JSON invalide."
 msgid "No lifecycles yet."
 msgstr "Aucun cycle de vie pour l'instant."
 
-msgid "Component - buttons (solid frosted system)"
-msgstr "Composant - boutons (système plein givré)"
+msgid "Component - buttons (regular, solid fills)"
+msgstr "Composant - boutons (réguliers, aplats pleins)"
 
 msgid ""
-"Solid fills sharing the frosted chrome of the sidebar search field. Navy = "
-"primary action; the neutral button is the search field's light glass; "
-"semantic hues fill danger / warning / success / info. No outline / wireframe"
-" buttons. The btn-outline-* names are remapped to the same solid fill."
+"Regular corners and solid fills. Balise blue = primary action; the neutral "
+"button is white with a light border; semantic hues fill danger / warning / "
+"success / info. No outline / wireframe buttons. The btn-outline-* names are "
+"remapped to the same solid fill."
 msgstr ""
-"Des aplats pleins partageant le chrome givré du champ de recherche de la "
-"barre latérale. Navy = action principale ; le bouton neutre reprend le verre"
-" clair du champ de recherche ; les teintes sémantiques remplissent danger / "
-"avertissement / succès / info. Aucun bouton en contour ou en fil de fer. Les"
-" noms btn-outline-* sont redirigés vers le même aplat plein."
+"Coins réguliers et aplats pleins. Bleu balise = action principale ; le bouton "
+"neutre est blanc avec une bordure légère ; les teintes sémantiques "
+"remplissent danger / avertissement / succès / information. Aucun bouton en "
+"contour. Les noms btn-outline-* reçoivent le même aplat plein."
 
 msgid "Variants"
 msgstr "Variantes"
@@ -25366,3 +25365,54 @@ msgstr "Propriétaire : %(name)s"
 #, python-format
 msgid "Progress %(pct)s %%"
 msgstr "Progression %(pct)s %%"
+
+msgid "Completeness by module"
+msgstr "Complétude par module"
+
+msgid ""
+"The share of complete records in each module, least complete first, with "
+"what blocks them."
+msgstr ""
+"La part des fiches complètes dans chaque module, du moins au plus avancé, "
+"avec ce qui les bloque."
+
+msgid "Risk grid"
+msgstr "Grille de risques"
+
+
+
+
+
+
+
+msgid "Fold the menu"
+msgstr "Replier le menu"
+
+msgid "Unfold the menu"
+msgstr "Déplier le menu"
+
+#, python-format
+msgid "%(name)s : %(complete)s of %(total)s complete"
+msgstr "%(name)s : %(complete)s sur %(total)s complètes"
+
+#, python-format
+msgid "%(complete)s of %(total)s"
+msgstr "%(complete)s sur %(total)s"
+
+#, python-format
+msgid "%(counter)s blocking"
+msgid_plural "%(counter)s blocking"
+msgstr[0] "%(counter)s bloquante"
+msgstr[1] "%(counter)s bloquantes"
+
+msgid "No record to complete yet."
+msgstr "Aucune fiche à compléter pour l'instant."
+
+msgid "Loading"
+msgstr "Chargement"
+
+msgid "Design tokens - risk heat"
+msgstr "Tokens de design - chaleur des risques"
+
+msgid "Component - mineral (gauge, stacked_gauge, pebble, rock)"
+msgstr "Composant - minéral (gauge, stacked_gauge, pebble, rock)"

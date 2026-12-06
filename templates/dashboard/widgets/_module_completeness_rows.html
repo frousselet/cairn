@@ -1,0 +1,32 @@
+{% load i18n ui %}
+{% comment %}
+The rows of the Completeness by module widget (core.module_completeness), least
+complete first : the module, its gauge, how many records are complete out of
+all, and the records a blocking requirement holds back. A row with blocking
+records opens on the first of them, each a link to its record.
+{% endcomment %}
+{% if modules %}
+<ul class="module-completeness__list">
+  {% for module in modules %}
+  <li>
+    {% if module.actions %}<details class="module-completeness__row">
+      <summary>{% else %}<div class="module-completeness__row"><div class="module-completeness__summary">{% endif %}
+        <span class="module-completeness__name"><i class="bi bi-{{ module.icon }}" aria-hidden="true"></i>{{ module.label }}</span>
+        {% blocktrans asvar gauge_label with name=module.label complete=module.complete total=module.total %}{{ name }} : {{ complete }} of {{ total }} complete{% endblocktrans %}
+        <span class="module-completeness__gauge">{% gauge module.percent key="module-completeness:"|add:module.key label=gauge_label %}</span>
+        <span class="module-completeness__count tabular-nums" aria-hidden="true">{% blocktrans with complete=module.complete total=module.total %}{{ complete }} of {{ total }}{% endblocktrans %}</span>
+        <span class="module-completeness__blocking">{% if module.blocking %}<span class="badge-dot text-bg-danger">{% blocktrans count counter=module.blocking %}{{ counter }} blocking{% plural %}{{ counter }} blocking{% endblocktrans %}</span>{% endif %}</span>
+        {% if module.actions %}<i class="bi bi-chevron-right module-completeness__chevron" aria-hidden="true"></i>{% endif %}
+      {% if module.actions %}</summary>
+      <ul class="module-completeness__actions">
+        {% for action in module.actions %}
+        <li>{% if action.url %}<a href="{{ action.url }}">{{ action.action }}</a>{% else %}<span>{{ action.action }}</span>{% endif %}<span class="module-completeness__record">{{ action.record }}</span></li>
+        {% endfor %}
+      </ul>
+    </details>{% else %}</div></div>{% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="text-meta mb-0">{% trans "No record to complete yet." %}</p>
+{% endif %}

@@ -22,6 +22,11 @@ urlpatterns = [
 
     # Dashboard widget layout (per-user)
     path("dashboard-layout/", views.DashboardLayoutAPIView.as_view(), name="api-dashboard-layout"),
+    path(
+        "dashboard/module-completeness/",
+        views.ModuleCompletenessAPIView.as_view(),
+        name="api-module-completeness",
+    ),
 
     # Company settings
     path("company-settings/", views.CompanySettingsAPIView.as_view(), name="api-company-settings"),

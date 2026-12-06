@@ -43,6 +43,7 @@
   {# ── 2. Evaluation ── #}
   {% section_card _("Evaluation") icon="speedometer2" flush=True %}
     {% slot actions %}{% section_edit edit_url "evaluation" _("Evaluation") %}{% endslot %}
+    {% include "risks/includes/risk_grid.html" with grid=risk_grid %}
     <div class="table-responsive">
       <table class="table mb-0">
         <thead><tr><th><span class="visually-hidden">{% trans "Evaluation" %}</span></th><th class="text-end">{% trans "Likelihood" %}</th><th class="text-end">{% trans "Impact" %}</th><th class="text-end">{% trans "Risk level" %}</th></tr></thead>

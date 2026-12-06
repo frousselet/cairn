@@ -10,13 +10,14 @@ Sizes are `WxH` tokens : width in quarter-columns (1..4) and height in row units
 
 To add one, follow [sdk/dashboard-widget.md](../../sdk/dashboard-widget.md).
 
-**17 widgets** ship with the platform.
+**18 widgets** ship with the platform.
 
 ## Catalogue
 
 | Id | Title | Category | Sizes | Default | Zone | Reusable | Config | Description |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `overall_compliance` | Overall compliance | Compliance | `2x1` `3x1` `4x1` | `4x1` | `main` | - | `target` | Average compliance across all active frameworks, with the target. |
+| `module_completeness` | Completeness by module | Governance | `2x2` `3x2` `4x2` `4x3` | `4x2` | `main` | - | - | The share of complete records in each module, least complete first, with what blocks them. |
 | `ask_cairn` | Summary | Governance | `2x2` `2x3` `3x2` `3x3` | `2x2` | `rail_top` | - | - | Cairn's briefing of the day's key governance, risk and compliance points. |
 | `ongoing_audits` | Ongoing audits | Compliance | `1x2` `1x3` `2x2` | `1x2` | `rail_top` | - | - | Audits running right now (shown only while one is under way). |
 | `indicator` | Indicator | Governance | `1x1` | `1x1` | `main` | yes | `indicator` | A single KPI indicator with its value, trend and an optional mini-chart. |
@@ -39,6 +40,7 @@ To add one, follow [sdk/dashboard-widget.md](../../sdk/dashboard-widget.md).
 | Id | Template | Icon | Default order | On by default | Bare |
 | --- | --- | --- | --- | --- | --- |
 | `overall_compliance` | `dashboard/widgets/overall_compliance.html` | `bi-speedometer2` | 10 | yes | - |
+| `module_completeness` | `dashboard/widgets/module_completeness.html` | `bi-list-check` | 12 | yes | - |
 | `ask_cairn` | `dashboard/widgets/ask_cairn.html` | `bi-stars` | 15 | yes | - |
 | `ongoing_audits` | `dashboard/widgets/ongoing_audits.html` | `bi-clipboard-check` | 18 | yes | - |
 | `indicator` | `dashboard/widgets/indicator.html` | `bi-graph-up` | 20 | yes | - |

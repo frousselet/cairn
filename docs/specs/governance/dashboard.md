@@ -187,6 +187,7 @@ Sizes are `"WxH"` tile tokens (see *Layout model*).
 | id | Default | Sizes | Notes |
 | -- | ------- | ----- | ----- |
 | `overall_compliance` | 4x1, visible | 2x1, 3x1, 4x1 | Average compliance + target |
+| `module_completeness` | 4x2, main, visible | 2x2, 3x2, 4x2, 4x3 | Completeness by module (lazy-loaded rows) |
 | `ask_cairn` | 2x2, **rail**, visible | 2x2, 2x3, 3x2, 3x3 | "Summary": LLM briefing + references (async, cached) |
 | `ongoing_audits` | 1x2, **rail**, visible | 1x2, 1x3, 2x2 | Audits running now (**conditional**: hidden when none; multi-column when wide) |
 | `indicator` | (added on demand) | 1x1 | **Multiple**; one KPI per instance, params `{indicator, show_chart}` |
@@ -201,6 +202,18 @@ Sizes are `"WxH"` tile tokens (see *Layout model*).
 
 `upcoming_deadlines`, `priority_risks`, `ask_cairn` and `ongoing_audits` default
 to the **rail**; everything else to the **main** area.
+
+The `module_completeness` widget (*Completeness by module*,
+`core/module_completeness.py`) lists the modules of the sidebar the user may
+open, reference data and administration left out, **least complete first**.
+A row reads the module, a gauge of the share of complete records (a record is
+complete when its `COMPLETENESS` holds, `core/completeness.py`), *x of y*, and
+a *n blocking* badge counting the records a blocking requirement holds back.
+Only the records the user may reach count (scopes), archived ones left out; a
+module with no record to complete is left out. A row with blocking records
+expands into the first five blocking actions, each with its record and a link
+to it. The rows load after the page (`GET /dashboard/module-completeness/`),
+since the count reads every record.
 
 The `section` widget is a **bare** widget (the `bare` flag on `DashboardWidget`):
 the shell adds a `dash-widget--bare` class that strips the card's background,
@@ -385,7 +398,12 @@ wiggle and zone transitions honour `prefers-reduced-motion`.
 - `GET /api/v1/dashboard-layout/` - the resolved layout plus the widget catalogue.
 - `PUT /api/v1/dashboard-layout/` - replace the layout (`{"layout": [...]}`); the
   payload is sanitised against the registry.
+- `GET /api/v1/dashboard/module-completeness/` - the completeness of each
+  module for the current user (`{"modules": [{key, label, icon, complete,
+  total, percent, blocking, actions}]}`), least complete first.
 - `POST /dashboard/layout/` - the web UI save endpoint used by the editor.
+- `GET /dashboard/module-completeness/` - the rows of the *Completeness by
+  module* widget.
 - `GET /dashboard/indicator-widget/?indicator=<id>&chart=0|1` - render a single
   indicator widget's card (used to refresh an instance after it is configured and
   for the WebSocket live-value refresh); returns the placeholder when no valid
@@ -399,5 +417,8 @@ wiggle and zone transitions honour `prefers-reduced-motion`.
 
 - `get_dashboard_layout` - the current user's layout and the widget catalogue.
 - `update_dashboard_layout` - replace the layout (sanitised against the registry).
+- `get_module_completeness` - the completeness of each module, as the REST
+  endpoint gives it.
 
-Both operate on own-data (no extra permission beyond authentication).
+They operate on own-data (no extra permission beyond authentication); the
+completeness reads only the modules and the records the user may reach.

@@ -14,7 +14,7 @@ from .views import (
     CalendarView, ChangelogDismissView, DashboardAskCairnBriefingView,
     DashboardIndicatorsPartialView,
     DashboardIndicatorWidgetPartialView,
-    DashboardLayoutSaveView, FirstStepsVisibilityView, GeneralDashboardView, GlobalSearchView, GlossaryView,
+    DashboardLayoutSaveView, DashboardModuleCompletenessPartialView, FirstStepsVisibilityView, GeneralDashboardView, GlobalSearchView, GlossaryView,
     ICalFeedView, KanbanBoardDataView, KanbanBoardView,
     SectionCollapseToggleView, StyleGuideView, UpdateCheckView,
 )
@@ -31,6 +31,7 @@ urlpatterns = [
     path("", GeneralDashboardView.as_view(), name="home"),
     path("dashboard/indicators-partial/", DashboardIndicatorsPartialView.as_view(), name="dashboard-indicators-partial"),
     path("dashboard/indicator-widget/", DashboardIndicatorWidgetPartialView.as_view(), name="dashboard-indicator-widget"),
+    path("dashboard/module-completeness/", DashboardModuleCompletenessPartialView.as_view(), name="dashboard-module-completeness"),
     path("dashboard/ask-cairn-briefing/", DashboardAskCairnBriefingView.as_view(), name="dashboard-ask-cairn-briefing"),
     path("dashboard/changelog-dismiss/", ChangelogDismissView.as_view(), name="changelog-dismiss"),
     path("dashboard/first-steps/", FirstStepsVisibilityView.as_view(), name="dashboard-first-steps"),
