@@ -106,10 +106,10 @@
   --shadow-xl: 0 24px 56px rgba(22,27,38,.11), 0 8px 16px rgba(22,27,38,.05);
   --shadow-glow: 0 0 0 3px rgba(99,102,241,.15);
   /* Surfaces. The ground of the application (the sidebar, the page) is a
-   * neutral white; a card on it is told apart by its border. A well (kanban
+   * very light neutral grey; the white card on it keeps its border. A well (kanban
    * column, inset zone) and a subtle fill keep a slate tint. */
-  --bg-app: #FFFFFF;
-  --surface-panel: #FFFFFF;
+  --bg-app: #F8F8F8;
+  --surface-panel: #F8F8F8;
   --surface-well: var(--color-slate-150);
   --surface: #FFFFFF;
   --surface-raised: #FFFFFF;
@@ -119,7 +119,7 @@
   /* Near-opaque glass for floating dialogs: keeps a hint of frosting
    * while guaranteeing legible text over any backdrop */
   --surface-glass-strong: rgba(255,255,255,.97);
-  --bg-page: #FFFFFF;
+  --bg-page: #F8F8F8;
   /* Borders - hairline-thin, no thick variants */
   --border-light: rgba(22,27,38,.14);
   --border-subtle: rgba(22,27,38,.06);

@@ -131,8 +131,8 @@ margin all around.
 The **Ardoise** palette : a single identity colour (balise blue), slate
 neutrals (a blue-tinted grey) for the surfaces and the text, and four semantic
 colours **reserved for status only**. The ground of the application (the
-sidebar and the page) is neutral : white in the light theme, a very dark grey
-in the dark one. A card on it is told apart by its border.
+sidebar and the page) is neutral : a very light grey in the light theme, a
+very dark grey in the dark one. The white card on it keeps its border.
 
 ### Identity palette
 
@@ -153,9 +153,9 @@ in the dark one. A card on it is told apart by its border.
 
 | Token | Hex | Usage |
 | --- | --- | --- |
-| `--bg-app` | `#FFFFFF` | Ground of the application : the sidebar. |
-| `--surface-panel` | `#FFFFFF` | Panels drawn on the ground. |
-| `--bg-page` | `#FFFFFF` | The page. |
+| `--bg-app` | `#F8F8F8` | Ground of the application : the sidebar. |
+| `--surface-panel` | `#F8F8F8` | Panels drawn on the ground. |
+| `--bg-page` | `#F8F8F8` | The page. |
 | `--surface-well` | `#EAEDF2` | A well : kanban column, inset zone, the current step of a lifecycle. |
 | `--surface` / `--surface-raised` | `#FFFFFF` | Cards, modals, drawer, dropdowns, kanban cards, the current entry of the sidebar. |
 | `--surface-muted` | `#F3F5F8` | Table row hover, secondary zone background. |
@@ -240,7 +240,7 @@ the front.
 
 | Combination | Ratio | Compliance |
 | --- | --- | --- |
-| `text-primary #161B26` on `bg-page #FFFFFF` | 17.2:1 | AAA |
+| `text-primary #161B26` on `bg-page #F8F8F8` | 16.2:1 | AAA |
 | `text-secondary #444C5C` on `surface #FFFFFF` | 8.6:1 | AAA |
 | `text-muted #576072` on `surface #FFFFFF` | 6.3:1 | AA |
 | `text-muted #576072` on `surface-well #EAEDF2` | 5.4:1 | AA |
