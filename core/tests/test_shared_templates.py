@@ -52,7 +52,7 @@ class TestKanbanCardBadge:
         content = client.get(reverse("kanban")).content.decode()
         assert "Board plan" in content
         # "to_implement" is the Bootstrap "primary" tone, the framework's accent.
-        assert '<span class="badge-dot accent">' in content
+        assert '<span class="badge-dot accent" style="border-radius:' in content
 
     def test_primary_tone_maps_to_accent_without_changing_the_api(self):
         user = UserFactory(is_superuser=True)
@@ -76,7 +76,7 @@ def test_changelog_popup_badges_come_from_the_view(settings):
     assert {s["category"]: s["variant"] for s in sections}.get("Fixed") == "warning"
     content = response.content.decode()
     assert 'id="changelogModal"' in content
-    assert '<span class="badge-dot warning mb-1">' in content
+    assert '<span class="badge-dot warning mb-1" style="border-radius:' in content
     assert "bg-warning" not in content
 
 

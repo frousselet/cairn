@@ -1,7 +1,7 @@
 {% load i18n ui workflow_tags accounts_tags %}
 {% for supplier in suppliers %}
 <tr{% if supplier.is_contract_expired %} class="table-warning"{% endif %}>
-  <td data-col="reference"><a href="{% url 'assets:supplier-detail' supplier.pk %}" class="ref">{{ supplier.reference }}</a></td>
+  <td data-col="reference"><a href="{% url 'assets:supplier-detail' supplier.pk %}" class="ref" style="{% pill supplier.reference %}">{{ supplier.reference }}</a></td>
   <td data-col="name">
     <a href="{% url 'assets:supplier-detail' supplier.pk %}" class="cell-people">
       {% if supplier.logo %}

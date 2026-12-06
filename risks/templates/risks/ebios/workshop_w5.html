@@ -10,7 +10,7 @@
 
 {# ── 1. Residual risk strategy ── #}
 {% section_card _("Residual risk strategy") icon="flag" id="residual-risk-strategy" %}
-  {% slot actions %}<span class="ref">{{ summary.reference }}</span>{% section_edit summary_edit_url "strategy" _("Residual risk strategy") %}{% endslot %}
+  {% slot actions %}<span class="ref" style="{% pill summary.reference %}">{{ summary.reference }}</span>{% section_edit summary_edit_url "strategy" _("Residual risk strategy") %}{% endslot %}
   {% if summary.residual_risk_strategy %}<div class="ov-rich">{{ summary.residual_risk_strategy|rich }}</div>{% else %}{% dash %}{% endif %}
 {% endsection_card %}
 
@@ -42,7 +42,7 @@
       <tbody>
         {% for m in pacs_measures %}
         <tr>
-          <td><span class="ref">{{ m.reference }}</span></td>
+          <td><span class="ref" style="{% pill m.reference %}">{{ m.reference }}</span></td>
           <td class="cell-text">{{ m.name }}<div class="mt-1">{% choice_badge m "measure_type" type="pacs_measure_type" %}</div></td>
           <td class="text-nowrap">{% choice_badge m "priority" %}</td>
           <td class="text-nowrap">{% if m.owner %}{% user_badge m.owner size=24 %}{% else %}{% dash %}{% endif %}</td>

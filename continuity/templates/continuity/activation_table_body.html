@@ -1,7 +1,7 @@
 {% load i18n ui workflow_tags accounts_tags %}
 {% for a in activations %}
 <tr>
-  <td data-col="reference" class="text-nowrap"><a href="{% url 'continuity:activation-detail' a.pk %}" class="ref">{{ a.reference }}</a></td>
+  <td data-col="reference" class="text-nowrap"><a href="{% url 'continuity:activation-detail' a.pk %}" class="ref" style="{% pill a.reference %}">{{ a.reference }}</a></td>
   <td data-col="plan">
     <span class="cell-stack">
       <a href="{% url 'continuity:activation-detail' a.pk %}" class="cell-link">{{ a.plan.name }}</a>

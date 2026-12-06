@@ -1,8 +1,8 @@
 {% extends "includes/page_form.html" %}
-{% load i18n %}
+{% load i18n ui %}
 {% block page_form_fields %}
 <div class="alert alert-info py-2 px-3 mb-3">
-  <span class="ref me-1">{{ decision.reference }}</span> {{ decision.title }}
+  <span class="ref me-1" style="{% pill decision.reference %}">{{ decision.reference }}</span> {{ decision.title }}
 </div>
 {% if form.non_field_errors %}
 <div class="alert alert-danger" role="alert">

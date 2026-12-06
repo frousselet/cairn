@@ -211,7 +211,7 @@ sentence a regulator reads.
     {% trans "Incident" context "incident" as incident_label %}
     {% meta_list cols=2 %}
       {% meta_item _("Regime") notification.get_regime_display %}
-      {% meta_item _("Legal reference") %}{% if notification.obligation_reference %}<span class="ref">{{ notification.obligation_reference }}</span>{% endif %}{% endmeta_item %}
+      {% meta_item _("Legal reference") %}{% if notification.obligation_reference %}<span class="ref" style="{% pill notification.obligation_reference %}">{{ notification.obligation_reference }}</span>{% endif %}{% endmeta_item %}
       {% meta_item incident_label %}<div class="ref-links">{% ref_link notification.incident url=incident_url label=notification.incident.title|truncatechars:70 %}</div>{% endmeta_item %}
       {% meta_item _("Source") %}
         {% badge variant="secondary" label=notification.get_source_display %}
@@ -359,7 +359,7 @@ sentence a regulator reads.
     {% meta_list cols=2 %}
       {% meta_item _("Acknowledgement reference") %}
         {% if notification.acknowledgement_reference %}
-          <span class="ref">{{ notification.acknowledgement_reference }}</span>
+          <span class="ref" style="{% pill notification.acknowledgement_reference %}">{{ notification.acknowledgement_reference }}</span>
           {% if notification.acknowledged_at %}<span class="text-meta ms-2">{{ notification.acknowledged_at|date:"SHORT_DATETIME_FORMAT" }}</span>{% endif %}
         {% else %}
           <span class="text-meta">{% trans "An acknowledgement with no case number is not an acknowledgement." %}</span>

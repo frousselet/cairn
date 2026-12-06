@@ -1,1 +1,1 @@
-{% if label %}<span class="badge-dot {{ badge_class }}">{{ label }}</span>{% endif %}
+{% load ui %}{% if label %}<span class="badge-dot {{ badge_class }}" style="{% pill %}">{{ label }}</span>{% endif %}

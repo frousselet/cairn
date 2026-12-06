@@ -3,7 +3,7 @@
 {% has_perm "training.course.delete" as can_delete %}
 {% for c in courses %}
 <tr>
-  <td data-col="reference" class="text-nowrap"><a href="{% url 'training:course-detail' c.pk %}" class="ref">{{ c.reference }}</a></td>
+  <td data-col="reference" class="text-nowrap"><a href="{% url 'training:course-detail' c.pk %}" class="ref" style="{% pill c.reference %}">{{ c.reference }}</a></td>
   <td data-col="title"><a href="{% url 'training:course-detail' c.pk %}" class="cell-link">{{ c.title }}</a></td>
   <td data-col="type">{{ c.get_course_type_display }}</td>
   <td data-col="delivery">{{ c.get_delivery_display }}</td>

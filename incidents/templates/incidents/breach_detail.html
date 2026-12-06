@@ -338,7 +338,7 @@ disclosure of a client's breach.
     {% meta_list %}
       {% meta_item _("Register entry reference") %}
         {% if breach.register_entry_reference %}
-          <span class="ref">{{ breach.register_entry_reference }}</span>
+          <span class="ref" style="{% pill breach.register_entry_reference %}">{{ breach.register_entry_reference }}</span>
           <div class="cell-sub">{% trans "Pointer to the register kept outside Cairn, so the two stay reconcilable." %}</div>
         {% else %}
           <span class="text-meta">{% trans "No external register reference recorded." %}</span>

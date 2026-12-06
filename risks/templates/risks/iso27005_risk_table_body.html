@@ -4,7 +4,7 @@
 <tr>
   <td data-col="reference">
     <span class="cell-stack">
-      <a href="{% url 'risks:iso27005-detail' a.pk %}" class="ref">{{ a.reference }}</a>
+      <a href="{% url 'risks:iso27005-detail' a.pk %}" class="ref" style="{% pill a.reference %}">{{ a.reference }}</a>
       {% comment %} One link per cell : two stacked links are closer than a finger is wide (WCAG 2.5.8). The assessment and the vulnerability are a click away, on the page of the analysis. {% endcomment %}
       {% if a.assessment %}<span class="cell-sub">{{ a.assessment.reference }}</span>{% endif %}
     </span>

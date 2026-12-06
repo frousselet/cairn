@@ -21,7 +21,7 @@ an exit (archive) are quiet buttons. Expects `step` and `lc_transition_url`.
 </li>
 {% elif step.path == "current" %}
 <li class="lc-step lc-step--current" aria-current="step">
-  <span class="badge-dot {{ step.badge_class }} lc-step__badge">{{ step.label }}</span>
+  <span class="badge-dot {{ step.badge_class }} lc-step__badge" style="{% pill %}">{{ step.label }}</span>
 </li>
 {% else %}
 <li class="lc-step lc-step--{{ step.path }}" title="{{ step.label }}">

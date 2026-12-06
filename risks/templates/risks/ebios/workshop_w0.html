@@ -9,7 +9,7 @@
 
 {# ── 1. Mission statement ── #}
 {% section_card _("Mission statement") icon="flag" id="mission-statement" %}
-  {% slot actions %}<span class="ref">{{ study_framework.reference }}</span>{% section_edit study_framework_edit_url "mission" _("Mission statement") %}{% endslot %}
+  {% slot actions %}<span class="ref" style="{% pill study_framework.reference %}">{{ study_framework.reference }}</span>{% section_edit study_framework_edit_url "mission" _("Mission statement") %}{% endslot %}
   {% if study_framework.mission_statement %}<div class="ov-rich">{{ study_framework.mission_statement|rich }}</div>{% else %}{% dash %}{% endif %}
 {% endsection_card %}
 

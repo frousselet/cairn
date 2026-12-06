@@ -24,7 +24,7 @@
       <tbody>
         {% for req in requests %}
         <tr>
-          <td><a href="{% url 'trust_center_manage:request-detail' req.pk %}" class="ref">{{ req.reference }}</a></td>
+          <td><a href="{% url 'trust_center_manage:request-detail' req.pk %}" class="ref" style="{% pill req.reference %}">{{ req.reference }}</a></td>
           <td><a href="{% url 'trust_center_manage:request-detail' req.pk %}" class="cell-link">{{ req.document.title }}</a></td>
           <td>
             <span class="cell-stack">

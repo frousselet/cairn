@@ -605,9 +605,11 @@ operational reference when building any create, edit or delete modal.
 
 A cairn is made of stones, none like another. The elements that carry data or
 identity take an organic outline : the gauges, the cells of a risk grid and
-the pebbles (a level badge, a checkbox of the *To complete* list, a lifecycle
-marker, a numbered step marker, a mark on a risk grid, every avatar of a person
-or a supplier, the mark of the current page in the sidebar). Buttons and
+the pebbles (a checkbox of the *To complete* list, a lifecycle marker, a
+numbered step marker, a mark on a risk grid, every avatar of a person or a
+supplier, the icon of a key figure, the logo of a framework, the mark of the
+current page in the sidebar) and the long pebbles (every badge, reference,
+tag, scope and keyboard key). Buttons and
 cards stay regular, save the lines of the sidebar, each a chip of stone. Every progress bar is a gauge :
 there is no Bootstrap `.progress` left in the interface.
 
@@ -620,6 +622,9 @@ there is no Bootstrap `.progress` left in the interface.
 - **Every shape is rounded.** No corner, no flat facet, no slanted cut.
 - **The irregularity is barely perceptible.** A mineral element reads as a
   gauge, a cell or a badge first; nothing reads as a cartoon.
+- **An element without a key takes its rank on the page** (every template of
+  the response counts on, `MineralPageMiddleware`), so two badges of one page
+  never share an outline and a page still renders the same on every load.
 - **A shape is decoration.** Every element keeps its value as text or as an
   accessible name; the shape never carries meaning alone.
 

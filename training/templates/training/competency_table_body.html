@@ -3,7 +3,7 @@
 {% has_perm "training.competency.delete" as can_delete %}
 {% for c in competencies %}
 <tr>
-  <td data-col="reference" class="text-nowrap"><a href="{% url 'training:competency-detail' c.pk %}" class="ref">{{ c.reference }}</a></td>
+  <td data-col="reference" class="text-nowrap"><a href="{% url 'training:competency-detail' c.pk %}" class="ref" style="{% pill c.reference %}">{{ c.reference }}</a></td>
   <td data-col="name"><a href="{% url 'training:competency-detail' c.pk %}" class="cell-link">{{ c.name }}</a></td>
   <td data-col="courses">{% if c.satisfied_by.all %}<div class="ref-links">{% for course in c.satisfied_by.all %}{% url 'training:course-detail' course.pk as course_url %}{% ref_link course url=course_url label=course.title %}{% endfor %}</div>{% else %}{% dash %}{% endif %}</td>
   <td data-col="coverage">{% if c.coverage_figures.1 %}{% progress_bar c.coverage_figures.2 %}{% else %}{% dash %}{% endif %}</td>

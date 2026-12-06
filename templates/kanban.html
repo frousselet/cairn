@@ -193,12 +193,12 @@
     <div class="kanban-preview__card kanban-preview__summary">
       <div class="kanban-preview__eyebrow">
         <i class="bi {{ card.type_icon }}" aria-hidden="true"></i><span>{{ card.type_label }}</span>
-        {% if card.reference %}<span class="ref">{{ card.reference }}</span>{% endif %}
+        {% if card.reference %}<span class="ref" style="{% pill card.reference %}">{{ card.reference }}</span>{% endif %}
       </div>
       <h2 class="kanban-preview__title">{{ card.title }}</h2>
       <dl class="kanban-preview__meta">
         <dt>{% trans "Status" %}</dt>
-        <dd><span class="badge-dot {{ card.badge_variant|default:'secondary' }}">{{ card.status_label }}</span></dd>
+        <dd><span class="badge-dot {{ card.badge_variant|default:'secondary' }}" style="{% pill %}">{{ card.status_label }}</span></dd>
         {% if card.owner %}
         <dt>{% trans "Owner" %}</dt>
         <dd><span class="kanban-avatar kanban-avatar--inline" style="{% pebble card.owner %}" aria-hidden="true">{{ card.owner|initials }}</span>{{ card.owner }}</dd>

@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- The Ardoise visual identity : a neutral ground with slate surfaces, balise blue `#2340A8`, Atkinson Hyperlegible Next and Mono, a sidebar whose modules fold and unfold their pages and which folds into a rail of icons (a top bar on a phone), regular cards and buttons, seeded mineral shapes for every gauge and progress bar, risk grid cells, avatars, numbered markers and the lines of the sidebar, risk matrices in the colours of the configured risk levels, and the risk page's evaluations placed on its grid.
+- The Ardoise visual identity : a neutral ground with slate surfaces, balise blue `#2340A8`, Atkinson Hyperlegible Next and Mono, a sidebar whose modules fold and unfold their pages and which folds into a rail of icons (a top bar on a phone), regular cards and buttons, seeded mineral shapes for every gauge and progress bar, risk grid cells, avatars, badges, references, tags, icon tiles, numbered markers and the lines of the sidebar, risk matrices in the colours of the configured risk levels, and the risk page's evaluations placed on its grid.
 
 ## [0.38.0] - 2026-12-05
 

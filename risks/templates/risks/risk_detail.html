@@ -104,7 +104,7 @@
         <tbody>
           {% for tp in treatment_plans %}
           <tr>
-            <td><a href="{% url 'risks:treatment-plan-detail' tp.pk %}" class="ref">{{ tp.reference }}</a></td>
+            <td><a href="{% url 'risks:treatment-plan-detail' tp.pk %}" class="ref" style="{% pill tp.reference %}">{{ tp.reference }}</a></td>
             <td>
               <span class="cell-stack">
                 <a href="{% url 'risks:treatment-plan-detail' tp.pk %}" class="cell-link">{{ tp.name }}</a>
@@ -131,7 +131,7 @@
         <tbody>
           {% for acc in acceptances %}
           <tr>
-            <td><a href="{% url 'risks:acceptance-detail' acc.pk %}" class="link-inherit">{% if acc.accepted_by %}{% user_badge acc.accepted_by size=20 %}{% else %}<span class="ref">{{ acc.reference }}</span>{% endif %}</a></td>
+            <td><a href="{% url 'risks:acceptance-detail' acc.pk %}" class="link-inherit">{% if acc.accepted_by %}{% user_badge acc.accepted_by size=20 %}{% else %}<span class="ref" style="{% pill acc.reference %}">{{ acc.reference }}</span>{% endif %}</a></td>
             <td class="tabular-nums">{{ acc.risk_level_at_acceptance|or_dash }}</td>
             <td>{% workflow_badge acc %}</td>
             <td>{{ acc.valid_until|or_dash }}</td>

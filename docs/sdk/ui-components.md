@@ -193,7 +193,7 @@ its own modal, in a table row for example, is `{% confirm_delete url=... name=..
 | `plain_empty_option` | filter | A form field whose select opens on *Choose…* / *None*; applied by `includes/form_field.html` |
 | `progress_bar` | tag | A percentage : a gauge and its value |
 | [`gauge` / `stacked_gauge`](#gauge--stacked_gauge) | tags | A mineral gauge, whole or split into compliant / non-compliant / not assessed |
-| [`pebble` / `rock` / `gauge_mask`](#pebble--rock--gauge_mask) | tags | The seeded outline of a pebble, a cut stone or a gauge, as a CSS value |
+| [`pebble` / `rock` / `gauge_mask`](#pebble--rock--gauge_mask) | tags | The seeded outline of a pebble, a long pebble (`pill`), a cut stone or a gauge, as a CSS value |
 | `confirm_delete` | tag | An inline delete button with its confirmation modal |
 | `bulk_actions_bar`, `filter_chip`, `kpi_card`, `sidebar_card`, `illustration` | tags | See their docstrings in `core/templatetags/ui.py` |
 | `sidebar_menu` | tag | The shell only (`base.html`) : the modules of the sidebar and their pages, from `core.navigation.MENU` |
@@ -594,6 +594,10 @@ a marker or an avatar; `rock` (eight radii between 6 and 17 px) for a cell of
 a risk grid; `gauge_mask` (an inline SVG `mask-image`) for a gauge. All three
 are computed in `core/minerals.py` from the key given. Never write a radius or
 a mask by hand for these elements, and never give one to a button or a card.
+`pill` (rounded ends of 8 to 15 px across and 40 to 60 % of the height) for
+a badge, a reference, a tag or a key : a long element, which a pebble's
+percentages would turn into a lens. Without a key, an element takes its rank
+on the page. Python markup takes `pill_style()` from `core.templatetags.ui`.
 An avatar is keyed on its person (`{% pebble user.pk %}`), so a person keeps
 one outline across the pages; Python markup takes the same value from
 `core.minerals.pebble(f"pebble:{user.pk}")`.

@@ -109,7 +109,7 @@
       <tbody>
         {% for r in top_critical_risks %}
         <tr>
-          <td><a href="{% url 'risks:risk-detail' r.pk %}" class="ref">{{ r.reference }}</a></td>
+          <td><a href="{% url 'risks:risk-detail' r.pk %}" class="ref" style="{% pill r.reference %}">{{ r.reference }}</a></td>
           <td><a href="{% url 'risks:risk-detail' r.pk %}" class="cell-link">{{ r.name }}</a></td>
           <td class="text-meta">{{ r.assessment.reference }}</td>
           <td class="text-end tabular-nums fw-semibold">{{ r.current_risk_level|or_dash }}</td>
@@ -142,7 +142,7 @@
       <tbody>
         {% for p in overdue_treatment_plans %}
         <tr>
-          <td><a href="{% url 'risks:treatment-plan-detail' p.pk %}" class="ref">{{ p.reference }}</a></td>
+          <td><a href="{% url 'risks:treatment-plan-detail' p.pk %}" class="ref" style="{% pill p.reference %}">{{ p.reference }}</a></td>
           <td><a href="{% url 'risks:treatment-plan-detail' p.pk %}" class="cell-link">{{ p.name }}</a></td>
           <td><a href="{% url 'risks:risk-detail' p.risk.pk %}" class="link-inherit text-meta">{{ p.risk.reference }}</a></td>
           <td class="text-danger text-sm">{{ p.target_date|or_dash }}</td>
@@ -173,7 +173,7 @@
       <tbody>
         {% for a in expiring_acceptances %}
         <tr>
-          <td><a href="{% url 'risks:acceptance-detail' a.pk %}" class="ref">{{ a.reference }}</a></td>
+          <td><a href="{% url 'risks:acceptance-detail' a.pk %}" class="ref" style="{% pill a.reference %}">{{ a.reference }}</a></td>
           <td><a href="{% url 'risks:risk-detail' a.risk.pk %}" class="link-inherit text-meta">{{ a.risk.reference }}</a></td>
           <td class="text-warning text-sm">{{ a.valid_until }}</td>
           <td>{% if a.accepted_by %}{% user_badge a.accepted_by size=20 %}{% else %}{% dash %}{% endif %}</td>

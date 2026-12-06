@@ -129,6 +129,8 @@ MIDDLEWARE = [
     # First on purpose : a health probe calls by IP with no session, and must
     # be answered before host validation, redirects or session handling.
     "core.middleware.HealthCheckMiddleware",
+    # Each response counts its own keyless mineral shapes (core/minerals.py).
+    "core.minerals.MineralPageMiddleware",
     "django.middleware.security.SecurityMiddleware",
     # Serve collected static files directly from the ASGI app (uvicorn does not
     # serve static, and core/urls.py only wires them under DEBUG). Without this,

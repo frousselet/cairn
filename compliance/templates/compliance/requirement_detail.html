@@ -167,7 +167,7 @@
         <tbody>
           {% for ap in action_plans %}
           <tr>
-            <td><a href="{% url 'compliance:action-plan-detail' ap.pk %}" class="ref">{{ ap.reference }}</a></td>
+            <td><a href="{% url 'compliance:action-plan-detail' ap.pk %}" class="ref" style="{% pill ap.reference %}">{{ ap.reference }}</a></td>
             <td><a href="{% url 'compliance:action-plan-detail' ap.pk %}" class="cell-link">{{ ap.name }}</a></td>
             <td>{% choice_badge ap "priority" %}</td>
             <td>{% progress_bar ap.progress_percentage scheme="progress" %}</td>

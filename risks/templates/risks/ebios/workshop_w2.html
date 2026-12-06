@@ -26,7 +26,7 @@
     {% for rs in risk_sources %}
     <li class="list-group-item px-0">
       <div class="d-flex flex-wrap align-items-center gap-2">
-        <span class="ref">{{ rs.reference }}</span>
+        <span class="ref" style="{% pill rs.reference %}">{{ rs.reference }}</span>
         <strong>{{ rs.name }}</strong>
         {% choice_badge rs "category" type="category" %}
         <span class="d-inline-flex align-items-center gap-2 text-nowrap"><span class="text-meta">{% trans "Threat level" %} :</span>{% if rs.threat_level %}{% badge rs.threat_level type="ebios_scale" label=rs.get_threat_level_display %}{% else %}<span class="text-meta">{% trans "Not assessed" %}</span>{% endif %}</span>
@@ -51,7 +51,7 @@
         <ul class="list-unstyled d-grid gap-2 mb-2">
           {% for obj in rs.objectives %}
           <li class="d-flex flex-wrap align-items-center gap-2">
-            <span class="ref">{{ obj.reference }}</span>
+            <span class="ref" style="{% pill obj.reference %}">{{ obj.reference }}</span>
             <span>{{ obj.name }}</span>
             {% choice_badge obj "category" type="category" %}
             {% if not obj.is_retained %}<span class="text-meta">{% trans "Not retained" %}</span>{% endif %}
@@ -124,7 +124,7 @@
       <tbody>
         {% for pair in sr_ov_pairs %}
         <tr>
-          <td><span class="ref">{{ pair.reference }}</span></td>
+          <td><span class="ref" style="{% pill pair.reference %}">{{ pair.reference }}</span></td>
           <td class="cell-text">{{ pair.risk_source.name }}</td>
           <td class="cell-text">{{ pair.targeted_objective.name }}</td>
           <td class="text-nowrap">{% choice_badge pair "relevance" type="level" %}</td>

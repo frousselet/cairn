@@ -638,7 +638,7 @@
 
         var h='<div class="upcoming-header">'
           +'<h2 class="upcoming-title"><i class="bi bi-clock-history me-1" aria-hidden="true"></i>'+TXT_UPCOMING
-          +' <span class="badge-dot secondary">'+count+' - '+TXT_NEXT30+'</span></h2>';
+          +' <span class="badge-dot secondary" style="{% pill %}">'+count+' - '+TXT_NEXT30+'</span></h2>';
         if(count>collapsed){
           h+='<button class="upcoming-toggle" id="upcomingToggle">'
             +(upcomingExpanded?'&#9650;':'&#9660; '+TXT_SHOWALL+' ('+count+')')

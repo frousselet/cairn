@@ -16,7 +16,7 @@
             {% choice_badge r "priority" classes="flex-shrink-0" %}
           </span>
           <span class="priority-risks__meta">
-            <span class="ref">{{ r.reference }}</span>
+            <span class="ref" style="{% pill r.reference %}">{{ r.reference }}</span>
             {% if r.residual_risk_level %}<span class="priority-risks__level" title="{% trans 'Residual level' %}"><i class="bi bi-speedometer2" aria-hidden="true"></i> {{ r.residual_risk_level }}</span>{% endif %}
           </span>
           {% if r.risk_owner %}

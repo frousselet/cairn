@@ -85,7 +85,7 @@
         <tbody>
           {% for section in sections %}
           <tr>
-            <td><span class="ref">{{ section.reference }}</span> {{ section.name }}</td>
+            <td><span class="ref" style="{% pill section.reference %}">{{ section.reference }}</span> {{ section.name }}</td>
             <td>{% progress_bar section.compliance_level scheme="score" %}</td>
           </tr>
           {% endfor %}

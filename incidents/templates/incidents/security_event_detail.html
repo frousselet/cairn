@@ -74,7 +74,7 @@ the form has its own Edit, which opens that section alone.
       {% meta_item _("Class") event.get_event_class_display %}
       {% meta_item _("Category") %}{% if event.category %}{{ event.get_category_display }}{% endif %}{% endmeta_item %}
       {% meta_item detection_source_label event.get_detection_source_display %}
-      {% meta_item _("Source reference") %}{% if event.source_reference %}<span class="ref">{{ event.source_reference }}</span>{% endif %}{% endmeta_item %}
+      {% meta_item _("Source reference") %}{% if event.source_reference %}<span class="ref" style="{% pill event.source_reference %}">{{ event.source_reference }}</span>{% endif %}{% endmeta_item %}
       {% meta_item _("Scopes") %}{% if event.scopes.all %}{% grouped_scope_badges event.scopes.all %}{% endif %}{% endmeta_item %}
       {% meta_item _("Tags") hide_empty=True %}{% tag_list event.tags.all %}{% endmeta_item %}
     {% endmeta_list %}

@@ -2,7 +2,7 @@
 {% for f in findings %}
 <tr>
   <td data-col="reference">
-    <a href="{% url 'compliance:finding-detail' f.pk %}" class="ref">{{ f.reference }}</a>
+    <a href="{% url 'compliance:finding-detail' f.pk %}" class="ref" style="{% pill f.reference %}">{{ f.reference }}</a>
   </td>
   <td data-col="description">
     <span class="cell-stack">
