@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.39.0] - 2026-12-06
+
 ### Added
 
 - A *Completeness by module* dashboard widget lists the modules from the least to the most complete, with their blocking records and what to do about each (also `GET /api/v1/dashboard/module-completeness/` and the `get_module_completeness` MCP tool).
@@ -1544,6 +1546,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - GitHub Actions CI with pytest
 - Docker Hub publish workflow on version tags
 
+[0.39.0]: https://github.com/frousselet/cairn/compare/v0.38.0...v0.39.0
 [0.38.0]: https://github.com/frousselet/cairn/compare/v0.37.0...v0.38.0
 [0.37.0]: https://github.com/frousselet/cairn/compare/v0.36.1...v0.37.0
 [0.36.1]: https://github.com/frousselet/cairn/compare/v0.36.0...v0.36.1
