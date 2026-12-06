@@ -65,6 +65,9 @@ class NavItem:
     # The entry is labelled with this template context variable instead of
     # ``label`` (the assistant's name is configurable).
     label_context: str = ""
+    # False : no counter beside the entry (a log, whose size says nothing
+    # and whose count reads every history table).
+    counted: bool = True
 
 
 @dataclass(frozen=True)
@@ -187,8 +190,8 @@ MENU: tuple[NavSection, ...] = (
                     setting="AI_ASSISTANT_ENABLED"),
             NavView("Feedback", "assistant:feedback-list", perm="system.assistant_feedback.read"),
         )),
-        NavItem("Access log", "accounts:access-log-list", perm="system.audit_trail.read"),
-        NavItem("Action log", "accounts:action-log-list", perm="system.audit_trail.read"),
+        NavItem("Access log", "accounts:access-log-list", perm="system.audit_trail.read", counted=False),
+        NavItem("Action log", "accounts:action-log-list", perm="system.audit_trail.read", counted=False),
     ), module="system"),
 )
 
@@ -317,3 +320,74 @@ def visible_menu(user, context=None):
                 "items": items,
             })
     return sections
+
+
+def _count_records(request, url_name):
+    """How many rows the register behind ``url_name`` lists on arrival.
+
+    The register's own queryset is asked, as its page would build it with no
+    filter in the address : scope tenancy, the scope the sidebar is focused
+    on (``core/scope_focus.py``) and the register's default selection all
+    apply, so the counter is the number the page shows. ``None`` for a page
+    that is not a register (a matrix, a graph, a settings form) or whose
+    queryset cannot be built outside its own request.
+    """
+    import copy
+    import logging
+
+    from django.http import QueryDict
+    from django.urls import NoReverseMatch, Resolver404, resolve, reverse
+    from django.views.generic.list import MultipleObjectMixin
+
+    try:
+        match = resolve(reverse(url_name))
+    except (NoReverseMatch, Resolver404):
+        return None
+    view_class = getattr(match.func, "view_class", None)
+    if view_class is None or not issubclass(view_class, MultipleObjectMixin):
+        return None
+    clean = copy.copy(request)
+    clean.GET = QueryDict()
+    try:
+        view = view_class(**getattr(match.func, "view_initkwargs", {}))
+        view.setup(clean, *match.args, **match.kwargs)
+        rows = view.get_queryset()
+        if hasattr(rows, "order_by"):
+            return rows.order_by().count()
+        if isinstance(rows, (list, tuple)):
+            return len(rows)
+        return rows.count()
+    except Exception:  # noqa: BLE001 - a counter never breaks the menu
+        logging.getLogger(__name__).exception("Menu counter of %s failed", url_name)
+        return None
+
+
+def section_counts(request, key):
+    """``{url: count}`` for the entries of section ``key`` the user may open.
+
+    Read when a module of the sidebar unfolds. An entry with several views
+    gets no counter (its views list different things), nor does a page that
+    is not a register.
+    """
+    from django.urls import reverse
+
+    section = next((s for s in MENU if s.key == key), None)
+    if section is None:
+        return {}
+    visible = {
+        item["url"]
+        for entry in visible_menu(request.user)
+        if entry["key"] == key
+        for item in entry["items"]
+    }
+    counts = {}
+    for item in section.items:
+        if not item.in_menu or item.views or not item.url_name or not item.counted:
+            continue
+        url = reverse(item.url_name)
+        if url not in visible:
+            continue
+        count = _count_records(request, item.url_name)
+        if count is not None:
+            counts[url] = count
+    return counts

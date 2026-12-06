@@ -8,14 +8,14 @@ Cairn's MCP server exposes the whole platform to AI assistants and scripts over 
 
 Transport, authentication and client setup are in [../mcp-server.md](../mcp-server.md).
 
-**907 tools** are registered, across **13 modules**. Most entities carry the same surface : `list_*`, `get_*`, `create_*`, `batch_create_*`, `update_*`, `delete_*`, plus `*_transition`, `*_allowed_transitions` and `*_history` when the entity runs a lifecycle.
+**908 tools** are registered, across **13 modules**. Most entities carry the same surface : `list_*`, `get_*`, `create_*`, `batch_create_*`, `update_*`, `delete_*`, plus `*_transition`, `*_allowed_transitions` and `*_history` when the entity runs a lifecycle.
 
 ## Modules
 
 | Module | Tools | Parameter reference |
 | --- | --- | --- |
 | Assets | 138 | [mcp-tools-assets.md](mcp-tools-assets.md) |
-| Compliance | 64 | [mcp-tools-compliance.md](mcp-tools-compliance.md) |
+| Compliance | 65 | [mcp-tools-compliance.md](mcp-tools-compliance.md) |
 | Governance and context | 130 | [mcp-tools-context.md](mcp-tools-context.md) |
 | Business continuity | 45 | [mcp-tools-continuity.md](mcp-tools-continuity.md) |
 | Controls | 34 | [mcp-tools-controls.md](mcp-tools-controls.md) |
@@ -210,6 +210,7 @@ Transport, authentication and client setup are in [../mcp-server.md](../mcp-serv
 | `get_framework` | `compliance.framework.read` | Get a framework by ID |
 | `get_framework_compliance_summary` | `compliance.framework.read` | Get compliance summary for a framework, including section-level compliance and status distribution |
 | `get_framework_history` | `compliance.framework.read` | Return the change history of a framework: field-level diffs, approval events and lifecycle transitions (with comments where recorded) merged into one reverse-chronological timeline. |
+| `get_overall_compliance_trend` | `compliance.framework.read` | Get the overall compliance (average of the active frameworks the user reaches) on each recorded day of the last N days, oldest first. Points come from the daily compliance snapshots : a day with no snapshot has no point. Same series as GET /api/v1/compliance/frameworks/overall-trend/. |
 | `get_requirement` | `compliance.requirement.read` | Get a requirement by ID |
 | `get_requirement_history` | `compliance.requirement.read` | Return the change history of a requirement: field-level diffs, approval events and lifecycle transitions (with comments where recorded) merged into one reverse-chronological timeline. |
 | `get_requirement_mapping` | `compliance.mapping.read` | Get a requirement mapping by ID |

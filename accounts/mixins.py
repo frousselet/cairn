@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # SPDX-FileCopyrightText: 2026 François Rousselet
 from django.urls import reverse
+from django.views.generic.list import MultipleObjectMixin
 
 from context.models import Scope
 from core.scoping import filter_queryset_by_scopes
@@ -346,6 +347,14 @@ class ScopeFilterMixin:
     def get_queryset(self):
         qs = super().get_queryset()
         user = self.request.user
+        explicit = getattr(self, "scope_parent_lookup", None)
+
+        if isinstance(self, MultipleObjectMixin):
+            # A register follows the scope the sidebar is focused on
+            # (core/scope_focus.py); a record reached from a link does not.
+            from core.scope_focus import apply_focus
+
+            qs = apply_focus(self.request, qs, explicit)
 
         if user.is_superuser:
             return qs
@@ -354,6 +363,4 @@ class ScopeFilterMixin:
         if scope_ids is None:
             return qs
 
-        return filter_queryset_by_scopes(
-            qs, scope_ids, explicit=getattr(self, "scope_parent_lookup", None)
-        )
+        return filter_queryset_by_scopes(qs, scope_ids, explicit=explicit)

@@ -8,19 +8,21 @@ one holding the current page, so the open module is derived from the URL.
 `data-nav-paths` lists every URL an entry stands for (its views), which is how
 the entry is marked current on any of them and on their detail pages.
 Every line is a chip of stone (its own `rock` outline, core/minerals.py), and
-the current page carries a pebble on the guide line.
+the current page carries a pebble on the guide line. Beside each page, the
+number of records its register lists, read when the module opens
+(`data-counts-url`, core.navigation.section_counts).
 Reference data and administration come last, after a separator.
 {% endcomment %}
 {% for section in nav_sections %}
 {% if section.key == separator_before %}<span class="sidebar-sep" role="presentation"></span>{% endif %}
-<div class="sidebar-module" data-section="{{ section.key }}">
+<div class="sidebar-module" data-section="{{ section.key }}" data-counts-url="{% url 'nav-counts' section.key %}">
   <button type="button" class="sidebar-module__toggle" aria-controls="nav-{{ section.key }}" aria-expanded="false" style="{% rock 'nav:'|add:section.key %}" data-tooltip="{{ section.label }}">
     <i class="bi bi-{{ section.icon }}" aria-hidden="true"></i><span class="sidebar-label">{{ section.label }}</span><i class="bi bi-chevron-down sidebar-module__chevron" aria-hidden="true"></i>
   </button>
   <div class="sidebar-group" id="nav-{{ section.key }}" role="group" aria-label="{{ section.label }}" hidden>
     <div class="sidebar-group__pages">
       {% for item in section.items %}
-      <a href="{{ item.url }}" class="sidebar-link sidebar-sub" data-nav-paths="{{ item.paths }}" style="{% rock 'nav:'|add:item.url %}"><span class="sidebar-sub__mark" style="{% pebble 'nav:'|add:item.url %}" aria-hidden="true"></span>{{ item.label }}</a>
+      <a href="{{ item.url }}" class="sidebar-link sidebar-sub" data-nav-paths="{{ item.paths }}" style="{% rock 'nav:'|add:item.url %}"><span class="sidebar-sub__mark" style="{% pebble 'nav:'|add:item.url %}" aria-hidden="true"></span><span class="sidebar-sub__label">{{ item.label }}</span><span class="sidebar-sub__count"></span></a>
       {% endfor %}
     </div>
   </div>

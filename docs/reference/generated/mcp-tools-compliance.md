@@ -4,7 +4,7 @@
 
 # MCP tool parameters : Compliance
 
-Input schemas for the 64 `compliance` tools. The index of every module is in [mcp-tools.md](mcp-tools.md); a live server answers the same thing authoritatively through the `tools/list` JSON-RPC method.
+Input schemas for the 65 `compliance` tools. The index of every module is in [mcp-tools.md](mcp-tools.md); a live server answers the same thing authoritatively through the `tools/list` JSON-RPC method.
 
 ## `action_plan_allowed_transitions`
 
@@ -468,6 +468,16 @@ Requires `compliance.framework.read`.
 | `id` | `string` | yes | UUID of the framework |
 | `limit` | `integer` | - | Max entries (default 100, max 500). |
 | `offset` | `integer` | - | Entries to skip (pagination). |
+
+## `get_overall_compliance_trend`
+
+Get the overall compliance (average of the active frameworks the user reaches) on each recorded day of the last N days, oldest first. Points come from the daily compliance snapshots : a day with no snapshot has no point. Same series as GET /api/v1/compliance/frameworks/overall-trend/.
+
+Requires `compliance.framework.read`.
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| `days` | `integer` | - | Length of the window in days, 2 to 366 (default 30). |
 
 ## `get_requirement`
 

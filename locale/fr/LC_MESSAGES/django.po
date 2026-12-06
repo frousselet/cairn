@@ -25413,3 +25413,41 @@ msgstr "Chargement"
 
 msgid "Component - mineral (gauge, stacked_gauge, pebble, rock)"
 msgstr "Composant - minéral (gauge, stacked_gauge, pebble, rock)"
+
+msgid "All scopes"
+msgstr "Tous les périmètres"
+
+#, python-format
+msgid "Up %(count)s point since %(since)s"
+msgid_plural "Up %(count)s points since %(since)s"
+msgstr[0] "En hausse de %(count)s point depuis le %(since)s"
+msgstr[1] "En hausse de %(count)s points depuis le %(since)s"
+
+#, python-format
+msgid "Down %(count)s point since %(since)s"
+msgid_plural "Down %(count)s points since %(since)s"
+msgstr[0] "En baisse de %(count)s point depuis le %(since)s"
+msgstr[1] "En baisse de %(count)s points depuis le %(since)s"
+
+#, python-format
+msgid "Unchanged since %(since)s"
+msgstr "Inchangée depuis le %(since)s"
+
+#, python-format
+msgid "Overall compliance over 30 days, from %(first)s%% to %(last)s%%"
+msgstr "Conformité globale sur 30 jours, de %(first)s %% à %(last)s %%"
+
+msgid "Day"
+msgstr "Jour"
+
+msgid "Compliance (%)"
+msgstr "Conformité (%)"
+
+msgid "Applicable requirements"
+msgstr "Exigences applicables"
+
+msgid "Compliance snapshot"
+msgstr "Relevé de conformité"
+
+msgid "Compliance snapshots"
+msgstr "Relevés de conformité"
