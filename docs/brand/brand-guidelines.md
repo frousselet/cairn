@@ -183,12 +183,13 @@ tokens; templates consume the semantic tokens.
 | `--info` | `#0891B2` | Neutral information. |
 | `--info-soft` | `#E6F3F5` | Info alert / chip background. |
 
-**Risk heat.** The cells of a risk grid take four fills of their own, the
-same in both themes, with their figures in `--heat-ink` (`#161B26`) :
-`--heat-critical` `#DD766E`, `--heat-high` `#D2802D`, `--heat-moderate`
-`#8D95A5`, `--heat-low` `#4AA570`. The levels of the risk criteria are spread
-over these four bands, from the lowest to the highest. `--hatch` (`#C0C7D3`,
-`#465061` dark) fills what is not assessed.
+**Risk levels.** The cells of a risk matrix and of a risk grid take the
+colour of their risk level, the one an administrator sets in the risk
+criteria : the product adds no colour of its own. Their figures and labels
+take the near-black or the white that reads at 4.5:1 or more on that colour
+(`core.colors.label_on`), whatever it is. A level with no colour reads as not
+assessed (`--hatch`, `#C0C7D3`, `#465061` dark), as the empty part of a
+gauge does.
 
 ### Fill and ink
 
@@ -251,8 +252,7 @@ surfaces lighten toward the front, as they do in the light theme.
 | `danger-text #B42318` on `danger-soft #FBE9E7` (badge) | 5.6:1 | AA |
 | `info-text #0C6A82` on `info-soft #E6F3F5` (badge) | 5.4:1 | AA |
 | `success #2E9E5B` on `surface #FFFFFF` (fill only) | 3.4:1 | AA for a graphic, not for text |
-| Heat fills on `surface #FFFFFF` (fill only) | 3.0-3.1:1 | AA for a graphic |
-| `heat-ink #161B26` on every heat fill | 5.6-5.7:1 | AA |
+| Label of a risk level on its colour (computed for each colour) | ≥ 4.5:1 | AA |
 | Dark : `text-muted #98A1B1` on `surface-subtle #2A3240` | 5.0:1 | AA |
 | Dark : `accent-text #A8BAF4` on `surface #1C222D` | 8.4:1 | AAA |
 | Dark : `#FFFFFF` on `accent #4A68D4` | 5.0:1 | AA |
@@ -627,8 +627,8 @@ Templates use `{% gauge %}`, `{% stacked_gauge %}` or `{% gauge_mask %}`
 ### Risk grid
 
 The cells are cut stones : squares whose eight radii are drawn between 6 and
-17 px (`{% rock %}`), filled with the heat colours (see Colors), their figure
-in `--heat-ink`. The page of a risk places its evaluations on the grid as
+17 px (`{% rock %}`), filled with the colour of their risk level (see Colors),
+their figure in the label computed for it. The page of a risk places its evaluations on the grid as
 pebbles numbered in the order of time (1 initial, 2 current, 3 residual), the
 current one filled, the residual one dashed, and a dashed line goes from the
 current to the residual cell.

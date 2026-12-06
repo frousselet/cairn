@@ -2748,10 +2748,15 @@ class StyleGuideView(LoginRequiredMixin, TemplateView):
             {"label": _("Delete"), "url": "#", "variant": "danger", "icon": "trash", "confirm": _("Confirm deletion?")},
         ]
 
-        # Mineral components : one cut stone per heat band, a few pebbles.
-        from risks.views import HEAT_BANDS
+        # Mineral components : a cut stone per default risk level, in its
+        # colour, and a few pebbles.
+        from risks.constants import DEFAULT_RISK_LEVELS
+        from risks.views import _cell_colours
 
-        ctx["sg_heat_bands"] = HEAT_BANDS
+        ctx["sg_rocks"] = [
+            dict(zip(("color", "ink"), _cell_colours(level["color"]), strict=True), key=f"sg-rock-{value}")
+            for value, level in DEFAULT_RISK_LEVELS.items()
+        ]
         ctx["sg_pebble_keys"] = [f"sg-pebble-{index}" for index in range(6)]
         # Samples for "create short, complete on the record" : what a record
         # still needs, and the first steps of a new instance. Built from the

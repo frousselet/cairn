@@ -129,29 +129,25 @@ code { color: var(--accent-text); }
 .stat-card-link:hover::after { transform: translateX(1px); }
 
 /* ── Risk matrix heatmap ───────────────────────────────
-   A wall of cut stones : each cell takes the solid fill of its heat band,
-   the same in both themes (3:1 or more against the sheet), the figures in
-   --heat-ink (4.5:1 or more on every fill), and an outline of its own drawn
-   from its coordinates (inline border-radius, core/minerals.py). A cell
-   with no level reads as not assessed (--hatch). */
+   A wall of cut stones : each cell takes the colour of its risk level, set
+   in the risk criteria (--cell-color), with the label that reads on it at
+   4.5:1 or more (--cell-ink, both computed server side by
+   risks.views._cell_colours), and an outline of its own drawn from its
+   coordinates (inline border-radius, core/minerals.py). A cell with no
+   colour reads as not assessed (--hatch). */
 .risk-matrix-cell {
   position: relative;
   height: 60px;
   min-width: 60px;
   background: var(--cell-color, var(--hatch));
-  color: var(--heat-ink);
+  color: var(--cell-ink, var(--text-primary));
   cursor: default;
   transition: transform var(--transition-fast), box-shadow var(--transition-fast);
 }
-.risk-matrix-cell--low { --cell-color: var(--heat-low); }
-.risk-matrix-cell--moderate { --cell-color: var(--heat-moderate); }
-.risk-matrix-cell--high { --cell-color: var(--heat-high); }
-.risk-matrix-cell--critical { --cell-color: var(--heat-critical); }
-.risk-matrix-cell--none { --cell-color: var(--hatch); color: var(--text-primary); }
 .risk-matrix-cell:hover {
   z-index: 1;
   transform: translateY(-2px);
-  box-shadow: 0 6px 14px color-mix(in srgb, var(--cell-color) 40%, transparent);
+  box-shadow: 0 6px 14px color-mix(in srgb, var(--cell-color, var(--hatch)) 40%, transparent);
 }
 @media (prefers-reduced-motion: reduce) {
   .risk-matrix-cell:hover { transform: none; }

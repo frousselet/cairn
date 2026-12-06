@@ -25411,8 +25411,5 @@ msgstr "Aucune fiche à compléter pour l'instant."
 msgid "Loading"
 msgstr "Chargement"
 
-msgid "Design tokens - risk heat"
-msgstr "Tokens de design - chaleur des risques"
-
 msgid "Component - mineral (gauge, stacked_gauge, pebble, rock)"
 msgstr "Composant - minéral (gauge, stacked_gauge, pebble, rock)"

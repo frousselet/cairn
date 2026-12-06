@@ -504,7 +504,8 @@ a.ref-link__label:hover { text-decoration: underline; }
 .gauge-value { flex: 0 0 auto; min-width: 2.5rem; text-align: right; font-size: .8125rem; font-weight: 700; color: var(--text-primary); }
 @media (prefers-reduced-motion: reduce) { .gauge__fill { transition: none; } }
 
-/* The evaluation grid of a risk : cut stones in their heat fill, pebbles on
+/* The evaluation grid of a risk : cut stones in the colour of their risk
+   level (--cell-color, --cell-ink, as on a risk matrix), pebbles on
    the evaluated cells, the trajectory from the current to the residual. */
 .risk-grid {
   display: grid;
@@ -525,7 +526,7 @@ a.ref-link__label:hover { text-decoration: underline; }
   gap: 2px;
   aspect-ratio: 1;
   background: var(--cell-color, var(--hatch));
-  color: var(--heat-ink);
+  color: var(--cell-ink, var(--text-primary));
 }
 .risk-grid__axis { color: var(--text-muted); font-size: .75rem; }
 .risk-grid__axis--y { grid-area: y; writing-mode: vertical-lr; transform: rotate(180deg); text-align: center; }
@@ -542,12 +543,12 @@ a.ref-link__label:hover { text-decoration: underline; }
   line-height: 1;
   background: var(--surface);
   color: var(--text-primary);
-  border: 2px solid var(--heat-ink);
+  border: 2px solid var(--cell-ink, var(--text-primary));
 }
-.risk-grid__mark--current { background: var(--heat-ink); color: var(--color-slate-0); }
+.risk-grid__mark--current { background: var(--cell-ink, var(--text-primary)); color: var(--cell-color, var(--surface)); }
 .risk-grid__mark--residual { border-style: dashed; }
 .risk-grid__trajectory { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-.risk-grid__trajectory line { stroke: var(--heat-ink); stroke-width: 2; stroke-dasharray: 4 3; stroke-linecap: round; }
+.risk-grid__trajectory line { stroke: var(--text-primary); stroke-width: 2; stroke-dasharray: 4 3; stroke-linecap: round; }
 .risk-grid__legend { grid-area: legend; display: flex; flex-wrap: wrap; gap: .375rem 1rem; padding-top: .5rem; color: var(--text-secondary); font-size: .8125rem; }
 .risk-grid__legend > span { display: inline-flex; align-items: center; gap: .375rem; }
 .risk-grid__legend .risk-grid__mark { border-color: var(--text-primary); }

@@ -49,14 +49,6 @@
     <div class="sg-swatch"><div class="sg-swatch__box" style="background:var(--danger)"></div><span class="sg-swatch__label">--danger</span></div>
     <div class="sg-swatch"><div class="sg-swatch__box" style="background:var(--info)"></div><span class="sg-swatch__label">--info</span></div>
   </div>
-  <h2 class="sg-section__title">{% trans "Design tokens - risk heat" %}</h2>
-  <div class="sg-row">
-    <div class="sg-swatch"><div class="sg-swatch__box" style="background:var(--heat-critical)"></div><span class="sg-swatch__label">--heat-critical</span></div>
-    <div class="sg-swatch"><div class="sg-swatch__box" style="background:var(--heat-high)"></div><span class="sg-swatch__label">--heat-high</span></div>
-    <div class="sg-swatch"><div class="sg-swatch__box" style="background:var(--heat-moderate)"></div><span class="sg-swatch__label">--heat-moderate</span></div>
-    <div class="sg-swatch"><div class="sg-swatch__box" style="background:var(--heat-low)"></div><span class="sg-swatch__label">--heat-low</span></div>
-    <div class="sg-swatch"><div class="sg-swatch__box" style="background:var(--hatch)"></div><span class="sg-swatch__label">--hatch</span></div>
-  </div>
 </section>
 
 {# ── Mineral components ──────────────────────────────────── #}
@@ -69,7 +61,7 @@
     {% stacked_gauge compliant=12 non_compliant=3 not_assessed=5 key="sg-stacked" %}
   </div>
   <div class="sg-row">
-    {% for heat in sg_heat_bands %}<div class="risk-grid__cell risk-matrix-cell--{{ heat }} sg-rock" style="{% rock 'sg-rock-'|add:heat %}"></div>{% endfor %}
+    {% for rock in sg_rocks %}<div class="risk-grid__cell sg-rock" style="{% rock rock.key %}--cell-color:{{ rock.color }};--cell-ink:{{ rock.ink }}"></div>{% endfor %}
     {% for key in sg_pebble_keys %}<span class="lc-step__mark sg-pebble" style="{% pebble key %}" aria-hidden="true"></span>{% endfor %}
   </div>
 </section>
