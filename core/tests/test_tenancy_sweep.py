@@ -120,7 +120,7 @@ class TenancySweepTests(TestCase):
     def test_the_dataset_holds_records_out_of_reach_in_every_module(self):
         """A sweep with nothing to find would pass whatever the surfaces do."""
         modules = {model._meta.app_label for model in self.hidden}
-        expected = {"assets", "compliance", "context", "risks", "incidents", "documents", "controls", "training", "reports"}
+        expected = {"assets", "compliance", "context", "risks", "incidents", "documents", "controls", "training", "continuity", "reports"}
         assert expected <= modules, f"nothing out of reach in : {sorted(expected - modules)}"
         assert len(self.hidden) >= 40, f"only {len(self.hidden)} models hold a record out of reach"
         assert len(self.hidden_ids) >= 500, f"only {len(self.hidden_ids)} records out of reach"
