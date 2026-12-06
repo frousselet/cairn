@@ -1,6 +1,6 @@
 # Release process
 
-## Before tagging
+## Before promoting
 
 1. `pytest` passes, `ruff check .` is clean.
 2. `python manage.py generate_docs` has been run and its output committed.
@@ -11,27 +11,34 @@
    per entry, one block per category, and no `Changed` or `Fixed` describing
    something `Added` in the same release.
 
-## Tagging
+## Publishing
 
-The changelog promotion is the one commit that goes directly on `main`, with
-exactly this message:
+A version is published by merging, through a pull request, the commit that
+promotes the changelog : the `## [Unreleased]` entries move under a new
+`## [0.39.0] - YYYY-MM-DD` heading, an empty `## [Unreleased]` stays above it,
+and the comparison link is added at the bottom of the file. Nothing else is
+done by hand.
 
-```bash
-git commit -m 'Bump version `v0.36.0`'
-git tag v0.36.0
-git push origin main --tags
-```
+`release.yml` runs once the `Tests` workflow of a push to `main` is green
+(PostgreSQL with every migration and the accessibility audit included). It
+reads the first version heading of `CHANGELOG.md` with
+`scripts/release_notes.py` and, unless that tag already exists, creates the
+tag `v0.39.0` on the tested commit and its GitHub release, whose notes are the
+section of that version ending with the full comparison link. Every other
+green run of `main` finds the tag and does nothing.
 
-Promoting means moving the `## [Unreleased]` entries under a new
-`## [0.36.0] - YYYY-MM-DD` heading and adding the comparison link at the bottom
-of the file.
-
-## What the tag triggers
+A tag created with `GITHUB_TOKEN` starts no workflow, so `release.yml` then
+calls the two publication workflows itself, as reusable workflows :
 
 | Workflow | Result |
 | --- | --- |
-| `docker-publish.yml` | Builds and pushes `frousselet/cairn` to Docker Hub with semver tags (`0.36.0`, `0.36`, `0`) and `latest`. `APP_VERSION` is baked into `/etc/app-version`, which is what the interface footer shows |
+| `docker-publish.yml` | Builds and pushes `frousselet/cairn` to Docker Hub with semver tags (`0.39.0`, `0.39`, `0`) and `latest`. `APP_VERSION` is baked into `/etc/app-version`, which is what the interface footer shows |
 | `docs.yml` | Builds the wiki from `docs/` and pushes it to the wiki repository |
+
+Both still run on a tag pushed by hand (`git tag v0.39.0 && git push origin
+v0.39.0`), which remains the fallback; `release.yml` can also be started from
+the Actions tab (*Run workflow* on `main`). A failed image or wiki job is
+re-run from its run page.
 
 Both need repository secrets. The image needs `DOCKERHUB_USERNAME` and
 `DOCKERHUB_TOKEN`. The wiki needs `WIKI_DEPLOY_KEY`, and the choice of
@@ -86,17 +93,12 @@ python scripts/build_wiki.py --out build/wiki --version v0.36.0
 
 ## The GitHub release
 
-Always create it, immediately after pushing the tag. The notes are that
-version's `CHANGELOG.md` section, ending with the full comparison link.
+`release.yml` creates it with the tag. Should it have to be made by hand, the
+notes are the output of the same script :
 
 ```bash
-gh release create v0.36.0 --title "v0.36.0" --notes "$(cat <<'NOTES'
-### Added
-...
-
-**Full changelog**: https://github.com/frousselet/cairn/compare/v0.35.0...v0.36.0
-NOTES
-)"
+python scripts/release_notes.py CHANGELOG.md notes.md
+gh release create v0.39.0 --target <commit> --title "v0.39.0" --notes-file notes.md
 ```
 
 ## After

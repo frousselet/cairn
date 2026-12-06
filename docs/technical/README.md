@@ -15,7 +15,7 @@ it. Changing it is the [SDK](../sdk/README.md).
 | [Testing](testing.md) | Running the suite, how it is organised, what CI enforces |
 | [Contributing](contributing.md) | Branch, commit and pull-request conventions |
 | [Documentation](documentation.md) | How this documentation set is built, checked and published |
-| [Release process](release-process.md) | Tagging a version, the image, the GitHub release, the wiki |
+| [Release process](release-process.md) | Publishing a version : the tag, the GitHub release, the image, the wiki |
 
 ## Version
 
