@@ -302,7 +302,7 @@ def test_every_child_of_a_scoped_record_declares_its_path():
     from django.db import models
 
     ours = {
-        "accounts", "assets", "assistant", "compliance", "context", "controls", "core",
+        "accounts", "assets", "assistant", "compliance", "context", "continuity", "controls", "core",
         "documents", "incidents", "reports", "risks", "training", "trust_center",
     }
     undeclared = []

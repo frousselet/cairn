@@ -255,7 +255,7 @@ Platform surfaces : search, calendar (exercises planned on active plans, next ex
 - [x] An active plan cannot have its steps changed without Revise; its feasibility flag follows the covered RTOs.
 - [x] Validating an exercise moves the next exercise date; a failed exercise raises one finding.
 - [x] An activation from an incident appears on both pages; its log cannot be edited; standing down records the achieved time.
-- [ ] Scope tenancy, light / dark, desktop / mobile, translations, generated reference.
+- [x] Scope tenancy, light / dark, desktop / mobile, translations, generated reference.
 
 ---
 
