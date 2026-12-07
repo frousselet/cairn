@@ -30,6 +30,15 @@ permissions on the wrong scopes still shows an empty list.
 way to answer "why can't they see this". It is recorded in the access log at both
 ends, so it is a traceable act rather than an invisible one.
 
+**Single sign-on** lets people sign in with the account of your organisation
+when your operator has named an identity provider (OpenID Connect or SAML 2.0) :
+the sign-in page then shows a *Sign in with ...* button per provider. Depending
+on how the instance is configured, a first sign-in creates the account, or takes
+over the one that has the same email; from then on the person is recognised by
+the identity the provider gives them, which their page shows under *Identity
+provider*. Signing out ends the Cairn session only. A refused sign-in is in the
+access log with its reason.
+
 ## Groups and permissions
 
 Six groups ship with the platform, from Super Administrator down to read-only
@@ -48,6 +57,12 @@ The complete catalogue is in the
 
 Custom groups are the normal case for a real organisation. Start from the
 shipped group closest to the role and adjust.
+
+A group can follow the groups of your identity provider : on its form, list
+under *Identity provider groups* the values the provider sends (one per line,
+for example `grc-auditors`, or the object ID of a group in Entra ID). At each
+single sign-on, a person joins the group when they have one of these values, and
+leaves it otherwise. A group with no value keeps the members you set by hand.
 
 On a group's page the permissions are listed module by module. Each module is
 a line showing how many of its permissions the group holds (`12 / 40`); open

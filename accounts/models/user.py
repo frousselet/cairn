@@ -62,6 +62,20 @@ class User(AbstractBaseUser, PermissionsMixin):
         null=True,
         blank=True,
     )
+    identity_provider = models.CharField(
+        _("Identity provider"),
+        max_length=255,
+        blank=True,
+        default="",
+        help_text=_("The issuer or entity ID of the provider the person signs in with, set at their first single sign-on."),
+    )
+    external_id = models.CharField(
+        _("Identifier at the identity provider"),
+        max_length=255,
+        blank=True,
+        default="",
+        help_text=_("The subject the identity provider names the person by. Never changes for a person."),
+    )
     failed_login_attempts = models.PositiveIntegerField(
         _("Failed attempts"),
         default=0,
@@ -141,6 +155,15 @@ class User(AbstractBaseUser, PermissionsMixin):
         ordering = ["last_name", "first_name"]
         verbose_name = _("User")
         verbose_name_plural = _("Users")
+        constraints = [
+            # One account per identity : the identity provider and its subject
+            # name a person, whatever their email becomes.
+            models.UniqueConstraint(
+                fields=["identity_provider", "external_id"],
+                condition=~models.Q(external_id=""),
+                name="unique_identity_at_provider",
+            ),
+        ]
 
     def __str__(self):
         return self.display_name
@@ -151,6 +174,10 @@ class User(AbstractBaseUser, PermissionsMixin):
             return self.last_name or self.email
         full = f"{self.first_name} {self.last_name}".strip()
         return full or self.email
+
+    @property
+    def signs_in_with_sso(self):
+        return bool(self.external_id)
 
     @property
     def is_robot(self):

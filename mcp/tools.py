@@ -1638,7 +1638,7 @@ Call `help` with a topic for detailed field-level documentation:
 | Documents | documents.* | Documented information (ISO 27001 clause 7.5): policies, procedures and charters, their approved versions, review cycle, acknowledgement campaigns and each person's acknowledgement |
 | Controls | controls.* | Security controls (ISO 27001 6.1.3, 9.1): the control register linked to requirements, risks, plans, assets, objectives and documents, its tests, their reviewed runs with evidence, derived effectiveness and requirement coverage |
 | Continuity | continuity.* | Business continuity (ISO 27001 A.5.29, A.5.30; ISO 22301 8.2 to 8.5): business impact analyses and their entries, continuity plans and their recovery steps, exercises, plan activations and their write-once log |
-| Accounts | system.* | Users, groups, permissions, access logs, company settings |
+| Accounts | system.* | Users, groups (and their identity provider groups), permissions, access logs, company settings, single sign-on |
 | Reports | compliance.report.* | SOA and audit report generation |
 | Agent skills | system.mcp_skill.* | The organization's procedures for agents : list_mcp_skills, create_mcp_skill, transition_mcp_skill. Validated, they are served by skills/list; one named like a shipped skill replaces it |
 | Webhooks | system.webhooks.* | The caller's webhooks, which send a signed event to another tool on every change of a record the caller may read : create_webhook (answers the secret once), list_webhook_deliveries, test_webhook, rotate_webhook_secret, list_webhook_events |
@@ -12999,7 +12999,8 @@ def _register_accounts_tools(server):
             _get_handler(User,
                          ["id", "email", "first_name", "last_name", "job_title",
                           "department", "phone", "language", "timezone",
-                          "is_active", "last_login", "created_at", "updated_at"])
+                          "is_active", "last_login", "created_at", "updated_at",
+                          "identity_provider", "external_id"])
         ),
     )
 
@@ -13598,15 +13599,77 @@ def _register_accounts_tools(server):
             "description": group.description,
             "is_system": group.is_system,
             "permissions": perms,
+            "identity_provider_groups": group.identity_provider_groups,
             "user_count": user_count,
             "created_at": group.created_at.isoformat(),
         }
 
     server.register_tool(
         "get_group",
-        "Get group details including permissions",
+        "Get group details including permissions and the identity provider groups mapped to it",
         _id_schema(),
         get_group,
+    )
+
+    @require_perm("system.groups.update")
+    def set_group_identity_provider_groups(user, arguments):
+        """Map a group to the groups of the identity provider (single sign-on)."""
+        pk = arguments.get("id")
+        if not pk:
+            raise InvalidParamsError("id is required.")
+        values = arguments.get("identity_provider_groups")
+        if not isinstance(values, list) or not all(isinstance(value, str) for value in values):
+            raise InvalidParamsError("identity_provider_groups must be an array of strings.")
+        try:
+            group = _fetch(user, Group, pk=pk)
+        except Group.DoesNotExist:
+            return _error("Group not found.")
+        kept = []
+        for value in values:
+            value = value.strip()
+            if len(value) > 255:
+                return _error("A value has at most 255 characters.")
+            if value and value not in kept:
+                kept.append(value)
+        group.identity_provider_groups = kept
+        group.save(update_fields=["identity_provider_groups", "updated_at"])
+        return {"id": str(group.id), "name": group.name, "identity_provider_groups": kept}
+
+    server.register_tool(
+        "set_group_identity_provider_groups",
+        "Set the values of the identity provider's groups claim that make a person a member of this group. "
+        "At each single sign-on, the person joins the group when one of them is among their groups, and "
+        "leaves it otherwise; an empty list returns the group to members managed by hand. Values are "
+        "compared exactly (case included). Requires system.groups.update.",
+        _obj_schema(
+            {
+                "id": {"type": "string", "description": "UUID of the group. Use list_groups."},
+                "identity_provider_groups": {
+                    "type": "array", "items": {"type": "string"},
+                    "description": "Group values as the identity provider sends them (names, or object IDs for Entra ID).",
+                },
+            },
+            required=["id", "identity_provider_groups"],
+        ),
+        set_group_identity_provider_groups,
+    )
+
+    @require_perm("system.config.read")
+    def get_single_sign_on(user, arguments):
+        """How this instance signs people in through an identity provider."""
+        from accounts.sso import describe
+
+        return describe()
+
+    server.register_tool(
+        "get_single_sign_on",
+        "Describe single sign-on on this instance : for OpenID Connect and SAML 2.0, whether it is on, the "
+        "identity provider named by the settings and the addresses to register there (redirect address, "
+        "entity ID, assertion consumer service, metadata; absolute when SITE_URL is set), and whether a first "
+        "sign-in creates an account or links the existing one with the same email. Read only : single sign-on "
+        "is configured by the settings of the instance. Never returns the client secret. Requires system.config.read.",
+        {"type": "object", "properties": {}},
+        get_single_sign_on,
     )
 
     # List permissions

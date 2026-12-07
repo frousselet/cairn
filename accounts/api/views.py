@@ -480,6 +480,35 @@ class CompanySettingsAPIView(APIView):
         return Response({"status": "success", "data": serializer.data})
 
 
+class SingleSignOnAPIView(APIView):
+    """How this instance signs people in through an identity provider.
+
+    The addresses to register at the identity provider (redirect address of
+    OpenID Connect, entity ID, assertion consumer service and metadata of
+    SAML) and whether a first sign-in creates or links an account. Read only :
+    single sign-on is configured by the settings of the instance. Never the
+    client secret.
+    """
+
+    permission_classes = [IsAuthenticated, ModulePermission]
+    permission_module = "system"
+    permission_feature = "config"
+
+    @extend_schema(responses={200: envelope(obj(
+        oidc=obj(enabled=BOOLEAN, name=STRING, issuer=STRING, client_id=STRING, scopes=array(STRING),
+                 groups_claim=STRING, redirect_uri=STRING),
+        saml=obj(enabled=BOOLEAN, name=STRING, identity_provider_entity_id=STRING,
+                 identity_provider_sso_url=STRING, service_provider_entity_id=STRING,
+                 assertion_consumer_service_url=STRING, metadata_url=STRING, email_attribute=STRING,
+                 groups_attribute=STRING),
+        create_users=BOOLEAN, link_existing_users=BOOLEAN,
+    ))})
+    def get(self, request):
+        from accounts.sso import describe
+
+        return Response({"status": "success", "data": describe(request)})
+
+
 class DependenciesAPIView(APIView):
     """The third-party components Cairn is built on, with their official repository.
 

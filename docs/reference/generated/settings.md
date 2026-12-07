@@ -8,7 +8,7 @@ Cairn is configured entirely through the environment. This page lists every vari
 
 The **In template** column says whether `.env.example` mentions it. Copy that file to `.env` to get started; anything absent from it falls back to the default below. Setting them up is covered in [../../technical/configuration.md](../../technical/configuration.md).
 
-**69 variables** are read by the code.
+**84 variables** are read by the code.
 
 ## Variables
 
@@ -70,6 +70,21 @@ The **In template** column says whether `.env.example` mentions it. Copy that fi
 | `SESSION_COOKIE_SECURE` | `_secure_cookies` | yes | HTTPS hardening. With DEBUG off the session and CSRF cookies are only sent over HTTPS : an instance is meant to sit behind a proxy terminating TLS. Set them to False only for an instance deliberately reached without TLS. |
 | `SITE_URL` | - | yes | Absolute URL prefix used in notification emails and invitation links. Leave empty and links are relative, which breaks them in an email client. |
 | `SPOF_REFRESH_INTERVAL` | `300` | yes | How often (seconds) the background SPOF detector re-scans the dependency graph. |
+| `SSO_CREATE_USERS` | `False` | yes | A first sign-in through the provider creates the account of a person who has none (off : an administrator creates it first). |
+| `SSO_LINK_EXISTING_USERS` | `False` | yes | A first sign-in takes over the account that has the same email and no identity yet. Only for a provider that controls the emails it asserts. |
+| `SSO_OIDC_CLIENT_ID` | - | yes | Client registered at the issuer (authorization code with PKCE). |
+| `SSO_OIDC_CLIENT_SECRET` | - | yes | Empty for a public client (PKCE only). |
+| `SSO_OIDC_GROUPS_CLAIM` | `groups` | yes | The claim of the ID token that lists the person's groups. |
+| `SSO_OIDC_ISSUER` | - | yes | Single sign-on with OpenID Connect. Off unless the issuer is set : no button, no call. Once set, the server calls the issuer at each sign-in through it (configuration, keys, token, user information). The issuer exactly as in the ID tokens' iss; redirect address to register : https://<host>/accounts/sso/oidc/callback/ |
+| `SSO_OIDC_NAME` | `OpenID Connect` | yes | The name of the button : "Sign in with <name>". |
+| `SSO_OIDC_SCOPES` | `openid email profile` | yes | Scopes asked for : openid is required; add the one that releases the groups when the provider needs one. |
+| `SSO_SAML_EMAIL_ATTRIBUTE` | - | yes | Attribute that carries the email. Empty : email, mail, the Microsoft claim type, then the name identifier. |
+| `SSO_SAML_GROUPS_ATTRIBUTE` | - | yes | Attribute that lists the groups. Empty : groups, memberOf, the Microsoft and ADFS group claim types. |
+| `SSO_SAML_IDP_CERTIFICATE` | - | yes | Signing certificate : PEM, or the base64 body of the metadata; several separated by commas during a rollover. |
+| `SSO_SAML_IDP_ENTITY_ID` | - | yes | Single sign-on with SAML 2.0. Off unless the three identity provider settings are set. The server calls nobody. Metadata of this instance to give the provider : https://<host>/accounts/sso/saml/metadata/ (HTTPS required). |
+| `SSO_SAML_IDP_SSO_URL` | - | yes | Single sign-on address of the provider (HTTP-Redirect binding). |
+| `SSO_SAML_NAME` | `SAML 2.0` | yes | The name of the button : "Sign in with <name>". |
+| `SSO_SAML_SP_ENTITY_ID` | - | yes | Entity ID of this instance. Empty : the address of its metadata. |
 | `TRUST_CENTER_DOWNLOAD_TTL` | `604800` | yes | Lifetime (seconds) of a gated-document download link (default 7 days). |
 | `TRUST_CENTER_HOST` | - | yes | Optional - Trust Center on a dedicated public domain. Leave empty to serve it only at /trust/ on the main host. When set, only the public Trust Center is reachable on this host (the app, admin and internal API return 404). Also add the host to ALLOWED_HOSTS and its https origin to CSRF_TRUSTED_ORIGINS. |
 | `UPDATE_CHECK_ENABLED` | `True` | yes | Whether the About modal may ask GitHub whether a newer release exists. It is the only outbound call the interface makes, it fires only when someone opens that modal, and the answer is cached. Set to False where policy forbids the instance calling out. |

@@ -33,7 +33,7 @@ This module is fully administrable from the Cairn interface. Access to the Djang
 
 The module covers five sub-domains:
 
-1. Authentication (login/password, future SSO)
+1. Authentication (login/password, passkeys, single sign-on through SAML 2.0 or OpenID Connect)
 2. User management (CRUD, profiles, statuses)
 3. Group management (logical groupings of permissions)
 4. Permission management (granular RBAC per feature and per CRUD action)
@@ -51,7 +51,7 @@ The module covers five sub-domains:
 
 - **Full autonomy through the Cairn interface:** all management of users, groups and permissions is done from the application, without resorting to the Django admin.
 - **Restricted Django admin:** access to the Django administration interface is controlled by a dedicated permission, intended exclusively for advanced technical operations (debugging, low-level configuration).
-- **Authentication extensibility:** the architecture is designed to integrate SSO mechanisms (SAML 2.0, OIDC) later without a major impact on the data model.
+- **Authentication extensibility:** single sign-on (SAML 2.0, OpenID Connect) is a Django authentication backend beside the password and passkey ones ([§8.3](#83-single-sign-on-sso)).
 - **Maximum granularity:** each feature of each module has 4 elementary permissions (create, read, update, delete), granted exclusively through groups.
 
 ---
@@ -439,7 +439,7 @@ The Django admin access button is displayed **only** if the user holds the `syst
 - Generic error message on failure (do not reveal whether the email exists or not).
 - Display of a remaining-attempts counter after the 3rd failure.
 - Lock message with remaining duration if the account is locked.
-- Area reserved for future SSO buttons (hidden until configured).
+- One button per identity provider configured (*Sign in with <name>*, the name from `SSO_OIDC_NAME` / `SSO_SAML_NAME`), none on an instance that names none. A refused single sign-on lands here with a message that does not detail the reason (the access log does).
 
 ### 7.3 "My profile" view
 
@@ -559,21 +559,27 @@ Opened from the account menu at the foot of the sidebar, available to any authen
 | Attempts before lockout | 5 | Yes |
 | Lockout duration | 15 minutes | Yes |
 
-### 8.3 Preparation for SSO (future)
+### 8.3 Single sign-on (SSO)
 
-The architecture is designed to integrate external identity providers later:
+A person signs in with the account of their organization, checked by its identity provider. Two protocols, each **off until its settings name a provider** : no button on the sign-in page, no call to anyone, every address of `/accounts/sso/` answering *not found* (`docs/technical/configuration.md`, *Single sign-on*).
 
-| Protocol | Intended use |
-|---|---|
-| **SAML 2.0** | Integration with enterprise IdPs (ADFS, Azure AD, Okta) |
-| **OpenID Connect (OIDC)** | Integration with OAuth2/OIDC providers (Google, Azure AD, Keycloak) |
+| Protocol | Flow | Traffic leaving the instance |
+|---|---|---|
+| **OpenID Connect** (Entra ID, Google, Keycloak, Okta) | Authorization code with PKCE (S256), `state` and `nonce` | The server reads the issuer's OpenID configuration and keys, exchanges the code at its token endpoint and, when the ID token carries no email, reads its user information endpoint : to the issuer only, over HTTPS. The browser is sent to the authorization endpoint |
+| **SAML 2.0** (ADFS, Entra ID, Okta, Keycloak) | Web Browser SSO, SP-initiated : unsigned `AuthnRequest` by HTTP-Redirect, signed `Response` by HTTP-POST | None from the server : the browser carries both messages |
 
-Points to watch for the future:
+**Rules :**
 
-- The `User` model provides for an extensible field to store the external identifier (`external_id`, `identity_provider`).
-- The authentication flow is decoupled via an abstraction layer (Django authentication backend) allowing SSO backends to be added without modifying the user model.
-- The login page provides for an area dedicated to SSO buttons.
-- Automatic user provisioning (JIT provisioning) and group mapping from SAML/OIDC claims will be specified in a later version.
+- **RS-01 (identity from the assertion)** : the identity is what the identity provider signed for the person signing in, never a value of the request. OpenID Connect : an ID token signed with an asymmetric algorithm (RS, PS, ES; never `none` or a shared secret) by a key of the issuer's `jwks_uri` chosen by its `kid` and of the algorithm's type, issued by the configured issuer, for this client (`azp` when several audiences), in its validity window (60 s of leeway), carrying the `nonce` of this sign-in and a `sub`; an `email_verified` that is false refuses. SAML : the `Response` or its single `Assertion` signed (SHA-256 or stronger) and verified by one of the configured certificates, only what the signature covers being read afterwards; status `Success`; issuer the configured entity ID; no encrypted assertion; a `NameID` that is not transient; a bearer confirmation for this assertion consumer service, before `NotOnOrAfter`, answering a request; an audience restriction naming this service provider; no document type declaration (no entity, no external resource).
+- **RS-02 (one browser, one use)** : a sign-in that leaves for the provider is recorded (`SingleSignOnRequest` : key, nonce, PKCE verifier, address to land on) and its key is put in a signed, HTTP-only cookie of the browser (path `/accounts/sso/`; `SameSite=Lax` for OpenID Connect, `None` and `Secure` for the SAML POST). The answer is accepted once, within ten minutes, from that browser : the OpenID Connect `state` or the SAML `InResponseTo` must be the key of its cookie. An answer nobody asked for (IdP-initiated SAML) is refused. The address to land on stays on this host.
+- **RS-03 (the account)** : the account is the one whose `identity_provider` and `external_id` are the provider and subject asserted. At a first sign-in, when none is : an account with the same email is linked only with `SSO_LINK_EXISTING_USERS` (off) and when it carries no other identity; otherwise one is created only with `SSO_CREATE_USERS` (off), with an unusable password; otherwise the sign-in is refused. A deactivated or robot account is refused. The lock after failed passwords (RA-04) does not apply : it guards the password, which this sign-in does not use, and a successful sign-in resets its counter.
+- **RS-04 (group mapping)** : a group whose `identity_provider_groups` lists values is mapped. At each single sign-on the person joins it when one of those values is in their groups (OpenID Connect claim `SSO_OIDC_GROUPS_CLAIM`, SAML attribute `SSO_SAML_GROUPS_ATTRIBUTE` or the usual names), and leaves it otherwise; groups without values are left as an administrator set them. Superuser status is never given by the provider.
+- **RS-05 (trace)** : every refusal is written to the access log (`sso_login_failed`, with its `reason`); a creation as `sso_account_created`; the sign-in as `login_success` with `method`, and the groups joined and left.
+- **RS-06 (session)** : signing out ends the Cairn session only (no single logout at the provider); the session lasts `SESSION_COOKIE_AGE` like any other.
+
+**Surfaces :** the sign-in page; `GET /api/v1/sso/` and the MCP tool `get_single_sign_on` (`system.config.read`) describe the configuration and the addresses to register at the provider, never the client secret; the mapping of a group is written by its form, `PATCH /api/v1/groups/<id>/` (`identity_provider_groups`) and the MCP tool `set_group_identity_provider_groups` (`system.groups.update`); the identity of a user is shown on their page and read over REST and MCP, never written there. The SAML metadata of the instance is served at `/accounts/sso/saml/metadata/` while SAML is on.
+
+**Not covered :** encrypted SAML assertions, signed authentication requests, single logout, several providers of one protocol, the groups *overage* of Entra ID (more than 200 groups : name the groups in the token or the assertion instead).
 
 ---
 
@@ -632,7 +638,7 @@ The access log ([AccessLog](access-log.md)) is distinct from the audit log and f
 The module relies on Django's authentication system with the following adaptations:
 
 - **Custom User Model**: the `User` model extends `AbstractBaseUser` with `email` as the identifier instead of `username`.
-- **Authentication Backend**: a custom backend handles email/password authentication and allows SSO backends to be added in the future.
+- **Authentication Backends**: `EmailAuthBackend` (email/password), `PasskeyAuthBackend` (WebAuthn) and `SingleSignOnBackend` (a person whose identity the views of `accounts/sso/` verified, [§8.3](#83-single-sign-on-sso)).
 - **Permission Backend**: a custom backend resolves permissions through groups (and not through Django's direct `user_permissions`).
 
 ### 11.2 JWT token management
@@ -676,6 +682,7 @@ The contract is [Webhooks](../governance/webhooks.md), managed under `system.web
 - [ ] Password reset by email works (request + confirmation)
 - [ ] Changing the password invalidates the other sessions
 - [x] Password history prevents reuse
+- [x] Single sign-on through SAML 2.0 and OpenID Connect : off until configured (no button, no outside call), identity taken from what the provider signed, accounts created or linked only as the settings allow, mapped groups set at each sign-in ([§8.3](#83-single-sign-on-sso))
 
 ### 12.2 User management
 

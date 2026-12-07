@@ -10,12 +10,13 @@ to the operator. The two lists are separate on purpose.
 
 ## Authentication
 
-Four ways in, all landing on the same user record.
+Five ways in, all landing on the same user record.
 
 | Method | Used by | Notes |
 | --- | --- | --- |
 | Email + password | The web interface | There is no username; the email is the identifier |
 | Passkey (WebAuthn) | The web interface | `fido2`, phishing-resistant, usable as the sole factor |
+| Single sign-on | The web interface | OpenID Connect (code flow with PKCE, state, nonce) or SAML 2.0 (signed response or assertion), off until a provider is named. The account is found by the identity the provider signed, never by a value of the request; see [Single sign-on](#single-sign-on) |
 | JWT | Scripts and API clients | 30-minute access token, 7-day refresh, rotation on, blacklist after rotation |
 | OAuth 2.0 bearer | MCP clients | Authorisation-code flow with PKCE, or client credentials. The token acts as the user who consented, expires after `OAUTH_ACCESS_TOKEN_LIFETIME_DAYS` days and is only sent to a registered address; see [mcp-server.md](../reference/mcp-server.md#authentication). With `MCP_EMA_ISSUER` set, an identity assertion of that one issuer can be exchanged for a token acting as the account of its email, for `MCP_EMA_ACCESS_TOKEN_LIFETIME_HOURS` ([Enterprise Managed Auth](../reference/mcp-server.md#enterprise-managed-auth)) |
 
@@ -317,6 +318,10 @@ platform cannot do for you.
 8. **Decide what may leave the server.** Webhooks (`WEBHOOKS_ENABLED`) are
    off : turned on, the server sends the events of the records to the
    addresses your users subscribe. See [Webhooks](#webhooks).
+9. **Decide who your identity provider may let in.** Single sign-on is off;
+   once a provider is named, `SSO_CREATE_USERS` and `SSO_LINK_EXISTING_USERS`
+   (both off) say whether a first sign-in creates an account or takes over the
+   one with the same email. See [Single sign-on](#single-sign-on).
 
 ## Webhooks
 
@@ -347,6 +352,44 @@ A webhook sends the events of the records to an address of another tool
   and the environment's proxy is not used. `WEBHOOKS_ALLOW_HTTP` and
   `WEBHOOKS_ALLOW_PRIVATE_NETWORKS` lift these checks for a receiver run on
   the network of the instance.
+
+## Single sign-on
+
+Off until `SSO_OIDC_ISSUER` or the `SSO_SAML_IDP_*` settings name an identity
+provider ([configuration](configuration.md#single-sign-on), rules in the
+[specification §8.3](../specs/m0-accounts/README.md#83-single-sign-on-sso)).
+What it rests on :
+
+- **The identity is what the provider signed.** OpenID Connect : the ID token
+  is verified with a key of the issuer's `jwks_uri` (asymmetric algorithms
+  only, the key chosen by its `kid` and of the algorithm's type), for this
+  client, from the configured issuer, with the `nonce` of the sign-in; an
+  `email_verified` that is false refuses. SAML : the response or its single
+  assertion is verified with the configured certificates (SHA-256 or stronger,
+  `signxml`), and only what the signature covers is read afterwards, which is
+  what defeats signature wrapping; audience, recipient, validity window and
+  issuer are checked, and a document type declaration refuses the response.
+- **One browser, one use.** Each sign-in is recorded before the browser leaves
+  (with the nonce and the PKCE verifier, which never reach the browser), and
+  its key is put in a signed, HTTP-only cookie : the answer is accepted once,
+  within ten minutes, from the browser that left. An answer obtained for
+  another person and pushed into a victim's browser (login CSRF) finds no
+  cookie naming it; an unsolicited SAML response is refused. The assertion
+  consumer service is exempt from the CSRF token, since the identity provider
+  posts it, and protected by those two checks instead.
+- **No account by email alone.** A person is found by issuer and subject. An
+  existing account is taken over at a first sign-in only with
+  `SSO_LINK_EXISTING_USERS`, and only if it carries no other identity; a new
+  one is created only with `SSO_CREATE_USERS`, with an unusable password. A
+  deactivated or robot account is refused.
+- **Traced.** Every refusal is in the access log with its reason
+  (`sso_login_failed`), a creation as `sso_account_created`, a sign-in with its
+  method and the groups the mapping added or removed.
+
+Traffic : OpenID Connect makes the server call the issuer (configuration, keys,
+token, user information), over HTTPS; SAML makes it call nobody. The browser is
+sent to the provider, a top-level navigation the Content Security Policy does
+not govern : no directive is added.
 
 ## Reporting a vulnerability
 

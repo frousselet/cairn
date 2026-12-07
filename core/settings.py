@@ -295,6 +295,7 @@ AUTH_USER_MODEL = "accounts.User"
 AUTHENTICATION_BACKENDS = [
     "accounts.backends.EmailAuthBackend",
     "accounts.backends.PasskeyAuthBackend",
+    "accounts.backends.SingleSignOnBackend",
     "accounts.backends.GroupPermissionBackend",
 ]
 
@@ -507,6 +508,65 @@ if MCP_EMA_ACCESS_TOKEN_LIFETIME_HOURS < 1:
     raise ImproperlyConfigured("MCP_EMA_ACCESS_TOKEN_LIFETIME_HOURS must be at least 1.")
 if MCP_EMA_ISSUER and not MCP_EMA_ISSUER.startswith("https://"):
     raise ImproperlyConfigured("MCP_EMA_ISSUER must be an https URL.")
+
+# Single sign-on (accounts/sso/) : a person signs in with the account of their
+# organization, checked by its identity provider. Off until a provider is
+# named : no button on the sign-in page, no call to anyone.
+#
+# OpenID Connect : the issuer exactly as it appears in the ID tokens' ``iss``,
+# and the client registered there (redirect address :
+# https://<host>/accounts/sso/oidc/callback/). Once named, the server reads the
+# issuer's OpenID configuration and signing keys, exchanges the code of each
+# sign-in for its tokens and, when the ID token carries no email, reads the
+# user information endpoint (traffic leaving the instance, to the issuer only).
+SSO_OIDC_ISSUER = os.environ.get("SSO_OIDC_ISSUER", "").strip()
+SSO_OIDC_CLIENT_ID = os.environ.get("SSO_OIDC_CLIENT_ID", "").strip()
+# Empty for a public client (PKCE only).
+SSO_OIDC_CLIENT_SECRET = os.environ.get("SSO_OIDC_CLIENT_SECRET", "")
+SSO_OIDC_SCOPES = os.environ.get("SSO_OIDC_SCOPES", "openid email profile").strip()
+# The claim of the ID token that lists the person's groups.
+SSO_OIDC_GROUPS_CLAIM = os.environ.get("SSO_OIDC_GROUPS_CLAIM", "groups").strip()
+# The name on the button of the sign-in page : "Sign in with <name>".
+SSO_OIDC_NAME = os.environ.get("SSO_OIDC_NAME", "OpenID Connect").strip()
+if SSO_OIDC_ISSUER and not SSO_OIDC_ISSUER.startswith("https://"):
+    raise ImproperlyConfigured("SSO_OIDC_ISSUER must be an https URL.")
+if SSO_OIDC_ISSUER and not SSO_OIDC_CLIENT_ID:
+    raise ImproperlyConfigured("SSO_OIDC_ISSUER needs SSO_OIDC_CLIENT_ID.")
+if SSO_OIDC_ISSUER and "openid" not in SSO_OIDC_SCOPES.split():
+    raise ImproperlyConfigured("SSO_OIDC_SCOPES must include openid.")
+
+# SAML 2.0 : the identity provider's entity ID, its single sign-on address
+# (HTTP-Redirect binding) and its signing certificate (PEM, or the base64 body
+# of the metadata; several separated by commas during a rollover). The server
+# calls nobody : the browser carries the request and the signed response. The
+# metadata of this instance, to give the identity provider, is at
+# https://<host>/accounts/sso/saml/metadata/.
+SSO_SAML_IDP_ENTITY_ID = os.environ.get("SSO_SAML_IDP_ENTITY_ID", "").strip()
+SSO_SAML_IDP_SSO_URL = os.environ.get("SSO_SAML_IDP_SSO_URL", "").strip()
+SSO_SAML_IDP_CERTIFICATE = os.environ.get("SSO_SAML_IDP_CERTIFICATE", "").strip()
+# The entity ID of this instance. Empty : the address of its metadata.
+SSO_SAML_SP_ENTITY_ID = os.environ.get("SSO_SAML_SP_ENTITY_ID", "").strip()
+# The attributes that carry the email and the groups. Empty : the usual names
+# (email, mail, the Microsoft claim types; groups, memberOf, Group).
+SSO_SAML_EMAIL_ATTRIBUTE = os.environ.get("SSO_SAML_EMAIL_ATTRIBUTE", "").strip()
+SSO_SAML_GROUPS_ATTRIBUTE = os.environ.get("SSO_SAML_GROUPS_ATTRIBUTE", "").strip()
+SSO_SAML_NAME = os.environ.get("SSO_SAML_NAME", "SAML 2.0").strip()
+_saml_settings = (SSO_SAML_IDP_ENTITY_ID, SSO_SAML_IDP_SSO_URL, SSO_SAML_IDP_CERTIFICATE)
+if any(_saml_settings) and not all(_saml_settings):
+    raise ImproperlyConfigured(
+        "SAML needs SSO_SAML_IDP_ENTITY_ID, SSO_SAML_IDP_SSO_URL and SSO_SAML_IDP_CERTIFICATE together."
+    )
+if SSO_SAML_IDP_SSO_URL and not SSO_SAML_IDP_SSO_URL.startswith("https://"):
+    raise ImproperlyConfigured("SSO_SAML_IDP_SSO_URL must be an https URL.")
+
+# A person the identity provider vouches for and who has no account yet gets
+# one at their first sign-in. Off : an administrator creates the account first.
+SSO_CREATE_USERS = os.environ.get("SSO_CREATE_USERS", "False").lower() in ("true", "1", "yes")
+# A first sign-in may take over the existing account that has the same email.
+# Off : the account must already carry the person's identity, or be new. Turn it
+# on only for a provider that controls the emails it asserts (never a provider
+# where anyone can set their own address).
+SSO_LINK_EXISTING_USERS = os.environ.get("SSO_LINK_EXISTING_USERS", "False").lower() in ("true", "1", "yes")
 
 # Email (notifications)
 # Defaults to the console backend in DEBUG so no SMTP setup is needed in dev.

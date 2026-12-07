@@ -4,7 +4,7 @@
 
 # MCP tool parameters : System and administration
 
-Input schemas for the 28 `system` tools. The index of every module is in [mcp-tools.md](mcp-tools.md); a live server answers the same thing authoritatively through the `tools/list` JSON-RPC method.
+Input schemas for the 30 `system` tools. The index of every module is in [mcp-tools.md](mcp-tools.md); a live server answers the same thing authoritatively through the `tools/list` JSON-RPC method.
 
 ## `batch_create_mcp_skills`
 
@@ -93,7 +93,7 @@ No parameters.
 
 ## `get_group`
 
-Get group details including permissions
+Get group details including permissions and the identity provider groups mapped to it
 
 Requires `system.groups.read`.
 
@@ -122,6 +122,14 @@ Requires `system.mcp_skill.read`.
 | `id` | `string` | yes | UUID of the mcp skill |
 | `limit` | `integer` | - | Max entries (default 100, max 500). |
 | `offset` | `integer` | - | Entries to skip (pagination). |
+
+## `get_single_sign_on`
+
+Describe single sign-on on this instance : for OpenID Connect and SAML 2.0, whether it is on, the identity provider named by the settings and the addresses to register there (redirect address, entity ID, assertion consumer service, metadata; absolute when SITE_URL is set), and whether a first sign-in creates an account or links the existing one with the same email. Read only : single sign-on is configured by the settings of the instance. Never returns the client secret. Requires system.config.read.
+
+Requires `system.config.read`.
+
+No parameters.
 
 ## `get_user`
 
@@ -277,6 +285,17 @@ Requires `system.webhooks.update`.
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
 | `id` | `string` | yes | UUID of the object |
+
+## `set_group_identity_provider_groups`
+
+Set the values of the identity provider's groups claim that make a person a member of this group. At each single sign-on, the person joins the group when one of them is among their groups, and leaves it otherwise; an empty list returns the group to members managed by hand. Values are compared exactly (case included). Requires system.groups.update.
+
+Requires `system.groups.update`.
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | UUID of the group. Use list_groups. |
+| `identity_provider_groups` | `array` | yes | Group values as the identity provider sends them (names, or object IDs for Entra ID). |
 
 ## `test_webhook`
 

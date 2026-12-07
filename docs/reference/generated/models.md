@@ -8,7 +8,7 @@ Every persisted model in the project, with the platform-wide behaviours it inher
 
 The field-by-field contract of each entity lives in its [specification](../../specs/README.md); this page is the inventory.
 
-**141 models** are registered.
+**142 models** are registered.
 
 ## Inventory
 
@@ -17,13 +17,14 @@ The field-by-field contract of each entity lives in its [specification](../../sp
 | accounts | `AccessLog` | `accounts_accesslog` | - | - | - | - | 9 |
 | accounts | `CalendarToken` | `accounts_calendartoken` | - | - | - | - | 7 |
 | accounts | `CompanySettings` | `accounts_companysettings` | - | - | - | - | 12 |
-| accounts | `Group` | `accounts_group` | - | - | - | - | 7 |
+| accounts | `Group` | `accounts_group` | - | - | - | - | 8 |
 | accounts | `Notification` | `accounts_notification` | - | - | - | - | 12 |
 | accounts | `Passkey` | `accounts_passkey` | - | - | - | - | 8 |
 | accounts | `PasswordHistory` | `accounts_passwordhistory` | - | - | - | - | 4 |
 | accounts | `Permission` | `accounts_permission` | - | - | - | - | 8 |
 | accounts | `SavedFilter` | `accounts_savedfilter` | - | - | - | - | 8 |
-| accounts | `User` | `accounts_user` | - | - | - | - | 35 |
+| accounts | `SingleSignOnRequest` | `accounts_singlesignonrequest` | - | - | - | - | 7 |
+| accounts | `User` | `accounts_user` | - | - | - | - | 37 |
 | assets | `AssetDependency` | `assets_assetdependency` | `ADEP` | - | - | yes | 13 |
 | assets | `AssetGroup` | `assets_assetgroup` | `AGRP` | `default` | yes | yes | 12 |
 | assets | `AssetValuation` | `assets_assetvaluation` | - | - | - | yes | 10 |

@@ -99,12 +99,20 @@ class PermissionRequiredMixin:
 
 # ── Authentication ──────────────────────────────────────────
 
+def _login_context(request, form):
+    """The sign-in page : the form, and a button per identity provider configured."""
+    from accounts.sso import providers
+
+    next_url = request.GET.get("next", "")
+    return {"form": form, "sso_providers": providers(next_url)}
+
+
 class LoginView(View):
     def get(self, request):
         if request.user.is_authenticated:
             return redirect("/")
         form = LoginForm()
-        return render(request, "accounts/login.html", {"form": form})
+        return render(request, "accounts/login.html", _login_context(request, form))
 
     def post(self, request):
         form = LoginForm(request.POST)
@@ -129,7 +137,7 @@ class LoginView(View):
                         messages.error(request, _("Invalid credentials."))
                 except User.DoesNotExist:
                     messages.error(request, _("Invalid credentials."))
-        return render(request, "accounts/login.html", {"form": form})
+        return render(request, "accounts/login.html", _login_context(request, form))
 
 
 class LogoutView(LoginRequiredMixin, View):

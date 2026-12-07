@@ -19,6 +19,8 @@ Pillow
 djangorestframework-simplejwt
 pyjwt[crypto]  # verify the identity assertions of Enterprise Managed Auth (MCP)
 cryptography  # encrypt the webhook secrets at rest
+signxml  # verify the signed SAML responses of single sign-on
+lxml  # parse the SAML messages of single sign-on
 openpyxl
 weasyprint
 python-pptx

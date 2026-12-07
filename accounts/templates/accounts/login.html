@@ -222,6 +222,7 @@
       cursor: pointer;
       transition: background-color .2s var(--ease-out-expo), color .2s var(--ease-out-expo), border-color .2s var(--ease-out-expo), box-shadow .2s var(--ease-out-expo);
     }
+    a.btn-glass { text-decoration: none; }
     .btn-glass:hover {
       background: var(--glass-hover);
       color: var(--text-primary);
@@ -320,15 +321,23 @@
         </div>
       </form>
 
-      <div id="passkey-section" style="display:none">
+      {# The other ways to sign in : one button per identity provider configured (none on an instance that names none), and the passkey where the browser offers one. #}
+      <div id="sign-in-alternatives"{% if not sso_providers %} hidden{% endif %}>
         <div class="d-flex align-items-center gap-2 mt-3 mb-3">
           <hr class="flex-grow-1"><span style="color:var(--text-muted);font-size:.75rem">{% trans "or" %}</span><hr class="flex-grow-1">
         </div>
-        <button type="button" id="passkey-login-btn" class="btn-glass"
-                data-on-click="passkeyLogin">
-          <i class="bi bi-fingerprint me-2"></i>{% trans "Sign in with a passkey" %}
-        </button>
-        <div id="passkey-error" class="alert alert-danger mt-2" style="display:none;font-size:.8125rem"></div>
+        {% for provider in sso_providers %}
+        <a href="{{ provider.url }}" class="btn-glass sso-login-btn mb-2" data-sso-protocol="{{ provider.protocol }}">
+          <i class="bi bi-building-lock me-2" aria-hidden="true"></i>{% blocktrans with name=provider.name %}Sign in with {{ name }}{% endblocktrans %}
+        </a>
+        {% endfor %}
+        <div id="passkey-section" style="display:none">
+          <button type="button" id="passkey-login-btn" class="btn-glass"
+                  data-on-click="passkeyLogin">
+            <i class="bi bi-fingerprint me-2"></i>{% trans "Sign in with a passkey" %}
+          </button>
+          <div id="passkey-error" class="alert alert-danger mt-2" style="display:none;font-size:.8125rem"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -345,6 +354,7 @@
 
   (function() {
     if (!window.PublicKeyCredential) return;
+    document.getElementById('sign-in-alternatives').hidden = false;
     document.getElementById('passkey-section').style.display = 'block';
   })();
 

@@ -6,7 +6,7 @@
 
 The complete route table under `/api/v1/`. Authentication, pagination, filtering and the error contract are documented in [../rest-api.md](../rest-api.md); the field-level contract of each resource is in its [specification](../../specs/README.md).
 
-**535 routes** are published across **32 groups**. Every route also answers at a `.<format>` suffix (`.json`, `.api`), which is omitted here.
+**536 routes** are published across **33 groups**. Every route also answers at a `.<format>` suffix (`.json`, `.api`), which is omitted here.
 
 ## Groups
 
@@ -39,6 +39,7 @@ The complete route table under `/api/v1/`. Authentication, pagination, filtering
 | [`root`](#root) | 2 |
 | [`saved-filters`](#saved-filters) | 2 |
 | [`schema`](#schema) | 1 |
+| [`sso`](#sso) | 1 |
 | [`training`](#training) | 26 |
 | [`trust-center`](#trust-center) | 14 |
 | [`update-check`](#update-check) | 1 |
@@ -662,6 +663,12 @@ The complete route table under `/api/v1/`. Authentication, pagination, filtering
 | Path | Methods | View | URL name |
 | --- | --- | --- | --- |
 | `/api/v1/schema/` | GET, OPTIONS | `core.openapi_views.SchemaView` | `api-schema` |
+
+## sso
+
+| Path | Methods | View | URL name |
+| --- | --- | --- | --- |
+| `/api/v1/sso/` | GET, OPTIONS | `accounts.api.views.SingleSignOnAPIView` | `api-sso` |
 
 ## training
 

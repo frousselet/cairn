@@ -10,9 +10,10 @@ from accounts.models.company_settings import CompanySettings
 from accounts.models.calendar_token import CalendarToken
 from accounts.models.saved_filter import SavedFilter
 from accounts.models.password_history import PasswordHistory
+from accounts.models.sso_request import SingleSignOnRequest
 
 __all__ = [
     "User", "Group", "Permission", "AccessLog", "Notification",
     "Passkey", "CompanySettings", "CalendarToken", "SavedFilter",
-    "PasswordHistory",
+    "PasswordHistory", "SingleSignOnRequest",
 ]

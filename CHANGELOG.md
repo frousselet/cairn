@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A person cannot set one of their last five passwords again, the current one included (RP-03) : only the hashes are kept, their number is `PASSWORD_HISTORY_COUNT` and `0` turns the rule off.
 - The REST API describes itself in an OpenAPI 3 schema generated from the code (`GET /api/v1/schema/`), browsable in the instance with Swagger UI at `/api/v1/docs/` (linked from the About dialog) and readable through the `describe_rest_api` MCP tool.
 - Webhooks (*Administration > Webhooks*, `/api/v1/webhooks/`, the `*_webhook*` MCP tools) send a signed event (`Cairn-Signature`, HMAC-SHA256) to another tool on every creation, update, deletion and lifecycle transition of a record their owner may read, retried for fifteen hours; off until `WEBHOOKS_ENABLED` is set, HTTPS and public addresses only.
+- Single sign-on through OpenID Connect (code flow with PKCE) or SAML 2.0 (signed response or assertion), off until `SSO_OIDC_ISSUER` or `SSO_SAML_IDP_*` name an identity provider : a first sign-in can create the account (`SSO_CREATE_USERS`) or take over the one with the same email (`SSO_LINK_EXISTING_USERS`), and a group can follow the provider's groups (`identity_provider_groups`, `GET /api/v1/sso/`, the `get_single_sign_on` and `set_group_identity_provider_groups` MCP tools).
 
 ### Fixed
 

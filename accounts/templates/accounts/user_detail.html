@@ -51,6 +51,10 @@
       {% meta_item _("Phone") account_user.phone %}
       {% meta_item _("Language") account_user.get_language_display %}
       {% meta_item _("Timezone") account_user.timezone %}
+      {% if account_user.external_id %}
+      {% meta_item _("Identity provider") account_user.identity_provider %}
+      {% meta_item _("Identifier at the identity provider") account_user.external_id %}
+      {% endif %}
     {% endmeta_list %}
   {% endsection_card %}
 

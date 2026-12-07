@@ -571,7 +571,17 @@ with transaction.atomic():
     rssi_dpo = Group.objects.get(name="RSSI / DPO")
     rssi_dpo.users.add(elise, amelia)
     Group.objects.get(name="Contributeur").users.add(marc, thomas, ines, julien)
-    Group.objects.get(name="Auditeur").users.add(sofia)
+    auditors = Group.objects.get(name="Auditeur")
+    auditors.users.add(sofia)
+
+    # Single sign-on : the auditors' group follows the group of the identity
+    # provider, and Sofia signs in through it (her identity there, set at her
+    # first sign-in, is what finds her account).
+    auditors.identity_provider_groups = ["grc-auditors"]
+    auditors.save(update_fields=["identity_provider_groups", "updated_at"])
+    sofia.identity_provider = "https://login.voltara.example/realms/voltara"
+    sofia.external_id = "5f0c1d2e-8a47-4f3b-9c61-2d7e4b9a0c15"
+    sofia.save(update_fields=["identity_provider", "external_id", "updated_at"])
 
     # Let the RSSI (Elise) preserve legacy created_at/updated_at during MCP bulk
     # imports. Elise is also a superuser, so this makes the capability explicit

@@ -8,7 +8,7 @@ Cairn's MCP server exposes the whole platform to AI assistants and scripts over 
 
 Transport, authentication and client setup are in [../mcp-server.md](../mcp-server.md).
 
-**918 tools** are registered, across **13 modules**. Most entities carry the same surface : `list_*`, `get_*`, `create_*`, `batch_create_*`, `update_*`, `delete_*`, plus `*_transition`, `*_allowed_transitions` and `*_history` when the entity runs a lifecycle.
+**920 tools** are registered, across **13 modules**. Most entities carry the same surface : `list_*`, `get_*`, `create_*`, `batch_create_*`, `update_*`, `delete_*`, plus `*_transition`, `*_allowed_transitions` and `*_history` when the entity runs a lifecycle.
 
 ## Modules
 
@@ -24,7 +24,7 @@ Transport, authentication and client setup are in [../mcp-server.md](../mcp-serv
 | Incidents | 103 | [mcp-tools-incidents.md](mcp-tools-incidents.md) |
 | Reports and management review | 19 | [mcp-tools-reports.md](mcp-tools-reports.md) |
 | Risks | 223 | [mcp-tools-risks.md](mcp-tools-risks.md) |
-| System and administration | 28 | [mcp-tools-system.md](mcp-tools-system.md) |
+| System and administration | 30 | [mcp-tools-system.md](mcp-tools-system.md) |
 | Training and awareness | 33 | [mcp-tools-training.md](mcp-tools-training.md) |
 | Trust Center | 42 | [mcp-tools-trust-center.md](mcp-tools-trust-center.md) |
 
@@ -904,9 +904,10 @@ Transport, authentication and client setup are in [../mcp-server.md](../mcp-serv
 | `delete_mcp_skill` | `system.mcp_skill.delete` | Delete a mcp skill |
 | `delete_webhook` | `system.webhooks.delete` | Delete one of the caller's webhooks and its deliveries. |
 | `get_company_settings` | `system.config.read` | Get the company settings (name, application name, AI assistant name, address, accent colour, whether the company logo replaces the Cairn logo) |
-| `get_group` | `system.groups.read` | Get group details including permissions |
+| `get_group` | `system.groups.read` | Get group details including permissions and the identity provider groups mapped to it |
 | `get_mcp_skill` | `system.mcp_skill.read` | Get a mcp skill by ID |
 | `get_mcp_skill_history` | `system.mcp_skill.read` | Return the change history of a mcp skill: field-level diffs, approval events and lifecycle transitions (with comments where recorded) merged into one reverse-chronological timeline. |
+| `get_single_sign_on` | `system.config.read` | Describe single sign-on on this instance : for OpenID Connect and SAML 2.0, whether it is on, the identity provider named by the settings and the addresses to register there (redirect address, entity ID, assertion consumer service, metadata; absolute when SITE_URL is set), and whether a first sign-in creates an account or links the existing one with the same email. Read only : single sign-on is configured by the settings of the instance. Never returns the client secret. Requires system.config.read. |
 | `get_user` | `system.users.read` | Get detailed information about a user |
 | `get_webhook` | `system.webhooks.read` | Read one of the caller's webhooks by id. |
 | `list_access_logs` | `system.audit_trail.read` | List access logs (authentication events) |
@@ -920,6 +921,7 @@ Transport, authentication and client setup are in [../mcp-server.md](../mcp-serv
 | `list_webhooks` | `system.webhooks.read` | List the caller's webhooks (every webhook for a superuser) : name, address, modules, events, active. The secret is never listed, only its last four characters. |
 | `mcp_skill_allowed_transitions` | `system.mcp_skill.read` | List the lifecycle transitions the caller may perform on a mcp skill from its current state. |
 | `rotate_webhook_secret` | `system.webhooks.update` | Give one of the caller's webhooks a new secret and answer it, this once. The previous secret no longer signs anything : the receiver must be given the new one. |
+| `set_group_identity_provider_groups` | `system.groups.update` | Set the values of the identity provider's groups claim that make a person a member of this group. At each single sign-on, the person joins the group when one of them is among their groups, and leaves it otherwise; an empty list returns the group to members managed by hand. Values are compared exactly (case included). Requires system.groups.update. |
 | `test_webhook` | `system.webhooks.update` | Send the ping event to one of the caller's webhooks now, once, and answer how the attempt went (status, response code, error). |
 | `transition_mcp_skill` | `system.mcp_skill.read` | Change the lifecycle state of a mcp skill (e.g. draft -> pending -> validated -> archived). The transition is validated against the entity's workflow: required permission, mandatory comment, and side effects (owner notification on submit, validation stamping). |
 | `update_company_settings` | `system.config.update` | Update company settings (name, application name, AI assistant name, address, accent colour, and/or whether the company logo replaces the Cairn logo) |

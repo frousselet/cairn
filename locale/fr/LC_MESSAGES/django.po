@@ -25658,3 +25658,93 @@ msgstr "Passé à une autre étape du cycle de vie"
 msgctxt "webhook event"
 msgid "Updated"
 msgstr "Modifié"
+
+msgid "A value has at most 255 characters."
+msgstr "Une valeur compte au plus 255 caractères."
+
+msgid "Account created at single sign-on"
+msgstr "Compte créé à l'authentification unique"
+
+msgid "An account already uses this email address. Ask your administrator to link it to single sign-on."
+msgstr "Un compte utilise déjà cette adresse e-mail. Demandez à votre administrateur de le lier à l'authentification unique."
+
+msgid "Code verifier"
+msgstr "Vérificateur de code"
+
+msgid "Identifier at the identity provider"
+msgstr "Identifiant chez le fournisseur d'identité"
+
+msgid "Identity provider"
+msgstr "Fournisseur d'identité"
+
+msgid "Identity provider groups"
+msgstr "Groupes du fournisseur d'identité"
+
+msgid "Next address"
+msgstr "Adresse de destination"
+
+msgid "No account matches this identity. Ask your administrator to create yours."
+msgstr "Aucun compte ne correspond à cette identité. Demandez à votre administrateur de créer le vôtre."
+
+msgid "Nonce"
+msgstr "Nonce"
+
+msgid "One per line, as the identity provider sends it, for example grc-auditors. At each single sign-on, the person joins the group when one is in their groups, and leaves it otherwise."
+msgstr "Une par ligne, telle que le fournisseur d'identité l'envoie, par exemple grc-auditors. À chaque authentification unique, la personne rejoint le groupe quand l'une d'elles figure dans ses groupes, et le quitte sinon."
+
+msgid "Protocol"
+msgstr "Protocole"
+
+#, python-format
+msgid "Sign in with %(name)s"
+msgstr "Se connecter avec %(name)s"
+
+msgid "Single sign-on failed. Try again, or ask your administrator."
+msgstr "L'authentification unique a échoué. Réessayez, ou demandez à votre administrateur."
+
+msgid "Single sign-on in progress"
+msgstr "Authentification unique en cours"
+
+msgid "Single sign-ons in progress"
+msgstr "Authentifications uniques en cours"
+
+msgid "Single sign-on refused"
+msgstr "Authentification unique refusée"
+
+msgid "The identity provider has not verified this email address."
+msgstr "Le fournisseur d'identité n'a pas vérifié cette adresse e-mail."
+
+msgid "The identity provider sent no email address."
+msgstr "Le fournisseur d'identité n'a envoyé aucune adresse e-mail."
+
+msgid "The issuer or entity ID of the provider the person signs in with, set at their first single sign-on."
+msgstr "L'émetteur ou l'identifiant d'entité du fournisseur avec lequel la personne se connecte, renseigné à sa première authentification unique."
+
+msgid "The sign-in took too long or was already used. Try again."
+msgstr "La connexion a pris trop de temps ou a déjà servi. Réessayez."
+
+msgid "The subject the identity provider names the person by. Never changes for a person."
+msgstr "Le sujet par lequel le fournisseur d'identité désigne la personne. Ne change jamais pour une personne."
+
+msgid "The values of the groups claim that make a person a member. At each single sign-on, the person joins the group when one of them is in their groups, and leaves it otherwise."
+msgstr "Les valeurs de la revendication des groupes qui rendent une personne membre. À chaque authentification unique, la personne rejoint le groupe quand l'une d'elles figure dans ses groupes, et le quitte sinon."
+
+msgid "This account cannot sign in. Ask your administrator."
+msgstr "Ce compte ne peut pas se connecter. Demandez à votre administrateur."
+
+msgid "Single sign-on"
+msgstr "Authentification unique"
+
+msgid "Signing in to Cairn with the account of your organisation, checked by its identity provider, instead of a password kept by Cairn."
+msgstr "Se connecter à Cairn avec le compte de votre organisation, vérifié par son fournisseur d'identité, au lieu d'un mot de passe conservé par Cairn."
+
+msgctxt "glossary : other names"
+msgid "SSO, federated sign-in"
+msgstr "SSO, connexion fédérée"
+
+msgid "The service of your organisation that checks who people are and tells Cairn, for example Entra ID, Okta or Keycloak. Its groups can make a person a member of a group of Cairn."
+msgstr "Le service de votre organisation qui vérifie qui sont les personnes et l'indique à Cairn, par exemple Entra ID, Okta ou Keycloak. Ses groupes peuvent rendre une personne membre d'un groupe de Cairn."
+
+msgctxt "glossary : other names"
+msgid "IdP, directory"
+msgstr "IdP, annuaire"

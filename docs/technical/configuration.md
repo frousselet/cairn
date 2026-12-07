@@ -254,6 +254,10 @@ arrives (see [Enterprise Managed Auth](#enterprise-managed-auth)).
 A fourth is off by default too : the [webhooks](#webhooks), which send the
 events of the records to the addresses your users subscribe.
 
+A fifth is off by default as well : once `SSO_OIDC_ISSUER` names an OpenID
+Connect provider, the server calls it at each sign-in through it (see
+[Single sign-on](#single-sign-on)). SAML makes the server call nobody.
+
 ## Webhooks
 
 ```bash
@@ -304,6 +308,79 @@ Once set, the server fetches the issuer's OpenID configuration and its signing
 keys (`jwks_uri`) : **traffic leaving the instance**, to that issuer only, when
 an assertion arrives, then cached. `MCP_EMA_ACCESS_TOKEN_LIFETIME_HOURS` bounds
 how long a person removed from the identity provider keeps access.
+
+## Single sign-on
+
+People sign in with the account of their organization, checked by its identity
+provider, through OpenID Connect or SAML 2.0 (rules :
+[specification §8.3](../specs/m0-accounts/README.md#83-single-sign-on-sso)).
+Off by default : the sign-in page shows a button per provider named here and
+none otherwise, and every address under `/accounts/sso/` answers *not found*.
+
+**OpenID Connect** (Entra ID, Google Workspace, Keycloak, Okta) :
+
+```bash
+SSO_OIDC_ISSUER=https://login.example.com/realms/acme   # exactly the iss of the ID tokens; empty : off
+SSO_OIDC_CLIENT_ID=cairn
+SSO_OIDC_CLIENT_SECRET=...            # empty for a public client (PKCE only)
+SSO_OIDC_SCOPES=openid email profile  # add the scope that releases the groups, when the provider needs one
+SSO_OIDC_GROUPS_CLAIM=groups          # the claim that lists the person's groups
+SSO_OIDC_NAME=Acme ID                 # the button reads "Sign in with Acme ID"
+```
+
+Register a confidential client (authorization code, PKCE) whose redirect address
+is `https://<host>/accounts/sso/oidc/callback/`. The server reads the issuer's
+OpenID configuration and keys, exchanges the code of each sign-in at its token
+endpoint and, when the ID token carries no email, reads its user information
+endpoint : **traffic leaving the instance**, to the issuer only, over HTTPS
+(configuration and keys cached five minutes). The browser goes to the issuer's
+authorization endpoint, a navigation the Content Security Policy does not
+govern.
+
+**SAML 2.0** (ADFS, Entra ID, Okta, Keycloak) :
+
+```bash
+SSO_SAML_IDP_ENTITY_ID=https://sts.acme.example/adfs/services/trust   # empty : off
+SSO_SAML_IDP_SSO_URL=https://sts.acme.example/adfs/ls/                # HTTP-Redirect binding
+SSO_SAML_IDP_CERTIFICATE=MIIC...      # PEM, or the base64 body of the metadata; comma-separated during a rollover
+SSO_SAML_SP_ENTITY_ID=                # empty : the address of the metadata below
+SSO_SAML_EMAIL_ATTRIBUTE=             # empty : email, mail, the Microsoft claim type, then the NameID
+SSO_SAML_GROUPS_ATTRIBUTE=            # empty : groups, memberOf, the Microsoft and ADFS group claim types
+SSO_SAML_NAME=Acme ADFS
+```
+
+Give the identity provider the metadata at
+`https://<host>/accounts/sso/saml/metadata/` (entity ID, assertion consumer
+service `https://<host>/accounts/sso/saml/acs/`, HTTP-POST). It must sign the
+response or the assertion with SHA-256 or stronger, and not encrypt the
+assertion; the name identifier must be persistent or the email, never
+transient. The server calls nobody : the browser carries both messages. SAML
+needs HTTPS : the answer is a cross-site POST, which only a `Secure` cookie
+follows.
+
+**Both** :
+
+```bash
+SITE_URL=https://grc.example.com   # the addresses above are built on it when set, else on the request's host
+SSO_CREATE_USERS=False             # a first sign-in creates the account
+SSO_LINK_EXISTING_USERS=False      # a first sign-in takes over the account with the same email
+```
+
+A person is found by the identity the provider asserts (issuer and subject),
+not by their email : their first sign-in writes it on their account. With both
+settings off, that first sign-in finds no account, so choose at least one.
+`SSO_LINK_EXISTING_USERS` lets the first sign-in take over the account that has
+the same email and no identity yet (the accounts an administrator created) :
+turn it on only for a provider that controls the emails it asserts, since a
+multi-tenant provider where anyone sets their own address would hand out other
+people's accounts. `SSO_CREATE_USERS` gives an account to everyone the provider
+vouches for : restrict who may use the application on the provider's side.
+
+The groups follow the provider where an administrator says so : list the values
+of the provider's groups on a group of Cairn (*Identity provider groups*), and
+at each sign-in the person joins it when they have one of them, and leaves it
+otherwise. `GET /api/v1/sso/` and the MCP tool `get_single_sign_on` show what
+is configured and the addresses to register, never the secret.
 
 ## Lifecycle definitions across workers
 

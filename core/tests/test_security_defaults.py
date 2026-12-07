@@ -20,6 +20,12 @@ from accounts.tests.factories import UserFactory
 from core.downloads import OPAQUE, safe_content_type
 
 
+SSO_SETTINGS = (
+    "SSO_OIDC_ISSUER", "SSO_OIDC_CLIENT_ID", "SSO_OIDC_CLIENT_SECRET", "SSO_SAML_IDP_ENTITY_ID",
+    "SSO_SAML_IDP_SSO_URL", "SSO_SAML_IDP_CERTIFICATE", "SSO_CREATE_USERS", "SSO_LINK_EXISTING_USERS",
+)
+
+
 def _settings(names, **environment):
     """The value of ``names`` in a fresh process, with ``environment`` set."""
     env = {key: value for key, value in os.environ.items() if key not in (
@@ -27,6 +33,7 @@ def _settings(names, **environment):
         "MAP_TILE_URL", "MAP_GEOCODER_URL", "OAUTH_ACCESS_TOKEN_LIFETIME_DAYS", "DJANGO_SETTINGS_MODULE",
         "MCP_EMA_ISSUER", "MCP_EMA_ACCESS_TOKEN_LIFETIME_HOURS",
         "WEBHOOKS_ENABLED", "WEBHOOKS_ALLOW_HTTP", "WEBHOOKS_ALLOW_PRIVATE_NETWORKS",
+        *SSO_SETTINGS,
     )}
     env.update({"SECRET_KEY": "a-key-for-this-test-only-never-used-anywhere-else", **environment})
     code = "import core.settings as s; print(repr([getattr(s, n) for n in %r]))" % (list(names),)
@@ -70,6 +77,27 @@ class TestDefaults:
         """Enterprise Managed Auth fetches the keys of an issuer and lets its
         assertions sign people in : off until the operator names that issuer."""
         assert _settings(["MCP_EMA_ISSUER", "MCP_EMA_ACCESS_TOKEN_LIFETIME_HOURS"]) == ["", 8]
+
+    def test_no_one_signs_in_through_an_identity_provider_until_one_is_named(self):
+        """Single sign-on shows no button and calls nobody until a provider is
+        named; a person it vouches for gets no account, and takes over none, on
+        that alone."""
+        assert _settings(["SSO_OIDC_ISSUER", "SSO_SAML_IDP_ENTITY_ID", "SSO_CREATE_USERS",
+                          "SSO_LINK_EXISTING_USERS"]) == ["", "", False, False]
+
+    @pytest.mark.parametrize("environment, named", [
+        ({"SSO_OIDC_ISSUER": "http://idp.example.com", "SSO_OIDC_CLIENT_ID": "cairn"}, "SSO_OIDC_ISSUER"),
+        ({"SSO_OIDC_ISSUER": "https://idp.example.com"}, "SSO_OIDC_CLIENT_ID"),
+        ({"SSO_SAML_IDP_ENTITY_ID": "https://idp.example.com"}, "SAML needs"),
+    ])
+    def test_an_incomplete_identity_provider_is_refused_at_start(self, environment, named):
+        env = {key: value for key, value in os.environ.items() if key not in ("DJANGO_SETTINGS_MODULE", *SSO_SETTINGS)}
+        env.update({"SECRET_KEY": "a-key-for-this-test-only-never-used-anywhere-else", **environment})
+        result = subprocess.run(  # noqa: S603 - the project's own settings
+            [sys.executable, "-c", "import core.settings"], cwd=settings.BASE_DIR, env=env,
+            capture_output=True, text=True, check=False,
+        )
+        assert result.returncode != 0 and named in result.stderr
 
     def test_a_token_lifetime_of_zero_is_refused(self):
         env = {key: value for key, value in os.environ.items() if key != "DJANGO_SETTINGS_MODULE"}

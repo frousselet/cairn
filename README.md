@@ -69,8 +69,10 @@ turns them on.
 
 **Built for the audit.** Full change history on every record, versioning,
 scope-based tenancy, role-based permissions, passkey login and a password
-history that refuses the last five passwords. Bilingual throughout, English
-and French.
+history that refuses the last five passwords. Single sign-on through SAML 2.0
+or OpenID Connect, off until the operator names an identity provider, can
+create accounts at the first sign-in and let the provider's groups set the
+members of a group. Bilingual throughout, English and French.
 
 **Usable on the first day.** A new instance opens on its first steps, in the
 order the work is done. A record is created on one screen, then completed on
@@ -122,7 +124,7 @@ built from [`docs/`](docs/README.md).
 ## Tech stack
 
 Python 3.14, Django 5.2 LTS, PostgreSQL 18, Django REST Framework with drf-spectacular (OpenAPI 3) and Swagger UI, Channels and Redis,
-Bootstrap 5.3 with HTMX and Apache ECharts, set in Atkinson Hyperlegible Next and Mono. No JavaScript build step.
+PyJWT and SignXML for single sign-on, Bootstrap 5.3 with HTMX and Apache ECharts, set in Atkinson Hyperlegible Next and Mono. No JavaScript build step.
 
 Every front-end library is served from the instance itself, never from a CDN :
 an isolated deployment works, and no third party is told who browses it. They
