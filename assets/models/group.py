@@ -54,6 +54,11 @@ class AssetGroup(ScopedModel):
         verbose_name = _("Asset group")
         verbose_name_plural = _("Asset groups")
 
+    @property
+    def workflow_perm_namespace(self):
+        """The permission feature of the record : ``assets.group.*``, not the model name."""
+        return "assets.group"
+
     def __str__(self):
         return f"{self.reference} : {self.name}"
 

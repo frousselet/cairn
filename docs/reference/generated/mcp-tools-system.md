@@ -4,7 +4,7 @@
 
 # MCP tool parameters : System and administration
 
-Input schemas for the 19 `system` tools. The index of every module is in [mcp-tools.md](mcp-tools.md); a live server answers the same thing authoritatively through the `tools/list` JSON-RPC method.
+Input schemas for the 28 `system` tools. The index of every module is in [mcp-tools.md](mcp-tools.md); a live server answers the same thing authoritatively through the `tools/list` JSON-RPC method.
 
 ## `batch_create_mcp_skills`
 
@@ -49,11 +49,35 @@ Requires `system.users.create`.
 | `language` | `string` | - | Preferred UI language code, e.g. 'en' or 'fr'. |
 | `groups` | `array` | - | Role / group names to assign (must already exist). |
 
+## `create_webhook`
+
+Create a webhook for the caller : Cairn POSTs a signed event to its address on every creation, update, deletion or lifecycle transition of a record the caller may read, in the chosen modules. Answers the secret once : the receiver checks the Cairn-Signature header (t=<timestamp>,v1=<HMAC-SHA256 of '<timestamp>.<body>'>) with it. Nothing is sent while the operator has not turned webhooks on.
+
+Requires `system.webhooks.create`.
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| `name` | `string` | yes | Name of the receiver, e.g. SIEM of the security team |
+| `url` | `string` | yes | Address the events are POSTed to : https, reachable on the internet, without credentials (unless the operator allows http or private networks) |
+| `modules` | `array` | - | Modules whose events are sent (context, assets, risks, compliance, incidents, documents, training, controls, continuity, reports, trust_center); empty for every module |
+| `actions` | `array` | yes | Events sent : created, updated, deleted, transitioned (lifecycle step change) |
+| `is_active` | `boolean` | - | Turned off, the webhook receives nothing (default true) |
+
 ## `delete_mcp_skill`
 
 Delete a mcp skill
 
 Requires `system.mcp_skill.delete`.
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | UUID of the object |
+
+## `delete_webhook`
+
+Delete one of the caller's webhooks and its deliveries.
+
+Requires `system.webhooks.delete`.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -104,6 +128,16 @@ Requires `system.mcp_skill.read`.
 Get detailed information about a user
 
 Requires `system.users.read`.
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | UUID of the object |
+
+## `get_webhook`
+
+Read one of the caller's webhooks by id.
+
+Requires `system.webhooks.read`.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -191,11 +225,64 @@ Requires `system.users.read`.
 | `offset` | `integer` | - | Offset for pagination |
 | `is_active` | `boolean` | - | Filter by active status |
 
+## `list_webhook_deliveries`
+
+List the deliveries of one of the caller's webhooks, newest first : event, payload, status (pending, delivered, failed), attempts, last response code and error.
+
+Requires `system.webhooks.read`.
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| `webhook_id` | `string` | yes | UUID of the webhook |
+| `state` | `string` | - | Only this status |
+| `limit` | `integer` | - | Max items to return (default 25, max 100) |
+| `offset` | `integer` | - | Offset for pagination |
+
+## `list_webhook_events`
+
+List every event a webhook may receive, named <module>.<entity>.<action> (e.g. context.issue.updated).
+
+Requires `system.webhooks.read`.
+
+No parameters.
+
+## `list_webhooks`
+
+List the caller's webhooks (every webhook for a superuser) : name, address, modules, events, active. The secret is never listed, only its last four characters.
+
+Requires `system.webhooks.read`.
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| `search` | `string` | - | Text search query |
+| `limit` | `integer` | - | Max items to return (default 25, max 100) |
+| `offset` | `integer` | - | Offset for pagination |
+
 ## `mcp_skill_allowed_transitions`
 
 List the lifecycle transitions the caller may perform on a mcp skill from its current state.
 
 Requires `system.mcp_skill.read`.
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | UUID of the object |
+
+## `rotate_webhook_secret`
+
+Give one of the caller's webhooks a new secret and answer it, this once. The previous secret no longer signs anything : the receiver must be given the new one.
+
+Requires `system.webhooks.update`.
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | UUID of the object |
+
+## `test_webhook`
+
+Send the ping event to one of the caller's webhooks now, once, and answer how the attempt went (status, response code, error).
+
+Requires `system.webhooks.update`.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -240,3 +327,18 @@ Requires `system.mcp_skill.update`.
 | `name` | `string` | - | Skill name : 1 to 64 lowercase letters, digits and hyphens (e.g. supplier-onboarding). The name of a skill Cairn ships (working-with-cairn, iso27005-risk-analysis, compliance-assessment) replaces it once validated. |
 | `description` | `string` | - | What the skill does and when an agent should use it (at most 1024 characters). |
 | `body` | `string` | - | The instructions, in Markdown : the steps the agent follows and the tools it calls. |
+
+## `update_webhook`
+
+Change one of the caller's webhooks : its name, address, modules, events, or turn it off (its pending deliveries are then cancelled).
+
+Requires `system.webhooks.update`.
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | UUID of the webhook |
+| `name` | `string` | - | Name of the receiver, e.g. SIEM of the security team |
+| `url` | `string` | - | Address the events are POSTed to : https, reachable on the internet, without credentials (unless the operator allows http or private networks) |
+| `modules` | `array` | - | Modules whose events are sent (context, assets, risks, compliance, incidents, documents, training, controls, continuity, reports, trust_center); empty for every module |
+| `actions` | `array` | - | Events sent : created, updated, deleted, transitioned (lifecycle step change) |
+| `is_active` | `boolean` | - | Turned off, the webhook receives nothing (default true) |

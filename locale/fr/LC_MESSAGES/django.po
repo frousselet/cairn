@@ -25485,3 +25485,176 @@ msgstr "Retour à l'application"
 
 msgid "The viewer needs JavaScript. The schema itself can be downloaded above."
 msgstr "La visionneuse a besoin de JavaScript. Le schéma lui-même se télécharge ci-dessus."
+
+msgid "A webhook sends the events of Cairn to another tool as they happen : a risk created, an incident closed, a document validated. Create one with the address of the receiver."
+msgstr "Un webhook envoie les événements de Cairn à un autre outil au moment où ils se produisent : un risque créé, un incident clos, un document validé. Créez-en un avec l'adresse du destinataire."
+
+msgid "An address of another tool to which Cairn sends each event as it happens : a record created, changed, deleted or moved to another step, signed with a secret."
+msgstr "Une adresse d'un autre outil à laquelle Cairn envoie chaque événement au moment où il se produit : un enregistrement créé, modifié, supprimé ou passé à une autre étape, signé avec un secret."
+
+#, python-format
+msgid "Are you sure you want to delete the webhook <strong>%(name)s</strong>?"
+msgstr "Voulez-vous vraiment supprimer le webhook <strong>%(name)s</strong> ?"
+
+msgid "Attempts"
+msgstr "Tentatives"
+
+msgid "Cairn sends each event there in a POST request, signed with the secret of the webhook."
+msgstr "Cairn y envoie chaque événement dans une requête POST, signée avec le secret du webhook."
+
+msgid "Delete webhook"
+msgstr "Supprimer le webhook"
+
+msgid "Delivered at"
+msgstr "Livré le"
+
+msgid "Delivered"
+msgstr "Livré"
+
+msgid "Deliveries"
+msgstr "Livraisons"
+
+msgid "Edit webhook"
+msgstr "Modifier le webhook"
+
+msgid "Enter a valid address."
+msgstr "Saisissez une adresse valide."
+
+msgid "Events"
+msgstr "Événements"
+
+msgid "Every module"
+msgstr "Tous les modules"
+
+msgid "Failed deliveries"
+msgstr "Livraisons en échec"
+
+msgid "For example : security monitoring tool, ticketing tool."
+msgstr "Par exemple : outil de supervision de la sécurité, outil de tickets."
+
+msgid "Header"
+msgstr "En-tête"
+
+msgid "Its deliveries are deleted with it, and its address receives nothing more."
+msgstr "Ses livraisons sont supprimées avec lui, et son adresse ne reçoit plus rien."
+
+msgid "Last delivery"
+msgstr "Dernière livraison"
+
+msgid "New webhook"
+msgstr "Nouveau webhook"
+
+msgid "Next attempt"
+msgstr "Prochaine tentative"
+
+msgid "No delivery yet."
+msgstr "Aucune livraison pour l'instant."
+
+msgid "No webhook yet."
+msgstr "Aucun webhook pour l'instant."
+
+msgid "None selected : every module, including those added later."
+msgstr "Aucun sélectionné : tous les modules, y compris ceux ajoutés plus tard."
+
+msgid "None yet"
+msgstr "Aucune pour l'instant"
+
+msgid "Payload"
+msgstr "Contenu envoyé"
+
+msgid "Queued"
+msgstr "En file d'attente"
+
+msgid "Receiver"
+msgstr "Destinataire"
+
+msgid "Replace the secret"
+msgstr "Remplacer le secret"
+
+msgid "Replace the secret? The receiver must be given the new one : deliveries signed with it no longer match the previous one."
+msgstr "Remplacer le secret ? Le destinataire doit recevoir le nouveau : les livraisons signées avec lui ne correspondent plus à l'ancien."
+
+msgid "Response code"
+msgstr "Code de réponse"
+
+msgid "Send a test event"
+msgstr "Envoyer un événement de test"
+
+msgid "Signature"
+msgstr "Signature"
+
+#, python-format
+msgid "Test event delivered : the receiver answered %(code)s."
+msgstr "Événement de test livré : le destinataire a répondu %(code)s."
+
+#, python-format
+msgid "Test event not delivered : %(error)s"
+msgstr "Événement de test non livré : %(error)s"
+
+msgid "The address must be reachable on the internet : a private or local network is refused."
+msgstr "L'adresse doit être joignable sur internet : un réseau privé ou local est refusé."
+
+msgid "The address must not end with a fragment (#...)."
+msgstr "L'adresse ne doit pas se terminer par un fragment (#...)."
+
+msgid "The address must not hold a user name or a password : the signature proves the sender."
+msgstr "L'adresse ne doit contenir ni nom d'utilisateur ni mot de passe : la signature prouve l'expéditeur."
+
+msgid "The address must start with https://."
+msgstr "L'adresse doit commencer par https://."
+
+msgid "The operator of the instance turns them on with the WEBHOOKS_ENABLED setting."
+msgstr "L'exploitant de l'instance les active avec le paramètre WEBHOOKS_ENABLED."
+
+#, python-format
+msgid "The webhook \"%(name)s\" is deleted."
+msgstr "Le webhook « %(name)s » est supprimé."
+
+msgid "The webhook has a new secret : the previous one no longer signs anything."
+msgstr "Le webhook a un nouveau secret : l'ancien ne signe plus rien."
+
+msgid "Turned off"
+msgstr "Désactivé"
+
+msgid "Turned off, the webhook receives nothing and its pending deliveries are cancelled."
+msgstr "Désactivé, le webhook ne reçoit rien et ses livraisons en attente sont annulées."
+
+msgid "Webhook deliveries"
+msgstr "Livraisons de webhook"
+
+msgid "Webhook delivery"
+msgstr "Livraison de webhook"
+
+msgid "Webhook"
+msgstr "Webhook"
+
+msgid "Webhooks are turned off on this instance : nothing is sent."
+msgstr "Les webhooks sont désactivés sur cette instance : rien n'est envoyé."
+
+msgctxt "glossary : other names"
+msgid "HTTP callback, event subscription"
+msgstr "rappel HTTP, abonnement aux événements"
+
+msgctxt "webhook delivery"
+msgid "Failed"
+msgstr "En échec"
+
+msgctxt "webhook delivery"
+msgid "Pending"
+msgstr "En attente"
+
+msgctxt "webhook event"
+msgid "Created"
+msgstr "Créé"
+
+msgctxt "webhook event"
+msgid "Deleted"
+msgstr "Supprimé"
+
+msgctxt "webhook event"
+msgid "Moved to another lifecycle step"
+msgstr "Passé à une autre étape du cycle de vie"
+
+msgctxt "webhook event"
+msgid "Updated"
+msgstr "Modifié"

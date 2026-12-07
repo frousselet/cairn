@@ -1,0 +1,22 @@
+{% load i18n ui accounts_tags %}
+{% comment %}
+Rows of the webhooks register, swapped into `#item-table-body` by
+`webhooks:webhook-table-body`.
+{% endcomment %}
+{% has_perm "system.webhooks.update" as can_update_webhook %}
+{% for webhook in webhooks %}
+<tr>
+  <td data-col="name"><a href="{% url 'webhooks:webhook-detail' webhook.pk %}" class="cell-link">{{ webhook.name }}</a></td>
+  <td data-col="url"><code class="text-break">{{ webhook.url }}</code></td>
+  <td data-col="owner">{% user_badge webhook.owner size=24 %}</td>
+  <td data-col="active">{% if webhook.is_active %}{% badge variant="success" icon="broadcast" label=_("Active") %}{% else %}{% badge variant="secondary" label=_("Turned off") %}{% endif %}</td>
+  <td class="text-end" data-col="actions">
+    {% if can_update_webhook %}
+    <a href="{% url 'webhooks:webhook-update' webhook.pk %}" class="btn btn-sm btn-outline-primary" hx-get="{% url 'webhooks:webhook-update' webhook.pk %}" hx-target="#drawer-form-content" hx-swap="innerHTML" title="{% trans 'Edit webhook' %}" aria-label="{% trans 'Edit webhook' %}"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+    {% endif %}
+  </td>
+</tr>
+{% empty %}
+{% url 'webhooks:webhook-create' as webhook_create_url %}
+{% list_empty title=_("No webhook yet.") message=_("A webhook sends the events of Cairn to another tool as they happen : a risk created, an incident closed, a document validated. Create one with the address of the receiver.") colspan=5 create_url=webhook_create_url create_label=_("New webhook") permission="system.webhooks.create" %}
+{% endfor %}

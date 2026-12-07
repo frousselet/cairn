@@ -654,7 +654,7 @@ Each user is attached to a tenant (`tenant_id`). A user can only see and manage 
 
 ### 11.5 Webhooks
 
-Specific events:
+The contract is [Webhooks](../governance/webhooks.md), managed under `system.webhooks.*`. The accounts, the groups and the sign-ins emit no event yet : the events below are a later step, their changes are in the audit trail and the access log meanwhile.
 
 - `system.user.created`, `updated`, `deactivated`, `activated`
 - `system.group.created`, `updated`, `deleted`

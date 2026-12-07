@@ -6897,6 +6897,61 @@ with transaction.atomic():
         created_by=elise,
     )
 
+    # ─────────────────────────────────────────────── webhooks
+    _phase("Webhooks...")
+    # The security team forwards the changes of the risks and the incidents to
+    # its monitoring tool; a webhook of the ticketing tool, turned off while it
+    # is replaced, keeps its history. The demo instance runs with
+    # WEBHOOKS_ENABLED off, so the seed itself queues nothing : the deliveries
+    # below are written as the worker would have left them, one delivered, one
+    # retried, one failed for good.
+    from webhooks.constants import MAX_ATTEMPTS, DeliveryState, WebhookAction
+    from webhooks.events import build_payload, entity_type
+    from webhooks.models import Webhook, WebhookDelivery
+
+    soc_webhook = Webhook.objects.create(
+        name="Security monitoring (SOC)",
+        url="https://soc.voltara-energy.example/hooks/cairn",
+        modules=["risks", "incidents"],
+        actions=[WebhookAction.CREATED, WebhookAction.UPDATED, WebhookAction.TRANSITIONED],
+        owner=elise,
+    )
+    Webhook.objects.create(
+        name="Ticketing tool",
+        url="https://tickets.voltara-energy.example/api/cairn-events",
+        modules=[],
+        actions=list(WebhookAction.values),
+        is_active=False,
+        owner=elise,
+    )
+    _actor = {"id": str(elise.pk), "name": elise.display_name}
+    for _record, _action, _state, _when in (
+        (Risk.objects.order_by("created_at").first(), WebhookAction.UPDATED, DeliveryState.DELIVERED, 3),
+        (Incident.objects.order_by("created_at").first(), WebhookAction.CREATED, DeliveryState.PENDING, 1),
+        (Risk.objects.order_by("-created_at").first(), WebhookAction.UPDATED, DeliveryState.FAILED, 2),
+    ):
+        if _record is None:
+            continue
+        _namespace = entity_type(_record)
+        _event = f"{_namespace}.{_action}"
+        _row = WebhookDelivery(
+            webhook=soc_webhook, event=_event, model_label=_record._meta.label, entity_id=str(_record.pk),
+            state=_state, reach_checked=True,
+        )
+        _row.payload = build_payload(_row.pk, _event, _record, _namespace, _action, actor=_actor,
+                                     at=NOW - timedelta(days=_when))
+        if _state == DeliveryState.DELIVERED:
+            _row.attempts, _row.last_status_code, _row.delivered_at = 1, 200, NOW - timedelta(days=_when)
+        elif _state == DeliveryState.PENDING:
+            _row.attempts, _row.last_status_code = 2, 503
+            _row.last_error = "The receiver answered HTTP 503."
+            _row.next_attempt_at = NOW + timedelta(minutes=30)
+        else:
+            _row.attempts, _row.last_status_code = MAX_ATTEMPTS, None
+            _row.last_error = "The receiver did not answer in time."
+        _row.save()
+        WebhookDelivery.objects.filter(pk=_row.pk).update(created_at=NOW - timedelta(days=_when))
+
     # ─────────────────────────────────────────────── generated reports
     _phase("Generated reports...")
     # Each is filed under the scopes its content was drawn from (the manager

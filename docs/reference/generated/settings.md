@@ -8,7 +8,7 @@ Cairn is configured entirely through the environment. This page lists every vari
 
 The **In template** column says whether `.env.example` mentions it. Copy that file to `.env` to get started; anything absent from it falls back to the default below. Setting them up is covered in [../../technical/configuration.md](../../technical/configuration.md).
 
-**63 variables** are read by the code.
+**69 variables** are read by the code.
 
 ## Variables
 
@@ -77,6 +77,12 @@ The **In template** column says whether `.env.example` mentions it. Copy that fi
 | `WEBAUTHN_ORIGIN` | - | yes |  |
 | `WEBAUTHN_RP_ID` | - | yes | Passkeys / WebAuthn. Both are derived from the request when unset, which is correct for a single-domain deployment; set them explicitly behind a proxy that rewrites the host, or the browser refuses the credential. |
 | `WEBAUTHN_RP_NAME` | `Cairn` | yes |  |
+| `WEBHOOKS_ALLOW_HTTP` | `False` | yes | Accept an http:// address (HTTPS only otherwise), for a receiver you run. |
+| `WEBHOOKS_ALLOW_PRIVATE_NETWORKS` | `False` | yes | Accept an address of a private or local network (public addresses only otherwise), for a receiver on the network of the instance. |
+| `WEBHOOKS_ENABLED` | `False` | yes | Webhooks : the server POSTs a signed event to the addresses your users subscribe, on every creation, update, deletion and lifecycle transition of a record they may read. Off unless set : with it off nothing is written and nothing leaves the instance. |
+| `WEBHOOKS_POLL_SECONDS` | `5` | yes | Seconds between two passes of the worker each server process runs. |
+| `WEBHOOKS_RETENTION_DAYS` | `30` | yes | Days a delivered or failed delivery is kept. |
+| `WEBHOOKS_TIMEOUT_SECONDS` | `10` | yes | Seconds an attempt waits for the receiver. |
 
 ## Read by the code, absent from `.env.example`
 

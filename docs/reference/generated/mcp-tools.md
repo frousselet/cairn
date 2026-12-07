@@ -8,7 +8,7 @@ Cairn's MCP server exposes the whole platform to AI assistants and scripts over 
 
 Transport, authentication and client setup are in [../mcp-server.md](../mcp-server.md).
 
-**909 tools** are registered, across **13 modules**. Most entities carry the same surface : `list_*`, `get_*`, `create_*`, `batch_create_*`, `update_*`, `delete_*`, plus `*_transition`, `*_allowed_transitions` and `*_history` when the entity runs a lifecycle.
+**918 tools** are registered, across **13 modules**. Most entities carry the same surface : `list_*`, `get_*`, `create_*`, `batch_create_*`, `update_*`, `delete_*`, plus `*_transition`, `*_allowed_transitions` and `*_history` when the entity runs a lifecycle.
 
 ## Modules
 
@@ -24,7 +24,7 @@ Transport, authentication and client setup are in [../mcp-server.md](../mcp-serv
 | Incidents | 103 | [mcp-tools-incidents.md](mcp-tools-incidents.md) |
 | Reports and management review | 19 | [mcp-tools-reports.md](mcp-tools-reports.md) |
 | Risks | 223 | [mcp-tools-risks.md](mcp-tools-risks.md) |
-| System and administration | 19 | [mcp-tools-system.md](mcp-tools-system.md) |
+| System and administration | 28 | [mcp-tools-system.md](mcp-tools-system.md) |
 | Training and awareness | 33 | [mcp-tools-training.md](mcp-tools-training.md) |
 | Trust Center | 42 | [mcp-tools-trust-center.md](mcp-tools-trust-center.md) |
 
@@ -900,22 +900,31 @@ Transport, authentication and client setup are in [../mcp-server.md](../mcp-serv
 | `batch_create_mcp_skills` | `system.mcp_skill.create` | Create or upsert multiple mcp skills in one call (max 500). Non-atomic: valid items are applied even if others fail. Pass 'match_on' (a list of field names, e.g. ["name"]) to make the call idempotent: each item whose match_on values already exist is UPDATED in place instead of duplicated, so a failed import can be safely replayed. Returns per-item status (created / updated / error) with created, updated and error counts. |
 | `create_mcp_skill` | `system.mcp_skill.create` | Create a new mcp skill |
 | `create_user` | `system.users.create` | Provision a new user via the invitation flow so it can be referenced as an owner / reviewer. No password is accepted: the account is created with an unusable password and the response returns an 'activation_url' the invitee follows to set their first credential. 'groups' are role / group names that must already exist (use list_groups). Requires the system.users.create permission. |
+| `create_webhook` | `system.webhooks.create` | Create a webhook for the caller : Cairn POSTs a signed event to its address on every creation, update, deletion or lifecycle transition of a record the caller may read, in the chosen modules. Answers the secret once : the receiver checks the Cairn-Signature header (t=<timestamp>,v1=<HMAC-SHA256 of '<timestamp>.<body>'>) with it. Nothing is sent while the operator has not turned webhooks on. |
 | `delete_mcp_skill` | `system.mcp_skill.delete` | Delete a mcp skill |
+| `delete_webhook` | `system.webhooks.delete` | Delete one of the caller's webhooks and its deliveries. |
 | `get_company_settings` | `system.config.read` | Get the company settings (name, application name, AI assistant name, address, accent colour, whether the company logo replaces the Cairn logo) |
 | `get_group` | `system.groups.read` | Get group details including permissions |
 | `get_mcp_skill` | `system.mcp_skill.read` | Get a mcp skill by ID |
 | `get_mcp_skill_history` | `system.mcp_skill.read` | Return the change history of a mcp skill: field-level diffs, approval events and lifecycle transitions (with comments where recorded) merged into one reverse-chronological timeline. |
 | `get_user` | `system.users.read` | Get detailed information about a user |
+| `get_webhook` | `system.webhooks.read` | Read one of the caller's webhooks by id. |
 | `list_access_logs` | `system.audit_trail.read` | List access logs (authentication events) |
 | `list_assistant_feedback` | `system.assistant_feedback.read` | List user feedback on Ask Cairn answers (thumbs up/down and optional comment), with the original question, language and the LLM response. Read-only; for quality analysis. Feedback already marked corrected is excluded unless include_resolved=true. |
 | `list_groups` | `system.groups.read` | List all groups |
 | `list_mcp_skills` | `system.mcp_skill.read` | List mcp skills with optional search and filters |
 | `list_permissions` | `system.groups.read` | List all available permissions |
 | `list_users` | `system.users.read` | List users with optional search |
+| `list_webhook_deliveries` | `system.webhooks.read` | List the deliveries of one of the caller's webhooks, newest first : event, payload, status (pending, delivered, failed), attempts, last response code and error. |
+| `list_webhook_events` | `system.webhooks.read` | List every event a webhook may receive, named <module>.<entity>.<action> (e.g. context.issue.updated). |
+| `list_webhooks` | `system.webhooks.read` | List the caller's webhooks (every webhook for a superuser) : name, address, modules, events, active. The secret is never listed, only its last four characters. |
 | `mcp_skill_allowed_transitions` | `system.mcp_skill.read` | List the lifecycle transitions the caller may perform on a mcp skill from its current state. |
+| `rotate_webhook_secret` | `system.webhooks.update` | Give one of the caller's webhooks a new secret and answer it, this once. The previous secret no longer signs anything : the receiver must be given the new one. |
+| `test_webhook` | `system.webhooks.update` | Send the ping event to one of the caller's webhooks now, once, and answer how the attempt went (status, response code, error). |
 | `transition_mcp_skill` | `system.mcp_skill.read` | Change the lifecycle state of a mcp skill (e.g. draft -> pending -> validated -> archived). The transition is validated against the entity's workflow: required permission, mandatory comment, and side effects (owner notification on submit, validation stamping). |
 | `update_company_settings` | `system.config.update` | Update company settings (name, application name, AI assistant name, address, accent colour, and/or whether the company logo replaces the Cairn logo) |
 | `update_mcp_skill` | `system.mcp_skill.update` | Update an existing mcp skill |
+| `update_webhook` | `system.webhooks.update` | Change one of the caller's webhooks : its name, address, modules, events, or turn it off (its pending deliveries are then cancelled). |
 
 ## Training and awareness
 

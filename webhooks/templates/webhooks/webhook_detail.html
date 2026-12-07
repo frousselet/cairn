@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% load i18n ui %}
+{% load accounts_tags %}
+{% load help_tags %}
+
+{% comment %}
+One webhook : where its events go, which events, its secret and its last
+deliveries. The secret is shown once, on the page that follows a creation or
+a rotation; afterwards only its last four characters are. A delivery that was
+refused to the owner (a record out of their reach) leaves no trace here.
+{% endcomment %}
+
+{% block title %}{{ webhook.name }} - Cairn{% endblock %}
+
+{% block content %}
+{% has_perm "system.webhooks.delete" as can_delete_webhook %}
+
+{% page_header webhook.name nav="webhooks:webhook-list" accent="accounts" %}
+  {% if can_delete_webhook %}
+  <button type="button" class="btn btn-danger" hx-get="{% url 'webhooks:webhook-delete' webhook.pk %}" hx-target="#drawer-form-content" hx-swap="innerHTML"><i class="bi bi-trash me-1" aria-hidden="true"></i>{% trans "Delete" %}</button>
+  {% endif %}
+  {% if can_edit %}<a href="{{ edit_url }}" class="btn btn-primary" hx-get="{{ edit_url }}" hx-target="#drawer-form-content" hx-swap="innerHTML"><i class="bi bi-pencil me-1" aria-hidden="true"></i>{% trans "Edit" %}</a>{% endif %}
+{% endpage_header %}
+{% help_modal "webhooks.webhook_detail" %}
+
+{% if not webhooks_enabled %}{% include "webhooks/partials/disabled_alert.html" %}{% endif %}
+
+{% if new_secret %}
+<div class="alert alert-warning" role="alert">
+  <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+    <i class="bi bi-shield-lock fs-5 flex-shrink-0" aria-hidden="true"></i>
+    <strong>{% trans "Copy the secret now. It will not be shown again." %}</strong>
+  </div>
+  <label class="form-label" for="webhook-secret">{% trans "Secret" %}</label>
+  <div class="input-group">
+    <input type="text" class="form-control font-monospace" id="webhook-secret" value="{{ new_secret }}" readonly autocomplete="off" spellcheck="false">
+    <button class="btn btn-secondary" type="button" data-on-click="copyValue" data-arg="webhook-secret" title="{% trans 'Copy' %}" aria-label="{% trans 'Copy' %}"><i class="bi bi-clipboard" aria-hidden="true"></i></button>
+  </div>
+</div>
+{% endif %}
+
+{% detail_layout %}
+  {% slot rail %}
+    {% if webhook.is_active %}
+    {% kpi_tile _("Status") _("Active") icon="broadcast" tone="success" %}
+    {% else %}
+    {% kpi_tile _("Status") _("Turned off") icon="broadcast" tone="neutral" %}
+    {% endif %}
+    {% kpi_tile _("Deliveries") delivery_count icon="send" %}
+    {% if failed_count %}
+    {% kpi_tile _("Failed deliveries") failed_count icon="exclamation-octagon" tone="danger" %}
+    {% else %}
+    {% kpi_tile _("Failed deliveries") failed_count icon="exclamation-octagon" tone="neutral" %}
+    {% endif %}
+    {% if last_delivery %}
+    {% kpi_tile _("Last delivery") last_delivery.delivered_at|date:"SHORT_DATETIME_FORMAT" icon="clock-history" tone="neutral" %}
+    {% else %}
+    {% kpi_tile _("Last delivery") _("None yet") icon="clock-history" tone="neutral" %}
+    {% endif %}
+  {% endslot %}
+
+  {% section_card _("Receiver") icon="broadcast" %}
+    {% slot actions %}{% section_edit edit_url "receiver" _("Receiver") %}{% endslot %}
+    {% meta_list cols=2 %}
+      {% meta_item _("Address") %}<code class="text-break">{{ webhook.url }}</code>{% endmeta_item %}
+      {% meta_item _("Owner") %}{% user_badge webhook.owner size=20 link=True %}{% endmeta_item %}
+      {% meta_item _("Active") %}{% if webhook.is_active %}{% badge variant="success" icon="broadcast" label=_("Active") %}{% else %}{% badge variant="secondary" label=_("Turned off") %}{% endif %}{% endmeta_item %}
+    {% endmeta_list %}
+  {% endsection_card %}
+
+  {% section_card _("Events") icon="bell" count=event_count %}
+    {% slot actions %}{% section_edit edit_url "events" _("Events") %}{% endslot %}
+    {% meta_list cols=2 %}
+      {% meta_item _("Modules") %}
+        {% if webhook.modules %}{% for label in webhook.module_labels %}{% badge variant="accent" label=label %} {% endfor %}{% else %}{% trans "Every module" %}{% endif %}
+      {% endmeta_item %}
+      {% meta_item _("Events") %}
+        {% for label in webhook.action_labels %}{% badge variant="secondary" label=label %} {% endfor %}
+      {% endmeta_item %}
+    {% endmeta_list %}
+  {% endsection_card %}
+
+  {% section_card _("Signature") icon="shield-lock" %}
+    {% meta_list cols=2 %}
+      {% meta_item _("Secret") %}<code>whsec_...{{ webhook.secret_hint }}</code>{% endmeta_item %}
+      {% meta_item _("Header") %}<code>Cairn-Signature</code>{% endmeta_item %}
+    {% endmeta_list %}
+    {% if can_edit %}
+    <div class="d-flex flex-wrap gap-2 mt-3">
+      <form method="post" action="{% url 'webhooks:webhook-test' webhook.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-primary"{% if not webhooks_enabled %} disabled{% endif %}><i class="bi bi-send me-1" aria-hidden="true"></i>{% trans "Send a test event" %}</button>
+      </form>
+      <form method="post" action="{% url 'webhooks:webhook-rotate-secret' webhook.pk %}" data-confirm="{% trans 'Replace the secret? The receiver must be given the new one : deliveries signed with it no longer match the previous one.' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-danger"><i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>{% trans "Replace the secret" %}</button>
+      </form>
+    </div>
+    {% endif %}
+  {% endsection_card %}
+
+  {% section_card _("Deliveries") icon="send" count=delivery_count %}
+    {% if deliveries %}
+    <div class="table-responsive">
+      <table class="table mb-0 text-sm">
+        <thead>
+          <tr>
+            <th scope="col">{% trans "Event" %}</th>
+            <th scope="col">{% trans "Status" %}</th>
+            <th scope="col">{% trans "Attempts" %}</th>
+            <th scope="col">{% trans "Created on" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in deliveries %}
+          <tr>
+            <td>
+              <span class="cell-stack">
+                <code>{{ row.event }}</code>
+                {% if row.payload.data.label %}<span class="cell-sub">{{ row.payload.data.reference }}{% if row.payload.data.reference %} - {% endif %}{{ row.payload.data.label }}</span>{% endif %}
+              </span>
+            </td>
+            <td>
+              <span class="cell-stack">
+                <span>{% badge row.state type="webhook_delivery" label=row.get_state_display %}</span>
+                {% if row.last_error %}<span class="cell-sub text-break">{{ row.last_error }}</span>{% elif row.last_status_code %}<span class="cell-sub">HTTP {{ row.last_status_code }}</span>{% endif %}
+              </span>
+            </td>
+            <td class="tabular-nums">{{ row.attempts }}</td>
+            <td><time datetime="{{ row.created_at|date:'c' }}">{{ row.created_at|date:"SHORT_DATETIME_FORMAT" }}</time></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    {% empty_state title=_("No delivery yet.") compact=True %}
+    {% endif %}
+  {% endsection_card %}
+
+  {% record_card webhook %}
+{% enddetail_layout %}
+{% endblock %}

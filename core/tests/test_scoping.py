@@ -303,7 +303,7 @@ def test_every_child_of_a_scoped_record_declares_its_path():
 
     ours = {
         "accounts", "assets", "assistant", "compliance", "context", "continuity", "controls", "core",
-        "documents", "incidents", "reports", "risks", "training", "trust_center",
+        "documents", "incidents", "reports", "risks", "training", "trust_center", "webhooks",
     }
     undeclared = []
     for model in apps.get_models():

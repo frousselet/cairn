@@ -28,6 +28,11 @@ class RiskCriteria(ScopedModel):
         verbose_name = _("Risk criteria")
         verbose_name_plural = _("Risk criteria")
 
+    @property
+    def workflow_perm_namespace(self):
+        """The permission feature of the record : ``risks.criteria.*``, not the model name."""
+        return "risks.criteria"
+
     def __str__(self):
         return f"{self.reference} : {self.name}"
 

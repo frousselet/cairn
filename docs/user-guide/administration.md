@@ -104,6 +104,25 @@ the vocabulary stays shared rather than each person inventing their own.
 Issues personal iCal feeds so users can see Cairn deadlines in Outlook, Google
 Calendar or Apple Calendar. Each subscription is a token that can be revoked.
 
+## Webhooks
+
+A webhook sends the events of Cairn to another tool as they happen : a risk
+created, an incident closed, a document validated. **New webhook** asks for a
+name, the address of the receiver, the modules (none for every module) and the
+events (*Created*, *Updated*, *Deleted*, *Moved to another lifecycle step*).
+
+The page of the webhook then shows its **secret**, once : copy it into the
+receiver, which checks with it that each event comes from Cairn (the
+`Cairn-Signature` header). **Send a test event** checks the receiver at once;
+**Replace the secret** gives the webhook a new one, shown once again. The
+**Deliveries** card lists what was sent, with the answer of the receiver : a
+failed delivery is retried for about fifteen hours, then marked *Failed*.
+
+A webhook sends only what its owner may read, within their scopes, and only
+its owner (or a superuser) sees it. Nothing is sent while the operator of the
+instance has not turned webhooks on (`WEBHOOKS_ENABLED`) : the register then
+says so.
+
 ## Trust Center
 
 Settings for the public page, and the queue of **document requests** to review

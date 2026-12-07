@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load i18n ui %}
+{% load table_tags %}
+{% load accounts_tags %}
+{% load help_tags %}
+
+{% comment %}
+The register of the webhooks : the addresses that receive the events of
+Cairn. A person sees their own webhooks, a superuser every one : a webhook
+sends what its owner may read. While WEBHOOKS_ENABLED is off the register
+says so, and nothing is sent.
+{% endcomment %}
+
+{% block title %}{% trans "Webhooks" %} - Cairn{% endblock %}
+
+{% block content %}
+{% page_header _("Webhooks") nav="webhooks:webhook-list" accent="accounts" %}
+  {% has_perm "system.webhooks.create" as can_create_webhook %}
+  {% if can_create_webhook %}
+  <a href="{% url 'webhooks:webhook-create' %}" class="btn btn-primary" hx-get="{% url 'webhooks:webhook-create' %}" hx-target="#drawer-form-content" hx-swap="innerHTML"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>{% trans "New webhook" %}</a>
+  {% endif %}
+{% endpage_header %}
+{% help_modal "webhooks.webhook_list" %}
+
+{% if not webhooks_enabled %}{% include "webhooks/partials/disabled_alert.html" %}{% endif %}
+
+<div class="list-layout">
+  <div class="list-main">
+    <div class="card">
+      {% include "includes/list_toolbar.html" %}
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              {% sortable_th "name" "Name" col="name" %}
+              {% sortable_th "url" "Address" col="url" %}
+              {% sortable_th "owner" "Owner" col="owner" %}
+              {% sortable_th "active" "Active" col="active" %}
+              <th class="text-end" data-col="actions">{% trans "Actions" %}</th>
+            </tr>
+          </thead>
+          <tbody id="item-table-body"
+                 hx-get="{% url 'webhooks:webhook-table-body' %}"
+                 hx-trigger="refreshTable"
+                 hx-include=".list-filter-form"
+                 hx-swap="innerHTML swap:0.12s">
+            {% include "webhooks/webhook_table_body.html" %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    {% include "includes/pagination.html" %}
+  </div>
+  <aside class="list-rail list-rail--kpi">
+    {% include "includes/list_rail_kpis.html" %}
+  </aside>
+</div>
+
+{% include "includes/list_filter_offcanvas.html" with filter_list_url=request.path %}
+{% endblock %}

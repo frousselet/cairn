@@ -531,14 +531,7 @@ Identical to the previous modules. The predefined catalogs are provided in Frenc
 
 ### 12.8 Webhooks
 
-Specific events:
-
-- `risks.assessment.created`, `validated`
-- `risks.risk.created`, `updated`, `consolidated`
-- `risks.risk.level_changed` (risk level change)
-- `risks.treatment_plan.created`, `completed`, `overdue`
-- `risks.acceptance.created`, `expired`, `revoked`
-- `risks.ebios.scenario_created` (strategic or operational)
+As every module : [Webhooks](../governance/webhooks.md). Each record of the module emits `risks.<entity>.created`, `updated`, `deleted` and `transitioned` (`risks.risk.updated`). The specific events first listed here are carried by them : a validation, a completion, a revocation is a `transitioned`, a change of risk level an `updated` of the risk, a new EBIOS RM scenario a `created`. A treatment plan becoming overdue, or an acceptance expiring, changes no record and emits nothing.
 
 ---
 
@@ -579,7 +572,7 @@ Specific events:
 - [ ] All the documented endpoints are implemented and functional
 - [x] The OpenAPI (Swagger) documentation is generated automatically (`/api/v1/schema/`, viewer at `/api/v1/docs/`)
 - [ ] The error codes and response structures are compliant
-- [ ] The webhooks are triggered for each mutation event
+- [x] The webhooks are triggered for each mutation event ([Webhooks](../governance/webhooks.md))
 
 ### 13.5 Security
 

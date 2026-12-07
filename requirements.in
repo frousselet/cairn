@@ -18,6 +18,7 @@ django-simple-history
 Pillow
 djangorestframework-simplejwt
 pyjwt[crypto]  # verify the identity assertions of Enterprise Managed Auth (MCP)
+cryptography  # encrypt the webhook secrets at rest
 openpyxl
 weasyprint
 python-pptx

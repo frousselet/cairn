@@ -78,6 +78,7 @@ front of an auditor. It was not retained.
 | Training campaign | **Campagne de formation** | plan de formation, session | One formation asked of a public by a date |
 | Enrolment | **Inscription** | participation, émargement | One person of a campagne de formation, and the record of their completion |
 | Agent skill | **Compétence d'agent** | skill, playbook | A procedure served to the assistants over MCP once validated; never *compétence* alone, which names what a role must know (training) |
+| Webhook | **Webhook** | rappel HTTP, abonnement aux événements | The word stays in French, as the tools that receive one say it. One event sent is a *livraison* (delivery) |
 
 ## Acronyms
 

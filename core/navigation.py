@@ -182,6 +182,8 @@ MENU: tuple[NavSection, ...] = (
         NavItem("Agent skills", "mcp_skills:skill-list", perm="system.mcp_skill.read",
                 aliases=("mcp_skills:skill-detail",)),
         NavItem("Calendar subscriptions", "accounts:calendar-subscription-list", perm="system.users.read"),
+        NavItem("Webhooks", "webhooks:webhook-list", perm="system.webhooks.read",
+                aliases=("webhooks:webhook-detail",)),
         NavItem("Trust Center", "trust_center_manage:settings", perm="trust_center.settings.read",
                 aliases=("trust_center_manage:hub",), prefixes=("/trust-center/manage/",)),
         NavItem("Document requests", "trust_center_manage:request-list", in_menu=False),

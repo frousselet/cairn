@@ -495,14 +495,7 @@ Identical to Module 1 (§10.3). French and English support at minimum.
 
 ### 10.7 Webhooks
 
-Identical to Module 1 (§10.5). Specific events:
-
-- `assets.essential_asset.created`, `updated`, `deleted`
-- `assets.essential_asset.dic_evaluated`
-- `assets.support_asset.created`, `updated`, `deleted`, `decommissioned`
-- `assets.dependency.created`, `deleted`
-- `assets.group.members_changed`
-- `assets.import.completed`
+As every module : [Webhooks](../governance/webhooks.md). Each record of the module emits `assets.<entity>.created`, `updated`, `deleted` and `transitioned` (`assets.essential_asset.updated`). The specific events first listed here are carried by them : a security needs evaluation is an `updated` of the essential asset, a decommissioning a `transitioned` of the support asset, a member added to a group an `updated` of the group; an import emits the events of the records it creates.
 
 ---
 
@@ -531,7 +524,7 @@ Identical to Module 1 (§10.5). Specific events:
 - [ ] The error codes and response structures conform to the specifications
 - [ ] Pagination, sorting and filtering work on all list endpoints
 - [ ] The graph endpoint returns data in the specified format
-- [ ] Webhooks are triggered for every mutation event
+- [x] Webhooks are triggered for every mutation event ([Webhooks](../governance/webhooks.md))
 
 ### 11.3 Security
 

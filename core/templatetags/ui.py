@@ -370,6 +370,12 @@ BADGE_REGISTRY: dict[str, dict[str, tuple[str, str, object]]] = {
         "excused": ("secondary", "person-dash", None),
         "expired": ("danger", "x-circle", None),
     },
+    # Webhooks : one delivery of an event (labels from the choices).
+    "webhook_delivery": {
+        "pending": ("warning", "hourglass-split", None),
+        "delivered": ("success", "check-circle", None),
+        "failed": ("danger", "x-octagon", None),
+    },
     # Training : the derived status of a competency for a person (RG-TRN-14).
     "competency_status": {
         "up_to_date": ("success", "check-circle", _("Up to date")),

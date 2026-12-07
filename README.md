@@ -62,7 +62,10 @@ publishes skills : procedures Cairn ships, and the agent skills your
 organization writes and validates, which can replace them. It takes files
 (evidence, signed contracts and certificates), shows a risk heat map and a
 compliance summary as interactive apps in hosts that support them, and can let
-your identity provider sign people in (Enterprise Managed Auth).
+your identity provider sign people in (Enterprise Managed Auth). Signed
+webhooks push every creation, change, deletion and lifecycle move to the tools
+you name, within what their owner may read; they are off until the operator
+turns them on.
 
 **Built for the audit.** Full change history on every record, versioning,
 scope-based tenancy, role-based permissions, passkey login and a password

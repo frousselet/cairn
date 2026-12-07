@@ -124,6 +124,7 @@ INSTALLED_APPS = [
     "mcp",
     "assistant",
     "trust_center",
+    "webhooks",
 ]
 
 MIDDLEWARE = [
@@ -384,6 +385,24 @@ MAP_TILE_ATTRIBUTION = os.environ.get(
     "MAP_TILE_ATTRIBUTION",
     '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
 )
+
+# Webhooks (webhooks/) : the server POSTs a signed event to the addresses a
+# user subscribed, on every creation, update, deletion and lifecycle
+# transition of a record they may read. Off by default : with it off no
+# event is written and nothing leaves the instance, whatever is subscribed.
+# Every address is checked before each attempt : HTTPS only, and only public
+# addresses, unless the two settings below say otherwise (a receiver on the
+# private network of the instance, a test receiver without TLS).
+WEBHOOKS_ENABLED = os.environ.get("WEBHOOKS_ENABLED", "False").lower() in ("true", "1", "yes")
+WEBHOOKS_ALLOW_HTTP = os.environ.get("WEBHOOKS_ALLOW_HTTP", "False").lower() in ("true", "1", "yes")
+WEBHOOKS_ALLOW_PRIVATE_NETWORKS = os.environ.get(
+    "WEBHOOKS_ALLOW_PRIVATE_NETWORKS", "False"
+).lower() in ("true", "1", "yes")
+# Seconds an attempt waits for the receiver, seconds between two passes of the
+# worker, and days a delivered or failed delivery is kept.
+WEBHOOKS_TIMEOUT_SECONDS = int(os.environ.get("WEBHOOKS_TIMEOUT_SECONDS", "10"))
+WEBHOOKS_POLL_SECONDS = int(os.environ.get("WEBHOOKS_POLL_SECONDS", "5"))
+WEBHOOKS_RETENTION_DAYS = int(os.environ.get("WEBHOOKS_RETENTION_DAYS", "30"))
 
 # Content Security Policy (core/csp.py) : `enforce` (the default) makes the
 # browser refuse what the policy does not allow, `report` only logs it in the

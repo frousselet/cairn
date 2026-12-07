@@ -977,6 +977,7 @@ def register_all_tools(server):
     _register_trust_center_tools(server)
     _register_assistant_tools(server)
     _register_skill_tools(server)
+    _register_webhook_tools(server)
     _register_file_tools(server)
     _register_app_tools(server)
 
@@ -1262,6 +1263,219 @@ def _register_skill_tools(server):
     )
 
 
+# ── Webhooks ──────────────────────────────────────────────
+
+def _register_webhook_tools(server):
+    """Register the tools that manage the caller's webhooks (``webhooks/``).
+
+    A webhook acts as its owner : a tool reaches the caller's own webhooks, a
+    superuser's every one, and creates one for the caller only. The secret is
+    answered on creation and on rotation, never read back.
+    """
+    from webhooks import delivery as webhook_delivery
+    from webhooks.api.serializers import WebhookCreatedSerializer, WebhookDeliverySerializer, WebhookSerializer
+    from webhooks.constants import DeliveryState
+    from webhooks.events import event_types
+    from webhooks.models import Webhook, WebhookDelivery
+
+    def _own(user):
+        webhooks = _reach(user, Webhook).select_related("owner")
+        return webhooks if user.is_superuser else webhooks.filter(owner=user)
+
+    def _own_pk(user, model, pk):
+        return _own(user).get(pk=pk)
+
+    def _one(user, arguments):
+        pk = arguments.get("id")
+        if not pk:
+            raise InvalidParamsError("id is required.")
+        try:
+            return _own(user).get(pk=pk)
+        except (Webhook.DoesNotExist, ValidationError, ValueError):
+            return None
+
+    def _limits(arguments):
+        try:
+            limit = max(1, min(int(arguments.get("limit") or 25), 100))
+            offset = max(0, int(arguments.get("offset") or 0))
+        except (TypeError, ValueError) as exc:
+            raise InvalidParamsError("limit and offset are integers.") from exc
+        return limit, offset
+
+    def _errors(serializer):
+        return _error("; ".join(
+            f"{field}: {' '.join(str(message) for message in messages)}"
+            for field, messages in serializer.errors.items()
+        ))
+
+    @require_perm("system.webhooks.read")
+    def list_webhooks(user, arguments):
+        webhooks = _own(user)
+        search = (arguments.get("search") or "").strip()
+        if search:
+            webhooks = webhooks.filter(Q(name__icontains=search) | Q(url__icontains=search))
+        limit, offset = _limits(arguments)
+        return {
+            "total": webhooks.count(),
+            "items": WebhookSerializer(webhooks.order_by("name")[offset:offset + limit], many=True).data,
+        }
+
+    @require_perm("system.webhooks.read")
+    def get_webhook(user, arguments):
+        webhook = _one(user, arguments)
+        if webhook is None:
+            return _error("Webhook not found.")
+        return WebhookSerializer(webhook).data
+
+    @require_perm("system.webhooks.create")
+    def create_webhook(user, arguments):
+        serializer = WebhookSerializer(data={
+            key: arguments[key] for key in ("name", "url", "modules", "actions", "is_active") if key in arguments
+        })
+        if not serializer.is_valid():
+            return _errors(serializer)
+        webhook = serializer.save(owner=user)
+        data = WebhookCreatedSerializer(webhook).data
+        data["secret"] = webhook.secret
+        return data
+
+    @require_perm("system.webhooks.update")
+    def update_webhook(user, arguments):
+        webhook = _one(user, arguments)
+        if webhook is None:
+            return _error("Webhook not found.")
+        serializer = WebhookSerializer(webhook, partial=True, data={
+            key: arguments[key] for key in ("name", "url", "modules", "actions", "is_active") if key in arguments
+        })
+        if not serializer.is_valid():
+            return _errors(serializer)
+        return WebhookSerializer(serializer.save()).data
+
+    @require_perm("system.webhooks.delete")
+    @asks(confirm_deletion(Webhook, _own_pk))
+    def delete_webhook(user, arguments):
+        webhook = _one(user, arguments)
+        if webhook is None:
+            return _error("Webhook not found.")
+        webhook.delete()
+        return {"deleted": True}
+
+    @require_perm("system.webhooks.update")
+    def rotate_webhook_secret(user, arguments):
+        webhook = _one(user, arguments)
+        if webhook is None:
+            return _error("Webhook not found.")
+        return {"id": str(webhook.pk), "secret": webhook.rotate_secret()}
+
+    @require_perm("system.webhooks.update")
+    def test_webhook(user, arguments):
+        webhook = _one(user, arguments)
+        if webhook is None:
+            return _error("Webhook not found.")
+        try:
+            row = webhook_delivery.send_test_event(webhook, user)
+        except webhook_delivery.WebhooksDisabled:
+            return _error("Webhooks are turned off on this instance (WEBHOOKS_ENABLED) : nothing is sent.")
+        return WebhookDeliverySerializer(row).data
+
+    @require_perm("system.webhooks.read")
+    def list_webhook_deliveries(user, arguments):
+        pk = arguments.get("webhook_id")
+        if not pk:
+            raise InvalidParamsError("webhook_id is required.")
+        try:
+            webhook = _own(user).get(pk=pk)
+        except (Webhook.DoesNotExist, ValidationError, ValueError):
+            return _error("Webhook not found.")
+        rows = _reach(user, WebhookDelivery).filter(webhook=webhook).exclude(state=DeliveryState.QUEUED)
+        state = arguments.get("state")
+        if state:
+            rows = rows.filter(state=state)
+        limit, offset = _limits(arguments)
+        return {
+            "total": rows.count(),
+            "items": WebhookDeliverySerializer(rows.order_by("-created_at")[offset:offset + limit], many=True).data,
+        }
+
+    @require_perm("system.webhooks.read")
+    def list_webhook_events(user, arguments):
+        return {"items": event_types()}
+
+    writable = {
+        "name": {"type": "string", "description": "Name of the receiver, e.g. SIEM of the security team"},
+        "url": {"type": "string", "description": (
+            "Address the events are POSTed to : https, reachable on the internet, without credentials "
+            "(unless the operator allows http or private networks)"
+        )},
+        "modules": {"type": "array", "items": {"type": "string"}, "description": (
+            "Modules whose events are sent (context, assets, risks, compliance, incidents, documents, training, "
+            "controls, continuity, reports, trust_center); empty for every module"
+        )},
+        "actions": {"type": "array", "items": {"type": "string", "enum": ["created", "updated", "deleted", "transitioned"]},
+                    "description": "Events sent : created, updated, deleted, transitioned (lifecycle step change)"},
+        "is_active": {"type": "boolean", "description": "Turned off, the webhook receives nothing (default true)"},
+    }
+    server.register_tool(
+        "list_webhooks",
+        "List the caller's webhooks (every webhook for a superuser) : name, address, modules, events, active. "
+        "The secret is never listed, only its last four characters.",
+        _list_schema(),
+        list_webhooks,
+    )
+    server.register_tool("get_webhook", "Read one of the caller's webhooks by id.", _id_schema(), get_webhook)
+    server.register_tool(
+        "create_webhook",
+        "Create a webhook for the caller : Cairn POSTs a signed event to its address on every creation, update, "
+        "deletion or lifecycle transition of a record the caller may read, in the chosen modules. Answers the "
+        "secret once : the receiver checks the Cairn-Signature header (t=<timestamp>,v1=<HMAC-SHA256 of "
+        "'<timestamp>.<body>'>) with it. Nothing is sent while the operator has not turned webhooks on.",
+        _obj_schema(writable, ["name", "url", "actions"]),
+        create_webhook,
+    )
+    server.register_tool(
+        "update_webhook",
+        "Change one of the caller's webhooks : its name, address, modules, events, or turn it off (its pending "
+        "deliveries are then cancelled).",
+        _obj_schema({"id": {"type": "string", "description": "UUID of the webhook"}, **writable}, ["id"]),
+        update_webhook,
+    )
+    server.register_tool(
+        "delete_webhook", "Delete one of the caller's webhooks and its deliveries.", _id_schema(), delete_webhook,
+    )
+    server.register_tool(
+        "rotate_webhook_secret",
+        "Give one of the caller's webhooks a new secret and answer it, this once. The previous secret no longer "
+        "signs anything : the receiver must be given the new one.",
+        _id_schema(),
+        rotate_webhook_secret,
+    )
+    server.register_tool(
+        "test_webhook",
+        "Send the ping event to one of the caller's webhooks now, once, and answer how the attempt went "
+        "(status, response code, error).",
+        _id_schema(),
+        test_webhook,
+    )
+    server.register_tool(
+        "list_webhook_deliveries",
+        "List the deliveries of one of the caller's webhooks, newest first : event, payload, status (pending, "
+        "delivered, failed), attempts, last response code and error.",
+        _obj_schema({
+            "webhook_id": {"type": "string", "description": "UUID of the webhook"},
+            "state": {"type": "string", "enum": ["pending", "delivered", "failed"], "description": "Only this status"},
+            "limit": {"type": "integer", "description": "Max items to return (default 25, max 100)"},
+            "offset": {"type": "integer", "description": "Offset for pagination"},
+        }, ["webhook_id"]),
+        list_webhook_deliveries,
+    )
+    server.register_tool(
+        "list_webhook_events",
+        "List every event a webhook may receive, named <module>.<entity>.<action> (e.g. context.issue.updated).",
+        {"type": "object", "properties": {}},
+        list_webhook_events,
+    )
+
+
 # ── Assistant Tool ────────────────────────────────────────
 
 def _register_assistant_tools(server):
@@ -1427,6 +1641,7 @@ Call `help` with a topic for detailed field-level documentation:
 | Accounts | system.* | Users, groups, permissions, access logs, company settings |
 | Reports | compliance.report.* | SOA and audit report generation |
 | Agent skills | system.mcp_skill.* | The organization's procedures for agents : list_mcp_skills, create_mcp_skill, transition_mcp_skill. Validated, they are served by skills/list; one named like a shipped skill replaces it |
+| Webhooks | system.webhooks.* | The caller's webhooks, which send a signed event to another tool on every change of a record the caller may read : create_webhook (answers the secret once), list_webhook_deliveries, test_webhook, rotate_webhook_secret, list_webhook_events |
 
 ## Tool Naming Convention
 

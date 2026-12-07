@@ -6,7 +6,7 @@
 
 The complete route table under `/api/v1/`. Authentication, pagination, filtering and the error contract are documented in [../rest-api.md](../rest-api.md); the field-level contract of each resource is in its [specification](../../specs/README.md).
 
-**529 routes** are published across **31 groups**. Every route also answers at a `.<format>` suffix (`.json`, `.api`), which is omitted here.
+**535 routes** are published across **32 groups**. Every route also answers at a `.<format>` suffix (`.json`, `.api`), which is omitted here.
 
 ## Groups
 
@@ -43,6 +43,7 @@ The complete route table under `/api/v1/`. Authentication, pagination, filtering
 | [`trust-center`](#trust-center) | 14 |
 | [`update-check`](#update-check) | 1 |
 | [`users`](#users) | 5 |
+| [`webhooks`](#webhooks) | 6 |
 
 ## access-logs
 
@@ -727,3 +728,14 @@ The complete route table under `/api/v1/`. Authentication, pagination, filtering
 | `/api/v1/users/<pk>/groups/` | GET | `accounts.api.views.UserViewSet` | `user-groups` |
 | `/api/v1/users/<pk>/permissions/` | GET | `accounts.api.views.UserViewSet` | `user-permissions` |
 | `/api/v1/users/invite/` | POST | `accounts.api.views.UserViewSet` | `user-invite` |
+
+## webhooks
+
+| Path | Methods | View | URL name |
+| --- | --- | --- | --- |
+| `/api/v1/webhooks/` | GET, POST | `webhooks.api.views.WebhookViewSet` | `webhook-list` |
+| `/api/v1/webhooks/<pk>/` | DELETE, GET, PATCH, PUT | `webhooks.api.views.WebhookViewSet` | `webhook-detail` |
+| `/api/v1/webhooks/<pk>/deliveries/` | GET | `webhooks.api.views.WebhookViewSet` | `webhook-deliveries` |
+| `/api/v1/webhooks/<pk>/rotate-secret/` | POST | `webhooks.api.views.WebhookViewSet` | `webhook-rotate-secret` |
+| `/api/v1/webhooks/<pk>/test/` | POST | `webhooks.api.views.WebhookViewSet` | `webhook-test` |
+| `/api/v1/webhooks/events/` | GET | `webhooks.api.views.WebhookViewSet` | `webhook-events` |

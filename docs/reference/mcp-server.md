@@ -311,7 +311,7 @@ discovers it by failing.
 | [Documents](generated/mcp-tools-documents.md) | Policies and procedures, versions in force, review cycle, acknowledgement campaigns, personal acknowledgements |
 | [Reports](generated/mcp-tools-reports.md) | Report generation and the management review |
 | [Trust Center](generated/mcp-tools-trust-center.md) | Certifications, subprocessors, measures, documents, requests |
-| [System](generated/mcp-tools-system.md) | Users, groups, permissions, company settings |
+| [System](generated/mcp-tools-system.md) | Users, groups, permissions, company settings, agent skills, webhooks |
 | [General](generated/mcp-tools-general.md) | Saved filters, help, the assistant |
 
 A live server answers the same question authoritatively through `tools/list`.

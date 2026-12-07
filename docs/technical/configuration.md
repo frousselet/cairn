@@ -251,6 +251,39 @@ A third call is off by default : once `MCP_EMA_ISSUER` names an identity
 provider, the server fetches its signing keys when one of its assertions
 arrives (see [Enterprise Managed Auth](#enterprise-managed-auth)).
 
+A fourth is off by default too : the [webhooks](#webhooks), which send the
+events of the records to the addresses your users subscribe.
+
+## Webhooks
+
+```bash
+WEBHOOKS_ENABLED=False                  # True : the events are written and sent
+WEBHOOKS_ALLOW_HTTP=False               # True : an http:// address is accepted
+WEBHOOKS_ALLOW_PRIVATE_NETWORKS=False   # True : a private or local address is accepted
+WEBHOOKS_TIMEOUT_SECONDS=10             # how long an attempt waits for the receiver
+WEBHOOKS_POLL_SECONDS=5                 # seconds between two passes of the worker
+WEBHOOKS_RETENTION_DAYS=30              # days a delivered or failed delivery is kept
+```
+
+A webhook POSTs a signed event to an address on every creation, update,
+deletion and lifecycle transition of a record its owner may read
+([specification](../specs/governance/webhooks.md)). **Off by default** : with
+`WEBHOOKS_ENABLED` off no event is written and **nothing leaves the
+instance**, whatever is subscribed. Turned on, the server itself calls the
+addresses, with the reference, the name of the record and the name of the
+person who changed it : the receiver reads the rest through the REST API.
+
+Each server process runs the worker in a thread; `python manage.py
+deliver_webhooks` runs one pass from a command. Every address is checked before
+each attempt : HTTPS, and public addresses only. Allow `http://` or a private
+network only for a receiver you run yourself on the network of the instance.
+The calls go out directly, without the proxy of the environment.
+
+The secrets are stored encrypted under a key derived from `SECRET_KEY`. Rotate
+`SECRET_KEY` with `SECRET_KEY_FALLBACKS` holding the previous key, and the
+webhooks keep signing; a database restored on an instance with another key
+fails its deliveries until each secret is replaced.
+
 ## Enterprise Managed Auth
 
 ```bash

@@ -374,6 +374,11 @@ TERMS = (
         _("A procedure of your organization written for the AI assistants connected to Cairn : they read it once it is validated."),
         pgettext_lazy("glossary : other names", "skill, playbook"), "mcp_skills:skill-list",
     ),
+    Term(
+        "webhook", _("Webhook"),
+        _("An address of another tool to which Cairn sends each event as it happens : a record created, changed, deleted or moved to another step, signed with a secret."),
+        pgettext_lazy("glossary : other names", "HTTP callback, event subscription"), "webhooks:webhook-list",
+    ),
 )
 
 

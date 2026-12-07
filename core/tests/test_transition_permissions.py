@@ -45,11 +45,8 @@ pytestmark = pytest.mark.django_db
 #: and reported to the maintainer : only a superuser can move them until their
 #: model names its permission feature (or the feature gains the action).
 LOCKED_FOR_NOW = {
-    "context.SwotAnalysis": "its feature is context.swot",
-    "assets.AssetGroup": "its feature is assets.group",
     "compliance.Finding": "compliance.finding has no approve action for the default lifecycle's validation",
-    "risks.RiskCriteria": "its feature is risks.criteria",
-    "risks.ISO27005Risk": "its feature is risks.iso27005",
+    "risks.RiskCriteria": "risks.criteria has no approve action for the default lifecycle's validation",
 }
 
 
@@ -585,3 +582,31 @@ class TestACommitmentAsksForApproval:
 
         assert 'value="in_force"' not in drafter_page
         assert 'value="in_force"' in approver_page
+
+
+# A domain record whose permissions live outside the registry of the modules, and why.
+NAMESPACES_OUTSIDE_THE_REGISTRY = {
+    "mcp.McpSkill": "an agent skill answers to system.mcp_skill.*, its own namespace",
+}
+
+
+def test_every_domain_record_answers_to_a_permission_that_exists():
+    """``workflow_perm_namespace`` names a feature of the permission registry.
+
+    The transitions, the history panel and the webhooks build their codename
+    from it (``<namespace>.read``, ``<namespace>.update``). A SWOT analysis, an
+    asset group, risk criteria and an ISO 27005 analysis answered to their
+    model name (``context.swotanalysis``), which no group can hold : their
+    history and their lifecycle moves were refused to everyone but a superuser.
+    """
+    from accounts.constants import get_all_permissions
+
+    codenames = {codename for codename, *_rest in get_all_permissions()}
+    wrong = []
+    for model in apps.get_models():
+        if not issubclass(model, BaseModel) or model._meta.label in NAMESPACES_OUTSIDE_THE_REGISTRY:
+            continue
+        namespace = model().workflow_perm_namespace
+        if f"{namespace}.read" not in codenames:
+            wrong.append(f"{model._meta.label} : {namespace}")
+    assert wrong == []

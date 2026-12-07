@@ -26,6 +26,7 @@ def _settings(names, **environment):
         "DEBUG", "SESSION_COOKIE_SECURE", "CSRF_COOKIE_SECURE", "SESSION_COOKIE_AGE",
         "MAP_TILE_URL", "MAP_GEOCODER_URL", "OAUTH_ACCESS_TOKEN_LIFETIME_DAYS", "DJANGO_SETTINGS_MODULE",
         "MCP_EMA_ISSUER", "MCP_EMA_ACCESS_TOKEN_LIFETIME_HOURS",
+        "WEBHOOKS_ENABLED", "WEBHOOKS_ALLOW_HTTP", "WEBHOOKS_ALLOW_PRIVATE_NETWORKS",
     )}
     env.update({"SECRET_KEY": "a-key-for-this-test-only-never-used-anywhere-else", **environment})
     code = "import core.settings as s; print(repr([getattr(s, n) for n in %r]))" % (list(names),)
@@ -54,6 +55,13 @@ class TestDefaults:
         """Map tiles and geocoding are fetched by the reader's browser from a
         third party : off until the operator names one."""
         assert _settings(["MAP_TILE_URL", "MAP_GEOCODER_URL"]) == ["", ""]
+
+    def test_no_event_leaves_the_server_until_webhooks_are_turned_on(self):
+        """A webhook makes the server call an address a user typed : off, and
+        limited to HTTPS and public addresses, until the operator says otherwise."""
+        assert _settings(["WEBHOOKS_ENABLED", "WEBHOOKS_ALLOW_HTTP", "WEBHOOKS_ALLOW_PRIVATE_NETWORKS"]) == [
+            False, False, False,
+        ]
 
     def test_access_tokens_end(self):
         assert _settings(["OAUTH_ACCESS_TOKEN_LIFETIME_DAYS"]) == [90]

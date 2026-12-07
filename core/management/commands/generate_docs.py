@@ -33,6 +33,7 @@ from django.urls import URLPattern, URLResolver, get_resolver
 PROJECT_APPS = (
     "accounts", "assets", "assistant", "compliance", "context", "continuity", "controls", "core",
     "documents", "helpers", "incidents", "mcp", "reports", "risks", "training", "trust_center",
+    "webhooks",
 )
 
 OUTPUT_SUBDIR = Path("docs") / "reference" / "generated"

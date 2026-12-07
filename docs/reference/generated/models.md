@@ -8,7 +8,7 @@ Every persisted model in the project, with the platform-wide behaviours it inher
 
 The field-by-field contract of each entity lives in its [specification](../../specs/README.md); this page is the inventory.
 
-**139 models** are registered.
+**141 models** are registered.
 
 ## Inventory
 
@@ -153,3 +153,5 @@ The field-by-field contract of each entity lives in its [specification](../../sp
 | trust_center | `TrustCenterMeasure` | `trust_center_trustcentermeasure` | `TCME` | `trust_center_publication` | - | yes | 12 |
 | trust_center | `TrustCenterSettings` | `trust_center_trustcentersettings` | - | - | - | - | 10 |
 | trust_center | `TrustCenterSubprocessor` | `trust_center_trustcentersubprocessor` | `TCSP` | `trust_center_publication` | - | yes | 13 |
+| webhooks | `WebhookDelivery` | `webhooks_webhookdelivery` | - | - | - | - | 15 |
+| webhooks | `Webhook` | `webhooks_webhook` | - | - | - | yes | 11 |

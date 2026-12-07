@@ -15,6 +15,7 @@ Cairn exposes a full REST API under `/api/v1/`, built with Django REST Framework
 | Documents | `/api/v1/documents/` |
 | Reports | `/api/v1/reports/` |
 | Assistant | `/api/v1/assistant/` |
+| Webhooks | `/api/v1/webhooks/` ([specification](../specs/governance/webhooks.md)) |
 | MCP & OAuth | `/api/v1/mcp`, `/api/v1/oauth/` |
 
 The complete route table is [generated from the URL resolver](generated/rest-endpoints.md). The detailed per-entity contracts (fields, validation, business rules) are documented in each module's specification: see [docs/specs/](../specs/README.md). To add an endpoint, see [sdk/rest-endpoint.md](../sdk/rest-endpoint.md).
