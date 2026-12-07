@@ -41,6 +41,8 @@ class AccessEventType(models.TextChoices):
     IMPERSONATION_STOP = "impersonation_stop", _("Impersonation stopped")
     USER_INVITED = "user_invited", _("User invited")
     ACCOUNT_ACTIVATED = "account_activated", _("Account activated")
+    SSO_LOGIN_FAILED = "sso_login_failed", _("Single sign-on refused")
+    SSO_ACCOUNT_CREATED = "sso_account_created", _("Account created at single sign-on")
 
 
 class FailureReason(models.TextChoices):

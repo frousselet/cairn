@@ -8,6 +8,10 @@ from context.models import Scope
 
 
 class PermissionSerializer(serializers.ModelSerializer):
+    # The registry declares actions of its own (assess, cancel, close...) beside
+    # the CRUD ones the model lists as choices : the action is any word.
+    action = serializers.CharField(read_only=True)
+
     class Meta:
         model = Permission
         fields = ("id", "codename", "name", "module", "feature", "action", "is_system")
@@ -22,11 +26,11 @@ class UserListSerializer(serializers.ModelSerializer):
         model = User
         fields = (
             "id", "user_type", "email", "first_name", "last_name", "display_name",
-            "job_title", "department", "is_active", "last_login", "groups",
+            "job_title", "department", "is_active", "last_login", "groups", "identity_provider",
         )
-        read_only_fields = ("id", "display_name", "last_login")
+        read_only_fields = ("id", "display_name", "last_login", "identity_provider")
 
-    def get_groups(self, obj):
+    def get_groups(self, obj) -> list[str]:
         return list(obj.custom_groups.values_list("name", flat=True))
 
 
@@ -41,14 +45,18 @@ class UserDetailSerializer(serializers.ModelSerializer):
             "id", "user_type", "email", "first_name", "last_name", "display_name",
             "job_title", "department", "phone", "language", "timezone", "theme_preference",
             "is_active", "is_staff", "last_login", "created_at", "updated_at",
-            "groups", "permissions",
+            "groups", "permissions", "identity_provider", "external_id",
         )
-        read_only_fields = ("id", "display_name", "last_login", "created_at", "updated_at", "permissions")
+        # The identity is set by the first single sign-on, never by hand.
+        read_only_fields = (
+            "id", "display_name", "last_login", "created_at", "updated_at", "permissions",
+            "identity_provider", "external_id",
+        )
 
-    def get_groups(self, obj):
+    def get_groups(self, obj) -> list[dict]:
         return [{"id": str(g.id), "name": g.name} for g in obj.custom_groups.all()]
 
-    def get_permissions(self, obj):
+    def get_permissions(self, obj) -> list[str]:
         return sorted(
             Permission.objects.filter(groups__users=obj).values_list("codename", flat=True).distinct()
         )
@@ -115,18 +123,31 @@ class GroupSerializer(serializers.ModelSerializer):
         required=False,
         queryset=Scope.objects.all(),
     )
+    identity_provider_groups = serializers.ListField(
+        child=serializers.CharField(max_length=255), required=False,
+        help_text="The values of the groups claim that make a person a member at each single sign-on. "
+                  "Empty : the members are managed by hand.",
+    )
     user_count = serializers.SerializerMethodField()
 
     class Meta:
         model = Group
         fields = (
             "id", "name", "description", "is_system", "permissions",
-            "allowed_scopes", "user_count", "created_at", "updated_at",
+            "allowed_scopes", "identity_provider_groups", "user_count", "created_at", "updated_at",
         )
         read_only_fields = ("id", "is_system", "created_at", "updated_at")
 
-    def get_user_count(self, obj):
+    def get_user_count(self, obj) -> int:
         return obj.users.count()
+
+    def validate_identity_provider_groups(self, values):
+        kept = []
+        for value in values:
+            value = value.strip()
+            if value and value not in kept:
+                kept.append(value)
+        return kept
 
 
 class AccessLogSerializer(serializers.ModelSerializer):
@@ -173,17 +194,17 @@ class MeSerializer(serializers.ModelSerializer):
             "can_override_import_dates", "can_create_users",
         )
 
-    def get_permissions(self, obj):
+    def get_permissions(self, obj) -> list[str]:
         return sorted(
             Permission.objects.filter(groups__users=obj).values_list("codename", flat=True).distinct()
         )
 
-    def get_can_override_import_dates(self, obj):
+    def get_can_override_import_dates(self, obj) -> bool:
         # Whether this account may preserve created_at / updated_at on import
         # (silently ignored otherwise). Superusers always may.
         return bool(obj.is_superuser or obj.has_perm("system.data_import.override_dates"))
 
-    def get_can_create_users(self, obj):
+    def get_can_create_users(self, obj) -> bool:
         return bool(obj.is_superuser or obj.has_perm("system.users.create"))
 
 
@@ -198,7 +219,7 @@ class NotificationSerializer(serializers.ModelSerializer):
         )
         read_only_fields = fields
 
-    def get_actor_name(self, obj):
+    def get_actor_name(self, obj) -> str:
         return obj.actor.display_name if obj.actor else ""
 
 

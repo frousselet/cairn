@@ -6,7 +6,7 @@
 
 The complete route table under `/api/v1/`. Authentication, pagination, filtering and the error contract are documented in [../rest-api.md](../rest-api.md); the field-level contract of each resource is in its [specification](../../specs/README.md).
 
-**529 routes** are published across **29 groups**. Every route also answers at a `.<format>` suffix (`.json`, `.api`), which is omitted here.
+**536 routes** are published across **33 groups**. Every route also answers at a `.<format>` suffix (`.json`, `.api`), which is omitted here.
 
 ## Groups
 
@@ -14,7 +14,7 @@ The complete route table under `/api/v1/`. Authentication, pagination, filtering
 | --- | --- |
 | [`access-logs`](#access-logs) | 2 |
 | [`accessibility`](#accessibility) | 1 |
-| [`assets`](#assets) | 68 |
+| [`assets`](#assets) | 66 |
 | [`assistant`](#assistant) | 7 |
 | [`auth`](#auth) | 4 |
 | [`company-settings`](#company-settings) | 1 |
@@ -25,6 +25,7 @@ The complete route table under `/api/v1/`. Authentication, pagination, filtering
 | [`dashboard`](#dashboard) | 1 |
 | [`dashboard-layout`](#dashboard-layout) | 1 |
 | [`dependencies`](#dependencies) | 1 |
+| [`docs`](#docs) | 1 |
 | [`documents`](#documents) | 24 |
 | [`glossary`](#glossary) | 1 |
 | [`groups`](#groups) | 4 |
@@ -37,10 +38,13 @@ The complete route table under `/api/v1/`. Authentication, pagination, filtering
 | [`risks`](#risks) | 115 |
 | [`root`](#root) | 2 |
 | [`saved-filters`](#saved-filters) | 2 |
+| [`schema`](#schema) | 1 |
+| [`sso`](#sso) | 1 |
 | [`training`](#training) | 26 |
 | [`trust-center`](#trust-center) | 14 |
 | [`update-check`](#update-check) | 1 |
 | [`users`](#users) | 5 |
+| [`webhooks`](#webhooks) | 6 |
 
 ## access-logs
 
@@ -73,7 +77,6 @@ The complete route table under `/api/v1/`. Authentication, pagination, filtering
 | `/api/v1/assets/dependencies/` | GET, POST | `assets.api.views.AssetDependencyViewSet` | `assetdependency-list` |
 | `/api/v1/assets/dependencies/<pk>/` | DELETE, GET, PATCH, PUT | `assets.api.views.AssetDependencyViewSet` | `assetdependency-detail` |
 | `/api/v1/assets/dependencies/<pk>/history/` | GET | `assets.api.views.AssetDependencyViewSet` | `assetdependency-history` |
-| `/api/v1/assets/dependencies/<pk>/transition/` | GET, POST | `assets.api.views.AssetDependencyViewSet` | `assetdependency-transition` |
 | `/api/v1/assets/dependencies/batch/` | POST | `assets.api.views.AssetDependencyViewSet` | `assetdependency-batch-create` |
 | `/api/v1/assets/dependencies/detect-spof/` | GET, POST | `assets.api.views.AssetDependencyViewSet` | `assetdependency-detect-spof` |
 | `/api/v1/assets/dependencies/graph/` | GET | `assets.api.views.AssetDependencyViewSet` | `assetdependency-graph` |
@@ -98,7 +101,6 @@ The complete route table under `/api/v1/`. Authentication, pagination, filtering
 | `/api/v1/assets/supplier-dependencies/` | GET, POST | `assets.api.views.SupplierDependencyViewSet` | `supplierdependency-list` |
 | `/api/v1/assets/supplier-dependencies/<pk>/` | DELETE, GET, PATCH, PUT | `assets.api.views.SupplierDependencyViewSet` | `supplierdependency-detail` |
 | `/api/v1/assets/supplier-dependencies/<pk>/history/` | GET | `assets.api.views.SupplierDependencyViewSet` | `supplierdependency-history` |
-| `/api/v1/assets/supplier-dependencies/<pk>/transition/` | GET, POST | `assets.api.views.SupplierDependencyViewSet` | `supplierdependency-transition` |
 | `/api/v1/assets/supplier-dependencies/batch/` | POST | `assets.api.views.SupplierDependencyViewSet` | `supplierdependency-batch-create` |
 | `/api/v1/assets/supplier-subprocessors/` | GET, POST | `assets.api.views.SupplierSubprocessorViewSet` | `suppliersubprocessor-list` |
 | `/api/v1/assets/supplier-subprocessors/<pk>/` | DELETE, GET, PATCH, PUT | `assets.api.views.SupplierSubprocessorViewSet` | `suppliersubprocessor-detail` |
@@ -338,6 +340,12 @@ The complete route table under `/api/v1/`. Authentication, pagination, filtering
 | Path | Methods | View | URL name |
 | --- | --- | --- | --- |
 | `/api/v1/dependencies/` | GET, OPTIONS | `accounts.api.views.DependenciesAPIView` | `api-dependencies` |
+
+## docs
+
+| Path | Methods | View | URL name |
+| --- | --- | --- | --- |
+| `/api/v1/docs/` | GET, OPTIONS | `core.openapi_views.ApiDocsView` | `api-docs` |
 
 ## documents
 
@@ -650,6 +658,18 @@ The complete route table under `/api/v1/`. Authentication, pagination, filtering
 | `/api/v1/saved-filters/` | GET, POST | `accounts.api.views.SavedFilterViewSet` | `saved-filter-list` |
 | `/api/v1/saved-filters/<pk>/` | DELETE, GET, PATCH, PUT | `accounts.api.views.SavedFilterViewSet` | `saved-filter-detail` |
 
+## schema
+
+| Path | Methods | View | URL name |
+| --- | --- | --- | --- |
+| `/api/v1/schema/` | GET, OPTIONS | `core.openapi_views.SchemaView` | `api-schema` |
+
+## sso
+
+| Path | Methods | View | URL name |
+| --- | --- | --- | --- |
+| `/api/v1/sso/` | GET, OPTIONS | `accounts.api.views.SingleSignOnAPIView` | `api-sso` |
+
 ## training
 
 | Path | Methods | View | URL name |
@@ -715,3 +735,14 @@ The complete route table under `/api/v1/`. Authentication, pagination, filtering
 | `/api/v1/users/<pk>/groups/` | GET | `accounts.api.views.UserViewSet` | `user-groups` |
 | `/api/v1/users/<pk>/permissions/` | GET | `accounts.api.views.UserViewSet` | `user-permissions` |
 | `/api/v1/users/invite/` | POST | `accounts.api.views.UserViewSet` | `user-invite` |
+
+## webhooks
+
+| Path | Methods | View | URL name |
+| --- | --- | --- | --- |
+| `/api/v1/webhooks/` | GET, POST | `webhooks.api.views.WebhookViewSet` | `webhook-list` |
+| `/api/v1/webhooks/<pk>/` | DELETE, GET, PATCH, PUT | `webhooks.api.views.WebhookViewSet` | `webhook-detail` |
+| `/api/v1/webhooks/<pk>/deliveries/` | GET | `webhooks.api.views.WebhookViewSet` | `webhook-deliveries` |
+| `/api/v1/webhooks/<pk>/rotate-secret/` | POST | `webhooks.api.views.WebhookViewSet` | `webhook-rotate-secret` |
+| `/api/v1/webhooks/<pk>/test/` | POST | `webhooks.api.views.WebhookViewSet` | `webhook-test` |
+| `/api/v1/webhooks/events/` | GET | `webhooks.api.views.WebhookViewSet` | `webhook-events` |

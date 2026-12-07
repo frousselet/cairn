@@ -30,6 +30,15 @@ class Group(models.Model):
         related_name="allowed_groups",
         verbose_name=_("Allowed scopes"),
     )
+    identity_provider_groups = models.JSONField(
+        _("Identity provider groups"),
+        default=list,
+        blank=True,
+        help_text=_(
+            "The values of the groups claim that make a person a member. At each single sign-on, "
+            "the person joins the group when one of them is in their groups, and leaves it otherwise."
+        ),
+    )
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,

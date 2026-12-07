@@ -4,7 +4,7 @@
 
 # MCP tool parameters : General
 
-Input schemas for the 24 `general` tools. The index of every module is in [mcp-tools.md](mcp-tools.md); a live server answers the same thing authoritatively through the `tools/list` JSON-RPC method.
+Input schemas for the 25 `general` tools. The index of every module is in [mcp-tools.md](mcp-tools.md); a live server answers the same thing authoritatively through the `tools/list` JSON-RPC method.
 
 ## `acknowledge_policy_version`
 
@@ -47,6 +47,17 @@ Delete one of the current user's saved list filters by id.
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
 | `id` | `string` | yes | UUID of the object |
+
+## `describe_rest_api`
+
+Describe the REST API of this instance (/api/v1/) from its OpenAPI 3 schema, the one served at /api/v1/schema/ and shown at /api/v1/docs/. Without operation_id : the list of operations (operation_id, method, path, tags, summary), narrowed by path_prefix and method, with 'count' and 'truncated'. With operation_id : that operation in full (parameters, request body, answers) and every component schema it references. A successful answer of the API is wrapped as {"status": "success", "data": ...}; a list is paginated and adds "meta". Every request acts as the person signed in, with their permissions and scopes.
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| `path_prefix` | `string` | - | Only the paths starting with this prefix, e.g. '/api/v1/risks/'. |
+| `method` | `string` | - | Only the operations of this HTTP method. |
+| `operation_id` | `string` | - | The operation to describe in full, as the list names it (e.g. 'context_scopes_list'). |
+| `limit` | `integer` | - | Most operations listed (default 200, at most 1000). |
 
 ## `get_accessibility_statement`
 

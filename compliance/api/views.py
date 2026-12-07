@@ -1,7 +1,11 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # SPDX-FileCopyrightText: 2026 François Rousselet
+import uuid
+
 from django.db.models import Prefetch
 from django.utils import timezone
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -19,6 +23,8 @@ from compliance.models import (
     RequirementMapping,
     Section,
 )
+from core.openapi import COUNTS, DATE, INTEGER, NUMBER, STRING, UUID, array, obj, ref
+from core.scoping import get_scoped_object_or_404
 from core.transition_messages import transition_error_detail
 from .filters import (
     ComplianceActionPlanFilter,
@@ -51,6 +57,13 @@ from .serializers import (
 )
 
 
+
+#: ``GET /api/v1/compliance/action-plans/kanban/`` : the plans of each status.
+ACTION_PLAN_KANBAN = obj(
+    required=[choice.value for choice in ActionPlanStatus],
+    **{choice.value: array(ref("ComplianceActionPlanList")) for choice in ActionPlanStatus},
+)
+
 class CreatedByMixin:
     """Automatically set created_by on creation."""
 
@@ -79,6 +92,15 @@ class FrameworkViewSet(
             return FrameworkListSerializer
         return FrameworkSerializer
 
+    @extend_schema(
+        parameters=[OpenApiParameter("days", OpenApiTypes.INT, description="Days covered, 2 to 366 (30 by default).")],
+        responses={200: obj(
+            required=("days", "current", "points"),
+            days=INTEGER,
+            current=NUMBER,
+            points=array(obj(required=("date", "value", "frameworks"), date=DATE, value=NUMBER, frameworks=INTEGER)),
+        )},
+    )
     @action(detail=False, methods=["get"], url_path="overall-trend")
     def overall_trend(self, request):
         """The overall compliance on each recorded day of the last ``days`` (30).
@@ -109,6 +131,16 @@ class FrameworkViewSet(
             ],
         })
 
+    @extend_schema(responses={200: obj(
+        required=("compliance_level", "sections", "by_status", "total_requirements"),
+        compliance_level=NUMBER,
+        sections=array(obj(
+            required=("id", "reference", "name", "compliance_level"),
+            id=UUID, reference=STRING, name=STRING, compliance_level=NUMBER,
+        )),
+        by_status=COUNTS,
+        total_requirements=INTEGER,
+    )})
     @action(detail=True, methods=["get"])
     def compliance_summary(self, request, pk=None):
         """Compliance summary by section and status."""
@@ -145,14 +177,19 @@ class SectionViewSet(BatchCreateMixin, ScopeFilterAPIMixin, viewsets.ModelViewSe
     search_fields = ["reference", "name"]
     ordering_fields = ["reference", "order", "name"]
 
-    @action(detail=True, methods=["get"])
+    @extend_schema(responses={200: SectionSerializer(many=True)})
+    @action(detail=True, methods=["get"], pagination_class=None)
     def children(self, request, pk=None):
         section = self.get_object()
         children = section.children.all()
         serializer = SectionSerializer(children, many=True)
         return Response(serializer.data)
 
-    @action(detail=False, methods=["get"])
+    @extend_schema(
+        parameters=[OpenApiParameter("framework_id", OpenApiTypes.UUID, required=True, description="The framework whose sections are listed.")],
+        responses={200: SectionSerializer(many=True)},
+    )
+    @action(detail=False, methods=["get"], pagination_class=None)
     def tree(self, request):
         """Full section tree for a framework."""
         framework_id = request.query_params.get("framework_id")
@@ -161,9 +198,16 @@ class SectionViewSet(BatchCreateMixin, ScopeFilterAPIMixin, viewsets.ModelViewSe
                 {"detail": "framework_id query param is required."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
-        roots = Section.objects.filter(
-            framework_id=framework_id, parent_section__isnull=True
-        ).order_by("order")
+        try:
+            framework_id = uuid.UUID(str(framework_id))
+        except ValueError:
+            return Response(
+                {"detail": "framework_id must be a UUID."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        # A framework out of the caller's scopes answers as an unknown one.
+        framework = get_scoped_object_or_404(request.user, Framework, pk=framework_id)
+        roots = framework.sections.filter(parent_section__isnull=True).order_by("order")
         serializer = SectionSerializer(roots, many=True)
         return Response(serializer.data)
 
@@ -248,6 +292,10 @@ class ComplianceAssessmentViewSet(
             return ComplianceAssessmentListSerializer
         return ComplianceAssessmentSerializer
 
+    @extend_schema(
+        request={"application/json": obj(required=("status",), status=STRING)},
+        responses={200: ComplianceAssessmentSerializer},
+    )
     @action(detail=True, methods=["post"], url_path="transition")
     def transition(self, request, pk=None):
         """Advance the assessment to the next status in the workflow."""
@@ -279,6 +327,22 @@ class ComplianceAssessmentViewSet(
                 ).update(last_assessment_date=assessment.assessment_end_date)
         return Response(ComplianceAssessmentSerializer(assessment).data)
 
+    @extend_schema(responses={200: obj(
+        required=(
+            "overall_compliance_level", "total_requirements", "compliant_count", "major_non_conformity_count",
+            "minor_non_conformity_count", "observation_count", "improvement_opportunity_count", "strength_count",
+            "not_assessed_count",
+        ),
+        overall_compliance_level=NUMBER,
+        total_requirements=INTEGER,
+        compliant_count=INTEGER,
+        major_non_conformity_count=INTEGER,
+        minor_non_conformity_count=INTEGER,
+        observation_count=INTEGER,
+        improvement_opportunity_count=INTEGER,
+        strength_count=INTEGER,
+        not_assessed_count=INTEGER,
+    )})
     @action(detail=True, methods=["get"])
     def summary(self, request, pk=None):
         """Assessment summary with KPIs."""
@@ -304,6 +368,8 @@ class AssessmentResultViewSet(ScopeFilterAPIMixin, viewsets.ModelViewSet):
     scope_parent = (ComplianceAssessment, "assessment_pk")
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):  # the OpenAPI schema (core/openapi.py)
+            return AssessmentResult.objects.none()
         return AssessmentResult.objects.filter(
             assessment_id=self.kwargs["assessment_pk"]
         ).select_related("requirement")
@@ -337,6 +403,8 @@ class FindingViewSet(ScopeFilterAPIMixin, viewsets.ModelViewSet):
     scope_parent = (ComplianceAssessment, "assessment_pk")
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):  # the OpenAPI schema (core/openapi.py)
+            return Finding.objects.none()
         return Finding.objects.filter(
             assessment_id=self.kwargs["assessment_pk"]
         ).select_related("assessor").prefetch_related("requirements")
@@ -419,6 +487,7 @@ class ComplianceActionPlanViewSet(
             return ComplianceActionPlanListSerializer
         return ComplianceActionPlanSerializer
 
+    @extend_schema(request=ActionPlanTransitionSerializer, responses={200: ComplianceActionPlanSerializer})
     @action(detail=True, methods=["post"], url_path="transition")
     def transition(self, request, pk=None):
         """Perform a status transition on an action plan."""
@@ -435,7 +504,8 @@ class ComplianceActionPlanViewSet(
             return Response({"detail": transition_error_detail(e)}, status=status.HTTP_400_BAD_REQUEST)
         return Response(ComplianceActionPlanSerializer(action_plan).data)
 
-    @action(detail=True, methods=["get"], url_path="transitions")
+    @extend_schema(responses={200: ActionPlanTransitionHistorySerializer(many=True)})
+    @action(detail=True, methods=["get"], url_path="transitions", pagination_class=None)
     def transitions(self, request, pk=None):
         """Get transition history for an action plan."""
         action_plan = self.get_object()
@@ -443,6 +513,7 @@ class ComplianceActionPlanViewSet(
         serializer = ActionPlanTransitionHistorySerializer(qs, many=True)
         return Response(serializer.data)
 
+    @extend_schema(responses={200: ACTION_PLAN_KANBAN})
     @action(detail=False, methods=["get"])
     def kanban(self, request):
         """Get action plans grouped by status for kanban view."""
@@ -453,6 +524,10 @@ class ComplianceActionPlanViewSet(
             result[status_choice.value] = ComplianceActionPlanListSerializer(plans, many=True).data
         return Response(result)
 
+    @extend_schema(responses={200: obj(
+        required=("total", "by_status", "by_priority", "overdue"),
+        total=INTEGER, by_status=COUNTS, by_priority=COUNTS, overdue=INTEGER,
+    )})
     @action(detail=False, methods=["get"])
     def dashboard(self, request):
         """Action plans dashboard KPIs."""
@@ -476,7 +551,9 @@ class ComplianceActionPlanViewSet(
             "overdue": overdue,
         })
 
-    @action(detail=True, methods=["get", "post"], url_path="comments")
+    @extend_schema(methods=["GET"], responses={200: ActionPlanCommentSerializer(many=True)})
+    @extend_schema(methods=["POST"], request=ActionPlanCommentCreateSerializer, responses={201: ActionPlanCommentSerializer})
+    @action(detail=True, methods=["get", "post"], url_path="comments", pagination_class=None)
     def comments(self, request, pk=None):
         """List or create comments on an action plan."""
         action_plan = self.get_object()

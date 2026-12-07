@@ -528,14 +528,7 @@ Identical to the previous modules. French and English support at minimum. Framew
 
 ### 10.7 Webhooks
 
-Identical to the previous modules. Specific events:
-
-- `compliance.framework.created`, `updated`, `deleted`
-- `compliance.requirement.created`, `updated`, `assessed`
-- `compliance.assessment.created`, `validated`
-- `compliance.mapping.created`, `deleted`
-- `compliance.action_plan.created`, `completed`, `overdue`
-- `compliance.import.completed`
+As every module : [Webhooks](../governance/webhooks.md). Each record of the module emits `compliance.<entity>.created`, `updated`, `deleted` and `transitioned` (`compliance.action_plan.transitioned`). The specific events first listed here are carried by them : a validation or a completion is a `transitioned`, an assessment of a requirement an `updated` of its result; an import emits the events of the records it creates. An action plan becoming overdue changes no record and emits nothing.
 
 ---
 
@@ -562,10 +555,10 @@ Identical to the previous modules. Specific events:
 ### 11.2 API
 
 - [ ] All documented endpoints are implemented and functional
-- [ ] The OpenAPI (Swagger) documentation is generated automatically
+- [x] The OpenAPI (Swagger) documentation is generated automatically (`/api/v1/schema/`, viewer at `/api/v1/docs/`)
 - [ ] Error codes and response structures conform to the specifications
 - [ ] Pagination, sorting and filtering work on all list endpoints
-- [ ] Webhooks are triggered for every mutation event
+- [x] Webhooks are triggered for every mutation event ([Webhooks](../governance/webhooks.md))
 
 ### 11.3 Security
 

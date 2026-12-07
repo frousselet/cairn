@@ -8,7 +8,7 @@ Cairn's MCP server exposes the whole platform to AI assistants and scripts over 
 
 Transport, authentication and client setup are in [../mcp-server.md](../mcp-server.md).
 
-**908 tools** are registered, across **13 modules**. Most entities carry the same surface : `list_*`, `get_*`, `create_*`, `batch_create_*`, `update_*`, `delete_*`, plus `*_transition`, `*_allowed_transitions` and `*_history` when the entity runs a lifecycle.
+**920 tools** are registered, across **13 modules**. Most entities carry the same surface : `list_*`, `get_*`, `create_*`, `batch_create_*`, `update_*`, `delete_*`, plus `*_transition`, `*_allowed_transitions` and `*_history` when the entity runs a lifecycle.
 
 ## Modules
 
@@ -20,11 +20,11 @@ Transport, authentication and client setup are in [../mcp-server.md](../mcp-serv
 | Business continuity | 45 | [mcp-tools-continuity.md](mcp-tools-continuity.md) |
 | Controls | 34 | [mcp-tools-controls.md](mcp-tools-controls.md) |
 | Documents | 33 | [mcp-tools-documents.md](mcp-tools-documents.md) |
-| General | 24 | [mcp-tools-general.md](mcp-tools-general.md) |
+| General | 25 | [mcp-tools-general.md](mcp-tools-general.md) |
 | Incidents | 103 | [mcp-tools-incidents.md](mcp-tools-incidents.md) |
 | Reports and management review | 19 | [mcp-tools-reports.md](mcp-tools-reports.md) |
 | Risks | 223 | [mcp-tools-risks.md](mcp-tools-risks.md) |
-| System and administration | 19 | [mcp-tools-system.md](mcp-tools-system.md) |
+| System and administration | 30 | [mcp-tools-system.md](mcp-tools-system.md) |
 | Training and awareness | 33 | [mcp-tools-training.md](mcp-tools-training.md) |
 | Trust Center | 42 | [mcp-tools-trust-center.md](mcp-tools-trust-center.md) |
 
@@ -512,6 +512,7 @@ Transport, authentication and client setup are in [../mcp-server.md](../mcp-serv
 | `check_for_updates` | - | Report whether a newer Cairn release is published than the one this instance runs. Returns 'state' ('outdated', 'current', 'unknown' when GitHub cannot be reached or the build carries no release number, 'disabled' when the check is switched off), the running version, the latest published version and the URL of its release notes. |
 | `create_saved_filter` | - | Save a named list filter for the current user. `query` is the list's filter query string; `view_key` is the list key (e.g. context.issue). |
 | `delete_saved_filter` | - | Delete one of the current user's saved list filters by id. |
+| `describe_rest_api` | - | Describe the REST API of this instance (/api/v1/) from its OpenAPI 3 schema, the one served at /api/v1/schema/ and shown at /api/v1/docs/. Without operation_id : the list of operations (operation_id, method, path, tags, summary), narrowed by path_prefix and method, with 'count' and 'truncated'. With operation_id : that operation in full (parameters, request body, answers) and every component schema it references. A successful answer of the API is wrapped as {"status": "success", "data": ...}; a list is paginated and adds "meta". Every request acts as the person signed in, with their permissions and scopes. |
 | `get_accessibility_statement` | - | Read what Cairn states about its own accessibility, as the About dialog shows it : 'standard', 'version' and 'level' (the level the product is built to meet), 'conformance' ('not_assessed' until a person has evaluated the product against every criterion; otherwise 'fully_conformant', 'partially_conformant' or 'non_conformant'), 'target' and 'limits' (the two sentences of the statement), 'checks' (the automated checks run on every change, each with the file of the repository that runs it) and 'report_url' (where to report a barrier). Automated checks never prove conformance : do not report the product as conformant unless 'conformance' says so. |
 | `get_dashboard_layout` | - | Get the currently authenticated user's home-dashboard widget layout (ordered list of {key, id, size, visible, zone, params}) and the catalogue of available widgets with their allowed sizes. `id` is the widget type and `key` is the per-instance id. A size is a 'WxH' tile token: width W in 1..4 quarter-columns (1=1/4 .. 4=full width) by height H in 1..4 fixed row units, e.g. '2x1' or '4x2'. A widget with `multiple: true` (e.g. 'indicator') can appear several times, each instance carrying its own `params` (the indicator widget takes `{indicator: <id>, show_chart: bool}`). |
 | `get_glossary` | - | The vocabulary of the application : each notion under the one name the interface gives it (essential asset, stakeholder, control...), a plain definition, the other names people know it by, and the acronyms spelled out (ISMS, RTO, SPOF...). Use it to speak the words the user sees on screen, and to map a word they use (asset, audit, CIA) to the name the product uses. No permission required : it holds no record. |
@@ -899,22 +900,33 @@ Transport, authentication and client setup are in [../mcp-server.md](../mcp-serv
 | `batch_create_mcp_skills` | `system.mcp_skill.create` | Create or upsert multiple mcp skills in one call (max 500). Non-atomic: valid items are applied even if others fail. Pass 'match_on' (a list of field names, e.g. ["name"]) to make the call idempotent: each item whose match_on values already exist is UPDATED in place instead of duplicated, so a failed import can be safely replayed. Returns per-item status (created / updated / error) with created, updated and error counts. |
 | `create_mcp_skill` | `system.mcp_skill.create` | Create a new mcp skill |
 | `create_user` | `system.users.create` | Provision a new user via the invitation flow so it can be referenced as an owner / reviewer. No password is accepted: the account is created with an unusable password and the response returns an 'activation_url' the invitee follows to set their first credential. 'groups' are role / group names that must already exist (use list_groups). Requires the system.users.create permission. |
+| `create_webhook` | `system.webhooks.create` | Create a webhook for the caller : Cairn POSTs a signed event to its address on every creation, update, deletion or lifecycle transition of a record the caller may read, in the chosen modules. Answers the secret once : the receiver checks the Cairn-Signature header (t=<timestamp>,v1=<HMAC-SHA256 of '<timestamp>.<body>'>) with it. Nothing is sent while the operator has not turned webhooks on. |
 | `delete_mcp_skill` | `system.mcp_skill.delete` | Delete a mcp skill |
+| `delete_webhook` | `system.webhooks.delete` | Delete one of the caller's webhooks and its deliveries. |
 | `get_company_settings` | `system.config.read` | Get the company settings (name, application name, AI assistant name, address, accent colour, whether the company logo replaces the Cairn logo) |
-| `get_group` | `system.groups.read` | Get group details including permissions |
+| `get_group` | `system.groups.read` | Get group details including permissions and the identity provider groups mapped to it |
 | `get_mcp_skill` | `system.mcp_skill.read` | Get a mcp skill by ID |
 | `get_mcp_skill_history` | `system.mcp_skill.read` | Return the change history of a mcp skill: field-level diffs, approval events and lifecycle transitions (with comments where recorded) merged into one reverse-chronological timeline. |
+| `get_single_sign_on` | `system.config.read` | Describe single sign-on on this instance : for OpenID Connect and SAML 2.0, whether it is on, the identity provider named by the settings and the addresses to register there (redirect address, entity ID, assertion consumer service, metadata; absolute when SITE_URL is set), and whether a first sign-in creates an account or links the existing one with the same email. Read only : single sign-on is configured by the settings of the instance. Never returns the client secret. Requires system.config.read. |
 | `get_user` | `system.users.read` | Get detailed information about a user |
+| `get_webhook` | `system.webhooks.read` | Read one of the caller's webhooks by id. |
 | `list_access_logs` | `system.audit_trail.read` | List access logs (authentication events) |
 | `list_assistant_feedback` | `system.assistant_feedback.read` | List user feedback on Ask Cairn answers (thumbs up/down and optional comment), with the original question, language and the LLM response. Read-only; for quality analysis. Feedback already marked corrected is excluded unless include_resolved=true. |
 | `list_groups` | `system.groups.read` | List all groups |
 | `list_mcp_skills` | `system.mcp_skill.read` | List mcp skills with optional search and filters |
 | `list_permissions` | `system.groups.read` | List all available permissions |
 | `list_users` | `system.users.read` | List users with optional search |
+| `list_webhook_deliveries` | `system.webhooks.read` | List the deliveries of one of the caller's webhooks, newest first : event, payload, status (pending, delivered, failed), attempts, last response code and error. |
+| `list_webhook_events` | `system.webhooks.read` | List every event a webhook may receive, named <module>.<entity>.<action> (e.g. context.issue.updated). |
+| `list_webhooks` | `system.webhooks.read` | List the caller's webhooks (every webhook for a superuser) : name, address, modules, events, active. The secret is never listed, only its last four characters. |
 | `mcp_skill_allowed_transitions` | `system.mcp_skill.read` | List the lifecycle transitions the caller may perform on a mcp skill from its current state. |
+| `rotate_webhook_secret` | `system.webhooks.update` | Give one of the caller's webhooks a new secret and answer it, this once. The previous secret no longer signs anything : the receiver must be given the new one. |
+| `set_group_identity_provider_groups` | `system.groups.update` | Set the values of the identity provider's groups claim that make a person a member of this group. At each single sign-on, the person joins the group when one of them is among their groups, and leaves it otherwise; an empty list returns the group to members managed by hand. Values are compared exactly (case included). Requires system.groups.update. |
+| `test_webhook` | `system.webhooks.update` | Send the ping event to one of the caller's webhooks now, once, and answer how the attempt went (status, response code, error). |
 | `transition_mcp_skill` | `system.mcp_skill.read` | Change the lifecycle state of a mcp skill (e.g. draft -> pending -> validated -> archived). The transition is validated against the entity's workflow: required permission, mandatory comment, and side effects (owner notification on submit, validation stamping). |
 | `update_company_settings` | `system.config.update` | Update company settings (name, application name, AI assistant name, address, accent colour, and/or whether the company logo replaces the Cairn logo) |
 | `update_mcp_skill` | `system.mcp_skill.update` | Update an existing mcp skill |
+| `update_webhook` | `system.webhooks.update` | Change one of the caller's webhooks : its name, address, modules, events, or turn it off (its pending deliveries are then cancelled). |
 
 ## Training and awareness
 

@@ -113,6 +113,11 @@ class ISO27005Risk(BaseModel):
         verbose_name = _("ISO 27005 analysis")
         verbose_name_plural = _("ISO 27005 analyses")
 
+    @property
+    def workflow_perm_namespace(self):
+        """The permission feature of the record : ``risks.iso27005.*``, not the model name."""
+        return "risks.iso27005"
+
     def __str__(self):
         return f"{self.reference} : {self.threat} × {self.vulnerability}"
 

@@ -142,6 +142,30 @@ OPEN_STATES: dict[str, tuple[str, str]] = {
     "about-dialog": ("/context/scopes/", "document.querySelector('[data-bs-target=\"#aboutModal\"]').click()"),
 }
 
+# The REST API viewer (/api/v1/docs/, Swagger UI on the instance's schema) :
+# a page without the application shell, drawn once the schema is in. A tag is
+# opened, then one operation of each method, its request and answer examples.
+API_VIEWER = ("/api/v1/docs/", """(async () => {
+  const until = async (test) => {
+    for (let i = 0; i < 150; i++) {
+      if (test()) return true;
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    }
+    return false;
+  };
+  await until(() => document.querySelector('.opblock-tag[data-tag="assets"]'));
+  document.querySelector('.opblock-tag[data-tag="assets"]').click();
+  await until(() => document.querySelector('.opblock-post'));
+  for (const method of ['get', 'post', 'put', 'patch', 'delete']) {
+    const control = document.querySelector('.opblock-' + method + ' .opblock-summary-control');
+    if (control) {
+      control.click();
+      await new Promise((resolve) => setTimeout(resolve, 300));
+    }
+  }
+  return true;
+})()""")
+
 # Pages audited again at a phone's width, where the layout stacks and the
 # targets sit closer together.
 PHONE = (390, 844)
@@ -334,7 +358,7 @@ def main() -> int:
         viewport(WIDTH, HEIGHT, False)
 
         def run(name: str, url: str, theme: str, settle: float, action: str | None = None,
-                shell: bool = True) -> None:
+                shell: bool = True, await_action: bool = False) -> None:
             nonlocal failures, advice
             open_page(devtools, url, settle)
             # An error page has nothing to fail on : it would pass for the
@@ -345,7 +369,7 @@ def main() -> int:
                 failures += 1
                 return
             if action:
-                evaluate(devtools, action)
+                evaluate(devtools, action, await_promise=await_action)
                 time.sleep(2.0)  # the request, the swap and the opening transition
             violations = audit(devtools, axe_source, WCAG_TAGS)
             issues = sorted(set(json.loads(evaluate(devtools, "JSON.stringify(window.__pageIssues || [])") or "[]")))
@@ -417,6 +441,8 @@ def main() -> int:
             for name, (path, action) in OPEN_STATES.items():
                 if selected(name):
                     run(name, base + path, theme, 1.0, action)
+            if selected("api-viewer"):
+                run("api-viewer", base + API_VIEWER[0], theme, 1.0, API_VIEWER[1], shell=False, await_action=True)
             viewport(*PHONE, True)
             for name, path in PHONE_PAGES.items():
                 if selected(name):

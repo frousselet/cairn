@@ -24,6 +24,8 @@ import uuid
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db.models import Case, IntegerField, Q, Value, When
 from django.utils.translation import gettext_lazy as _
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
@@ -50,6 +52,7 @@ from .serializers import (
     TrainingCourseListSerializer,
     TrainingCourseSerializer,
     TrainingEnrolmentSerializer,
+    MATRIX_SCHEMA,
     matrix_payload,
 )
 
@@ -108,6 +111,7 @@ class CompetencyViewSet(BatchCreateMixin, ScopeFilterAPIMixin, LifecycleAPIMixin
     ordering_fields = ["reference", "name", "workflow_state", "created_at"]
     custom_action_map = {**_TrainingViewSet.custom_action_map, "matrix": "read"}
 
+    @extend_schema(responses={200: MATRIX_SCHEMA})
     @action(detail=True, methods=["get"])
     def matrix(self, request, **kwargs):
         """Per required person : status, latest valid completion and valid-until (RG-TRN-14)."""
@@ -122,6 +126,15 @@ class MatrixView(APIView):
 
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(
+        parameters=[
+            OpenApiParameter("scope_id", OpenApiTypes.UUID, description="Only the competencies of this scope."),
+            OpenApiParameter("role_id", OpenApiTypes.UUID, description="Only the people holding this role."),
+            OpenApiParameter("user_id", OpenApiTypes.UUID, description="Only this person."),
+            OpenApiParameter("status", str, description="Only the cells in this state."),
+        ],
+        responses={200: MATRIX_SCHEMA},
+    )
     def get(self, request):
         user = request.user
         if not (user.is_superuser or user.has_perm("training.competency.read")):
@@ -265,6 +278,7 @@ class TrainingEnrolmentViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
         if not self._scope_readable(TrainingEnrolment.objects.filter(pk=row.pk)).exists():
             raise PermissionDenied(_("This enrolment is outside your scopes."))
 
+    @extend_schema(responses={200: TrainingEnrolmentSerializer(many=True)})
     @action(detail=False, methods=["get"])
     def mine(self, request, **kwargs):
         """The caller's own rows, pending first, then the most recent."""

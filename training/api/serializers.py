@@ -12,6 +12,7 @@ from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
 from core.completeness_api import CompletenessSerializerMixin
+from core.openapi import DATE, STRING, UUID, array, obj
 from documents.api.serializers import (
     _CleanedModelSerializer,
     _edited_instance,
@@ -40,7 +41,7 @@ class TrainingCourseSerializer(CompletenessSerializerMixin, _CleanedModelSeriali
         ]
         read_only_fields = ["id", "reference", "version", "created_by", "created_at", "updated_at"]
 
-    def get_owner_name(self, obj):
+    def get_owner_name(self, obj) -> str:
         return _user_name(obj.owner)
 
 
@@ -66,7 +67,7 @@ class CompetencySerializer(CompletenessSerializerMixin, _CleanedModelSerializer)
         ]
         read_only_fields = ["id", "reference", "version", "created_by", "created_at", "updated_at"]
 
-    def get_coverage(self, obj):
+    def get_coverage(self, obj) -> dict:
         """RG-TRN-15 : covered (up to date or expiring) / required persons."""
         covered, required, percent = obj.coverage()
         return {"covered": covered, "required": required, "percent": percent if required else None}
@@ -139,7 +140,7 @@ class TrainingEnrolmentSerializer(serializers.ModelSerializer):
     )
     user_name = serializers.SerializerMethodField()
     recorded_by_name = serializers.SerializerMethodField()
-    valid_until = serializers.DateField(read_only=True)
+    valid_until = serializers.DateField(read_only=True, allow_null=True)
     statement_to_confirm = serializers.SerializerMethodField()
 
     class Meta:
@@ -153,16 +154,37 @@ class TrainingEnrolmentSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = fields
 
-    def get_user_name(self, obj):
+    def get_user_name(self, obj) -> str:
         return _user_name(obj.user)
 
-    def get_recorded_by_name(self, obj):
+    def get_recorded_by_name(self, obj) -> str:
         return _user_name(obj.recorded_by)
 
-    def get_statement_to_confirm(self, obj):
+    def get_statement_to_confirm(self, obj) -> str | None:
         if obj.status != EnrolmentStatus.PENDING or not obj.campaign.course.allows_self_attestation:
             return None
         return obj.campaign.course.statement_for()
+
+
+#: The answer of :func:`matrix_payload`, for the OpenAPI schema.
+MATRIX_SCHEMA = obj(
+    required=("competencies", "people"),
+    competencies=array(obj(required=("id", "reference", "name"), id=UUID, reference=STRING, name=STRING)),
+    people=array(obj(
+        required=("user", "user_name", "email", "cells"),
+        user=UUID,
+        user_name=STRING,
+        email=STRING,
+        cells=array(obj(
+            required=("competency", "status", "completed_on", "valid_until", "enrolment"),
+            competency=UUID,
+            status=STRING,
+            completed_on={**DATE, "nullable": True},
+            valid_until={**DATE, "nullable": True},
+            enrolment={**UUID, "nullable": True},
+        )),
+    )),
+)
 
 
 def matrix_payload(competencies, rows):

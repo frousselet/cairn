@@ -2,6 +2,8 @@
 # SPDX-FileCopyrightText: 2026 François Rousselet
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -59,6 +61,7 @@ from .serializers import (
     SwotStrategySerializer,
     TagSerializer,
 )
+from core.openapi import COUNTS, INTEGER, NUMBER, STRING, UUID, array, obj
 from core.scoping import get_scoped_object_or_404
 
 
@@ -128,7 +131,11 @@ class StakeholderViewSet(BatchCreateMixin, ScopeFilterAPIMixin, LifecycleAPIMixi
             return StakeholderListSerializer
         return StakeholderSerializer
 
-    @action(detail=False, methods=["get"])
+    @extend_schema(responses={200: array(obj(
+        required=("id", "name", "influence_level", "interest_level"),
+        id=UUID, name=STRING, influence_level=STRING, interest_level=STRING,
+    ))})
+    @action(detail=False, methods=["get"], pagination_class=None)
     def matrix(self, request):
         """Matrice influence/intérêt."""
         qs = self.filter_queryset(self.get_queryset())
@@ -142,6 +149,8 @@ class StakeholderExpectationViewSet(ScopeFilterAPIMixin, CreatedByMixin, viewset
     scope_parent = (Stakeholder, "stakeholder_pk")
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):  # the OpenAPI schema (core/openapi.py)
+            return StakeholderExpectation.objects.none()
         return StakeholderExpectation.objects.filter(
             stakeholder_id=self.kwargs["stakeholder_pk"]
         )
@@ -161,20 +170,25 @@ class ObjectiveViewSet(ScopeFilterAPIMixin, LifecycleAPIMixin, HistoryAPIMixin, 
         "target_date", "created_at",
     ]
 
-    @action(detail=True, methods=["get"])
+    @extend_schema(responses={200: ObjectiveSerializer(many=True)})
+    @action(detail=True, methods=["get"], pagination_class=None)
     def children(self, request, pk=None):
         obj = self.get_object()
         children = obj.children.all()
         serializer = ObjectiveSerializer(children, many=True)
         return Response(serializer.data)
 
-    @action(detail=False, methods=["get"])
+    @extend_schema(responses={200: ObjectiveSerializer(many=True)})
+    @action(detail=False, methods=["get"], pagination_class=None)
     def tree(self, request):
         """Arborescence complète (racines uniquement)."""
         roots = self.filter_queryset(self.get_queryset()).filter(parent_objective__isnull=True)
         serializer = ObjectiveSerializer(roots, many=True)
         return Response(serializer.data)
 
+    @extend_schema(responses={200: obj(
+        required=("total", "by_status", "average_progress"), total=INTEGER, by_status=COUNTS, average_progress=NUMBER,
+    )})
     @action(detail=False, methods=["get"])
     def dashboard(self, request):
         qs = self.filter_queryset(self.get_queryset())
@@ -222,6 +236,8 @@ class SwotItemViewSet(ScopeFilterAPIMixin, viewsets.ModelViewSet):
     scope_parent = (SwotAnalysis, "analysis_pk")
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):  # the OpenAPI schema (core/openapi.py)
+            return SwotItem.objects.none()
         return SwotItem.objects.filter(
             swot_analysis_id=self.kwargs["analysis_pk"]
         )
@@ -246,6 +262,8 @@ class SwotStrategyViewSet(ScopeFilterAPIMixin, viewsets.ModelViewSet):
     scope_parent = (SwotAnalysis, "analysis_pk")
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):  # the OpenAPI schema (core/openapi.py)
+            return SwotStrategy.objects.none()
         return SwotStrategy.objects.filter(
             swot_analysis_id=self.kwargs["analysis_pk"]
         )
@@ -289,13 +307,17 @@ class RoleViewSet(ScopeFilterAPIMixin, LifecycleAPIMixin, HistoryAPIMixin, Creat
         role.assigned_users.add(user_id)
         return Response(RoleSerializer(role).data)
 
+    @extend_schema(parameters=[OpenApiParameter("user_id", OpenApiTypes.UUID, OpenApiParameter.PATH, description="The user to unassign from the role.")])
     @action(detail=True, methods=["delete"], url_path="assign/(?P<user_id>[^/.]+)")
     def unassign(self, request, pk=None, user_id=None):
         role = self.get_object()
         role.assigned_users.remove(user_id)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
-    @action(detail=False, methods=["get"], url_path="compliance-check")
+    @extend_schema(responses={200: array(obj(
+        required=("role_id", "role_name", "alert"), role_id=UUID, role_name=STRING, alert=STRING,
+    ))})
+    @action(detail=False, methods=["get"], url_path="compliance-check", pagination_class=None)
     def compliance_check(self, request):
         """RS-06: rôles obligatoires non pourvus."""
         qs = self.filter_queryset(self.get_queryset()).filter(is_mandatory=True)
@@ -316,6 +338,8 @@ class ResponsibilityViewSet(ScopeFilterAPIMixin, viewsets.ModelViewSet):
     scope_parent = (Role, "role_pk")
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):  # the OpenAPI schema (core/openapi.py)
+            return Responsibility.objects.none()
         return Responsibility.objects.filter(role_id=self.kwargs["role_pk"])
 
     def _send_role_back_to_draft(self):
@@ -343,14 +367,16 @@ class ActivityViewSet(ScopeFilterAPIMixin, LifecycleAPIMixin, HistoryAPIMixin, C
     search_fields = ["reference", "name", "description"]
     ordering_fields = ["reference", "name", "type", "criticality", "status", "created_at"]
 
-    @action(detail=True, methods=["get"])
+    @extend_schema(responses={200: ActivitySerializer(many=True)})
+    @action(detail=True, methods=["get"], pagination_class=None)
     def children(self, request, pk=None):
         activity = self.get_object()
         children = activity.children.all()
         serializer = ActivitySerializer(children, many=True)
         return Response(serializer.data)
 
-    @action(detail=False, methods=["get"])
+    @extend_schema(responses={200: ActivitySerializer(many=True)})
+    @action(detail=False, methods=["get"], pagination_class=None)
     def tree(self, request):
         roots = self.filter_queryset(self.get_queryset()).filter(parent_activity__isnull=True)
         serializer = ActivitySerializer(roots, many=True)
@@ -429,6 +455,8 @@ class IndicatorMeasurementViewSet(ScopeFilterAPIMixin, viewsets.ModelViewSet):
     scope_parent = (Indicator, "indicator_pk")
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):  # the OpenAPI schema (core/openapi.py)
+            return IndicatorMeasurement.objects.none()
         return IndicatorMeasurement.objects.filter(
             indicator_id=self.kwargs["indicator_pk"]
         )

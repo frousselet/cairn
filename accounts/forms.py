@@ -166,13 +166,38 @@ class ProfileForm(forms.ModelForm):
 
 
 class GroupForm(forms.ModelForm):
+    identity_provider_groups = forms.CharField(
+        label=_("Identity provider groups"),
+        required=False,
+        widget=forms.Textarea(attrs={"class": "form-control no-richtext", "rows": 3}),
+        help_text=_(
+            "One per line, as the identity provider sends it, for example grc-auditors. "
+            "At each single sign-on, the person joins the group when one is in their groups, and leaves it otherwise."
+        ),
+    )
+
     class Meta:
         model = Group
-        fields = ("name", "description")
+        fields = ("name", "description", "identity_provider_groups")
         widgets = {
             "name": forms.TextInput(attrs={"class": "form-control"}),
             "description": forms.Textarea(attrs={"class": "form-control", "rows": 3}),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.pk and not self.is_bound:
+            self.initial["identity_provider_groups"] = "\n".join(self.instance.identity_provider_groups or [])
+
+    def clean_identity_provider_groups(self):
+        values = []
+        for line in (self.cleaned_data.get("identity_provider_groups") or "").splitlines():
+            value = line.strip()
+            if len(value) > 255:
+                raise forms.ValidationError(_("A value has at most 255 characters."))
+            if value and value not in values:
+                values.append(value)
+        return values
 
 
 class CompanySettingsForm(forms.ModelForm):

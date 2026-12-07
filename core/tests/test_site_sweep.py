@@ -172,6 +172,46 @@ class SiteSweepTests(TestCase):
                 failures.append((response.status_code, url, ""))
         assert not failures, f"{len(failures)} pages failed for {user.email} :\n{report(failures)}"
 
+    def test_the_rest_api_answers_what_its_schema_says(self):
+        """Every read of ``/api/v1/`` the dataset answers, against the OpenAPI schema.
+
+        Each list, then the first record of each list and every action read on
+        it : a field that can be empty, an action documented with the body of
+        another, an envelope the renderer does not send fail here
+        (``core/openapi.py``, ``core/tests/test_openapi.py``).
+        """
+        from core import openapi
+        from core.tests.test_openapi import _check
+
+        document = openapi.generated_schema("en")
+        client = self.client_for(self.superuser)
+        reads = sorted(path for path, item in document["paths"].items() if "get" in item)
+        first_ids, checked, failures = {}, [], []
+
+        def check(template, url):
+            response = client.get(url, HTTP_ACCEPT="application/json")
+            if response.status_code != 200 or "json" not in response.get("Content-Type", ""):
+                return None  # a file, or a read that needs a parameter the sweep does not invent
+            checked.append(url)
+            try:
+                _check(document, template, "get", response)
+            except AssertionError as error:
+                failures.append((response.status_code, url, str(error)[:400]))
+            return response.json()
+
+        for path in reads:
+            if "{" not in path:
+                body = check(path, path)
+                rows = body.get("data") if isinstance(body, dict) else None
+                if isinstance(rows, list) and rows and isinstance(rows[0], dict) and "id" in rows[0]:
+                    first_ids[path] = rows[0]["id"]
+        for path in reads:
+            match = re.fullmatch(r"(.*/)\{id\}/([^{]*)", path)
+            if match and match.group(1) in first_ids:
+                check(path, f"{match.group(1)}{first_ids[match.group(1)]}/{match.group(2)}")
+        assert len(checked) > 300, f"only {len(checked)} reads of the API checked"
+        assert not failures, f"{len(failures)} answers differ from the schema :\n{report(failures)}"
+
     def test_an_audit_folds_its_requirements_by_section(self):
         """Every requirement row of an audit belongs to a section header that
         can fold it : a row with no header would stay hidden or never fold."""

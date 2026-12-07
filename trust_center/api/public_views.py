@@ -9,6 +9,8 @@ enforced by :func:`_require_published`, which 404s the whole surface when off.
 """
 
 from django.http import Http404
+from drf_spectacular.utils import extend_schema, inline_serializer
+from rest_framework import serializers
 from rest_framework.generics import ListAPIView
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
@@ -51,6 +53,14 @@ class _PublicBase:
 class TrustCenterPublicView(_PublicBase, APIView):
     """Aggregate payload for the public Trust Center page."""
 
+    @extend_schema(responses=inline_serializer("TrustCenterPublicPage", fields={
+        "settings": serializers.DictField(),
+        "company": serializers.DictField(),
+        "certifications": PublicCertificationSerializer(many=True),
+        "subprocessors": PublicSubprocessorSerializer(many=True),
+        "measures": PublicMeasureSerializer(many=True),
+        "documents": PublicDocumentSerializer(many=True),
+    }))
     def get(self, request):
         settings_obj = require_published()
         company = CompanySettings.get()
@@ -89,6 +99,8 @@ class PublicCertificationListView(_PublicBase, ListAPIView):
     serializer_class = PublicCertificationSerializer
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):  # the OpenAPI schema (core/openapi.py)
+            return TrustCenterCertification.objects.none()
         require_published()
         return TrustCenterCertification.objects.published().select_related("framework")
 
@@ -97,6 +109,8 @@ class PublicSubprocessorListView(_PublicBase, ListAPIView):
     serializer_class = PublicSubprocessorSerializer
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):  # the OpenAPI schema (core/openapi.py)
+            return TrustCenterSubprocessor.objects.none()
         require_published()
         return TrustCenterSubprocessor.objects.published().select_related("supplier")
 
@@ -105,6 +119,8 @@ class PublicMeasureListView(_PublicBase, ListAPIView):
     serializer_class = PublicMeasureSerializer
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):  # the OpenAPI schema (core/openapi.py)
+            return TrustCenterMeasure.objects.none()
         require_published()
         return TrustCenterMeasure.objects.published()
 
@@ -113,5 +129,7 @@ class PublicDocumentListView(_PublicBase, ListAPIView):
     serializer_class = PublicDocumentSerializer
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):  # the OpenAPI schema (core/openapi.py)
+            return TrustCenterDocument.objects.none()
         require_published()
         return TrustCenterDocument.objects.published()

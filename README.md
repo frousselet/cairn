@@ -53,18 +53,26 @@ is a permissioned transition that leaves a trail.
 **Everything is an API.** Every feature is reachable through the
 [REST API](docs/reference/rest-api.md) and a built-in
 [MCP server](docs/reference/mcp-server.md), so scripts and AI assistants work
-with your GRC data directly, under the caller's own permissions. The MCP server
+with your GRC data directly, under the caller's own permissions. The REST API
+describes itself in an OpenAPI 3 schema generated from the code, browsable in
+the instance at `/api/v1/docs/`. The MCP server
 speaks the `2026-07-28` revision of the protocol : it asks the user before a
 deletion, answers a report generation or a batch creation with a task, and
 publishes skills : procedures Cairn ships, and the agent skills your
 organization writes and validates, which can replace them. It takes files
 (evidence, signed contracts and certificates), shows a risk heat map and a
 compliance summary as interactive apps in hosts that support them, and can let
-your identity provider sign people in (Enterprise Managed Auth).
+your identity provider sign people in (Enterprise Managed Auth). Signed
+webhooks push every creation, change, deletion and lifecycle move to the tools
+you name, within what their owner may read; they are off until the operator
+turns them on.
 
 **Built for the audit.** Full change history on every record, versioning,
-scope-based tenancy, role-based permissions and passkey login. Bilingual
-throughout, English and French.
+scope-based tenancy, role-based permissions, passkey login and a password
+history that refuses the last five passwords. Single sign-on through SAML 2.0
+or OpenID Connect, off until the operator names an identity provider, can
+create accounts at the first sign-in and let the provider's groups set the
+members of a group. Bilingual throughout, English and French.
 
 **Usable on the first day.** A new instance opens on its first steps, in the
 order the work is done. A record is created on one screen, then completed on
@@ -115,8 +123,8 @@ built from [`docs/`](docs/README.md).
 
 ## Tech stack
 
-Python 3.14, Django 5.2 LTS, PostgreSQL 18, Django REST Framework, Channels and Redis,
-Bootstrap 5.3 with HTMX and Apache ECharts, set in Atkinson Hyperlegible Next and Mono. No JavaScript build step.
+Python 3.14, Django 5.2 LTS, PostgreSQL 18, Django REST Framework with drf-spectacular (OpenAPI 3) and Swagger UI, Channels and Redis,
+PyJWT and SignXML for single sign-on, Bootstrap 5.3 with HTMX and Apache ECharts, set in Atkinson Hyperlegible Next and Mono. No JavaScript build step.
 
 Every front-end library is served from the instance itself, never from a CDN :
 an isolated deployment works, and no third party is told who browses it. They

@@ -2,7 +2,8 @@
 # SPDX-FileCopyrightText: 2026 François Rousselet
 from django.urls import path
 
-from accounts import views, views_passkey
+from accounts import views, views_passkey, views_sso
+from accounts.sso import OIDC, SAML
 from mcp.views import OAuthAppCreateView, OAuthAppDeleteView, OAuthAppListView
 
 app_name = "accounts"
@@ -12,6 +13,13 @@ urlpatterns = [
     path("login/", views.LoginView.as_view(), name="login"),
     path("logout/", views.LogoutView.as_view(), name="logout"),
     path("activate/<uidb64>/<token>/", views.UserActivateView.as_view(), name="activate"),
+
+    # Single sign-on
+    path("sso/oidc/login/", views_sso.SingleSignOnStartView.as_view(protocol=OIDC), name="sso-oidc-login"),
+    path("sso/oidc/callback/", views_sso.OidcCallbackView.as_view(), name="sso-oidc-callback"),
+    path("sso/saml/login/", views_sso.SingleSignOnStartView.as_view(protocol=SAML), name="sso-saml-login"),
+    path("sso/saml/acs/", views_sso.SamlAssertionConsumerView.as_view(), name="sso-saml-acs"),
+    path("sso/saml/metadata/", views_sso.SamlMetadataView.as_view(), name="sso-saml-metadata"),
 
     # Passkeys
     path("passkeys/register/begin/", views_passkey.PasskeyRegisterBeginView.as_view(), name="passkey-register-begin"),

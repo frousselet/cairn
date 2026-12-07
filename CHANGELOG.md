@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- A person cannot set one of their last five passwords again, the current one included (RP-03) : only the hashes are kept, their number is `PASSWORD_HISTORY_COUNT` and `0` turns the rule off.
+- The REST API describes itself in an OpenAPI 3 schema generated from the code (`GET /api/v1/schema/`), browsable in the instance with Swagger UI at `/api/v1/docs/` (linked from the About dialog) and readable through the `describe_rest_api` MCP tool.
+- Webhooks (*Administration > Webhooks*, `/api/v1/webhooks/`, the `*_webhook*` MCP tools) send a signed event (`Cairn-Signature`, HMAC-SHA256) to another tool on every creation, update, deletion and lifecycle transition of a record their owner may read, retried for fifteen hours; off until `WEBHOOKS_ENABLED` is set, HTTPS and public addresses only.
+- Single sign-on through OpenID Connect (code flow with PKCE) or SAML 2.0 (signed response or assertion), off until `SSO_OIDC_ISSUER` or `SSO_SAML_IDP_*` name an identity provider : a first sign-in can create the account (`SSO_CREATE_USERS`) or take over the one with the same email (`SSO_LINK_EXISTING_USERS`), and a group can follow the provider's groups (`identity_provider_groups`, `GET /api/v1/sso/`, the `get_single_sign_on` and `set_group_identity_provider_groups` MCP tools).
+
+### Fixed
+
+- The REST API names the owner of an asset or a supplier, which it left out, and the owner, assessor and approver of a risk, which it sent empty; audit reports and statements of applicability name their author and lead assessor rather than an e-mail address.
+- The transitions of an action plan (`GET /api/v1/compliance/action-plans/<id>/transitions/`) no longer fail once one is recorded, and a dependency no longer offers a `transition/` route that failed, since it runs no lifecycle.
+- The history and the lifecycle moves of a SWOT analysis, an asset group and an ISO 27005 analysis, and the history of risk criteria, asked for a permission no group can hold, and were refused to everyone but a superuser.
+
+### Security
+
+- A person limited to some scopes can no longer read the sections of a framework outside them, add a support asset outside them to an asset group, or read the single points of failure detected outside them through the REST API.
+
 ## [0.40.0] - 2026-12-07
 
 ### Added

@@ -33,6 +33,8 @@ def log_login_success(sender, request, user, **kwargs):
         event_type=AccessEventType.LOGIN_SUCCESS,
         ip_address=_get_client_ip(request),
         user_agent=_get_user_agent(request),
+        # How the person signed in, when the view says it (single sign-on).
+        metadata=getattr(user, "access_log_metadata", None) or {},
     )
 
 

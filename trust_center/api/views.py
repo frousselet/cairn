@@ -7,6 +7,7 @@ Curators create / edit the link entities and drive their publication workflow
 here; the public surface is served by ``public_views``.
 """
 
+from drf_spectacular.utils import extend_schema
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -41,9 +42,11 @@ class TrustCenterSettingsView(APIView):
     permission_module = "trust_center"
     permission_feature = "settings"
 
+    @extend_schema(responses=TrustCenterSettingsSerializer)
     def get(self, request):
         return Response(TrustCenterSettingsSerializer(TrustCenterSettings.get()).data)
 
+    @extend_schema(request=TrustCenterSettingsSerializer, responses=TrustCenterSettingsSerializer)
     def put(self, request):
         instance = TrustCenterSettings.get()
         ser = TrustCenterSettingsSerializer(instance, data=request.data, partial=True)
@@ -63,6 +66,7 @@ class _ManagedViewSet(ReachableRelationsAPIMixin, viewsets.ModelViewSet):
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user)
 
+    @extend_schema(request=TransitionSerializer)
     @action(detail=True, methods=["post"], url_path="transition")
     def transition(self, request, pk=None):
         obj = self.get_object()

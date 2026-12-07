@@ -5,6 +5,7 @@ import hashlib
 import hmac
 import json
 
+from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.renderers import JSONRenderer
@@ -12,6 +13,7 @@ from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle
 from rest_framework.views import APIView
 
+from core.openapi import BOOLEAN, DATETIME, FREE_OBJECT, INTEGER, STRING, array, envelope, obj
 from mcp.models import OAuthAccessToken, OAuthApplication, OAuthAuthorizationCode
 from mcp.models.oauth import MAX_REDIRECT_URIS, _generate_client_secret, redirect_uri_problem
 
@@ -36,6 +38,15 @@ class OAuthTokenView(APIView):
     throttle_classes = [OAuthTokenThrottle]
     renderer_classes = [JSONRenderer]  # Bypass StandardJSONRenderer wrapping
 
+    @extend_schema(
+        request={"application/x-www-form-urlencoded": obj(
+            required=("grant_type",), grant_type=STRING, client_id=STRING, client_secret=STRING, code=STRING,
+            redirect_uri=STRING, code_verifier=STRING, assertion=STRING, scope=STRING, resource=STRING,
+        )},
+        responses={200: obj(access_token=STRING, token_type=STRING, expires_in=INTEGER, refresh_token=STRING, scope=STRING),
+                   400: OpenApiResponse(description="An OAuth 2.0 error (RFC 6749, section 5.2).")},
+        description="OAuth 2.0 token endpoint : authorization code with PKCE, client credentials, or an identity assertion (Enterprise Managed Auth). The answer is RFC 6749 JSON, without the envelope.",
+    )
     def post(self, request):
         grant_type = request.data.get("grant_type")
 
@@ -267,6 +278,11 @@ class OAuthRegisterView(APIView):
     throttle_classes = [OAuthRegisterThrottle]
     renderer_classes = [JSONRenderer]
 
+    @extend_schema(
+        request={"application/json": obj(client_name=STRING, redirect_uris=array(STRING), grant_types=array(STRING), token_endpoint_auth_method=STRING)},
+        responses={201: FREE_OBJECT, 400: OpenApiResponse(description="An RFC 7591 error.")},
+        description="OAuth 2.0 Dynamic Client Registration (RFC 7591). The answer is RFC 7591 JSON, without the envelope.",
+    )
     def post(self, request):
         client_name = request.data.get("client_name", "MCP Client")
         redirect_uris = request.data.get("redirect_uris", [])
@@ -335,6 +351,7 @@ class OAuthApplicationListCreateView(APIView):
 
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(operation_id="oauth_applications_list", responses={200: envelope(array(obj(id=STRING, name=STRING, client_id=STRING, is_active=BOOLEAN, last_used_at={"type": "string", "format": "date-time", "nullable": True}, created_at=DATETIME)))})
     def get(self, request):
         # For list: check read permission
         if not request.user.is_superuser and not request.user.has_perm("system.oauth.read"):
@@ -356,6 +373,11 @@ class OAuthApplicationListCreateView(APIView):
         ]
         return Response({"status": "success", "data": data})
 
+    @extend_schema(
+        request={"application/json": obj(required=("name",), name=STRING)},
+        responses={201: envelope(obj(id=STRING, name=STRING, client_id=STRING, client_secret=STRING, created_at=DATETIME))},
+        description="Create an OAuth application; its secret is given in this answer only.",
+    )
     def post(self, request):
         # For create: check create permission
         if not request.user.is_superuser and not request.user.has_perm("system.oauth.create"):
@@ -397,6 +419,7 @@ class OAuthApplicationDetailView(APIView):
 
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(responses={200: envelope(obj(id=STRING, name=STRING, client_id=STRING, is_active=BOOLEAN, last_used_at={"type": "string", "format": "date-time", "nullable": True}, created_at=DATETIME))})
     def get(self, request, pk):
         if not request.user.is_superuser and not request.user.has_perm("system.oauth.read"):
             return Response(
@@ -422,6 +445,7 @@ class OAuthApplicationDetailView(APIView):
             },
         })
 
+    @extend_schema(responses={204: None})
     def delete(self, request, pk):
         if not request.user.is_superuser and not request.user.has_perm("system.oauth.delete"):
             return Response(

@@ -39,6 +39,13 @@ startup, pruned immediately when a requirement is deleted, and can be forced
 from **Administration -> Ask Cairn** (the *Semantic index* view). The cron entry is the self-healing
 backstop rather than the primary mechanism.
 
+The webhooks need no cron entry : once `WEBHOOKS_ENABLED` is on, each server
+process runs their worker in a thread, every `WEBHOOKS_POLL_SECONDS`. `python
+manage.py deliver_webhooks` runs one pass of it (settle the events, send what
+is due, prune the old deliveries), to check a receiver from the command line.
+A failed delivery is logged at `WARNING` with its webhook, its attempt and its
+error (see [configuration](configuration.md#webhooks)).
+
 The complete command list is in
 [reference/generated/management-commands.md](../reference/generated/management-commands.md).
 

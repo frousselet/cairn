@@ -1,14 +1,21 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # SPDX-FileCopyrightText: 2026 François Rousselet
+import uuid
+
 from django.db.models import Count
 from django.utils import timezone
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
+from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 
 from accounts.api.mixins import BatchCreateMixin, HistoryAPIMixin, LifecycleAPIMixin, restrict_serializer_relations, ScopeFilterAPIMixin
 from assets.services.spof_detection import SpofDetector
 from context.api.permissions import ContextPermission
+from core.openapi import BOOLEAN, COUNTS, INTEGER, NULLABLE_INTEGER, STRING, SUCCESS, UUID, array, obj
+from core.scoping import scoped_queryset
 from assets.models import (
     AssetDependency,
     AssetGroup,
@@ -18,6 +25,8 @@ from assets.models import (
     Supplier,
     SupplierContact,
     SupplierDependency,
+    SiteAssetDependency,
+    SiteSupplierDependency,
     SupplierSubprocessor,
     SupportAsset,
 )
@@ -59,6 +68,34 @@ class CreatedByMixin:
         serializer.save(created_by=self.request.user)
 
 
+# The dependency kinds the SPOF detection covers, by the key of its answer.
+SPOF_KINDS = (
+    ("asset_dependencies", AssetDependency),
+    ("supplier_dependencies", SupplierDependency),
+    ("site_asset_dependencies", SiteAssetDependency),
+    ("site_supplier_dependencies", SiteSupplierDependency),
+)
+_DIC = obj(c=NULLABLE_INTEGER, i=NULLABLE_INTEGER, d=NULLABLE_INTEGER)
+SPOF_DETECTION = obj(
+    required=(*(key for key, _model in SPOF_KINDS), "total_spof"),
+    **{
+        key: array(obj(
+            required=("id", "label", "rules", "is_spof"), id=UUID, label=STRING, rules=array(STRING), is_spof=BOOLEAN,
+        ))
+        for key, _model in SPOF_KINDS
+    },
+    total_spof=INTEGER,
+)
+SPOF_APPLIED = obj(
+    required=(*(key for key, _model in SPOF_KINDS), "total_spof", "total_changed"),
+    **{
+        key: obj(required=("total", "spof_count", "changed"), total=INTEGER, spof_count=INTEGER, changed=INTEGER)
+        for key, _model in SPOF_KINDS
+    },
+    total_spof=INTEGER,
+    total_changed=INTEGER,
+)
+
 class EssentialAssetViewSet(BatchCreateMixin, ScopeFilterAPIMixin, LifecycleAPIMixin, HistoryAPIMixin, CreatedByMixin, viewsets.ModelViewSet):
     queryset = EssentialAsset.objects.select_related("owner", "custodian").prefetch_related("scopes").all()
     filterset_class = EssentialAssetFilter
@@ -76,20 +113,24 @@ class EssentialAssetViewSet(BatchCreateMixin, ScopeFilterAPIMixin, LifecycleAPIM
             return EssentialAssetListSerializer
         return EssentialAssetSerializer
 
-    @action(detail=True, methods=["get"], url_path="supporting-assets")
+    @extend_schema(responses={200: AssetDependencySerializer(many=True)})
+    @action(detail=True, methods=["get"], url_path="supporting-assets", pagination_class=None)
     def supporting_assets(self, request, pk=None):
         asset = self.get_object()
         deps = asset.dependencies_as_essential.select_related("support_asset")
         data = AssetDependencySerializer(deps, many=True).data
         return Response(data)
 
-    @action(detail=True, methods=["get"])
+    @extend_schema(responses={200: AssetDependencySerializer(many=True)})
+    @action(detail=True, methods=["get"], pagination_class=None)
     def dependencies(self, request, pk=None):
         asset = self.get_object()
         deps = asset.dependencies_as_essential.all()
         return Response(AssetDependencySerializer(deps, many=True).data)
 
-    @action(detail=True, methods=["get", "post"])
+    @extend_schema(methods=["GET"], responses={200: AssetValuationSerializer(many=True)})
+    @extend_schema(methods=["POST"], request=AssetValuationSerializer, responses={201: AssetValuationSerializer})
+    @action(detail=True, methods=["get", "post"], pagination_class=None)
     def valuations(self, request, pk=None):
         asset = self.get_object()
         if request.method == "GET":
@@ -112,6 +153,10 @@ class EssentialAssetViewSet(BatchCreateMixin, ScopeFilterAPIMixin, LifecycleAPIM
             status=status.HTTP_201_CREATED,
         )
 
+    @extend_schema(responses={200: obj(
+        required=("total", "by_type", "by_status", "unsupported_count", "personal_data_count"),
+        total=INTEGER, by_type=COUNTS, by_status=COUNTS, unsupported_count=INTEGER, personal_data_count=INTEGER,
+    )})
     @action(detail=False, methods=["get"])
     def dashboard(self, request):
         qs = self.filter_queryset(self.get_queryset())
@@ -146,18 +191,32 @@ class SupportAssetViewSet(BatchCreateMixin, ScopeFilterAPIMixin, LifecycleAPIMix
             return SupportAssetListSerializer
         return SupportAssetSerializer
 
-    @action(detail=True, methods=["get"], url_path="essential-assets")
+    @extend_schema(responses={200: AssetDependencySerializer(many=True)})
+    @action(detail=True, methods=["get"], url_path="essential-assets", pagination_class=None)
     def essential_assets(self, request, pk=None):
         asset = self.get_object()
         deps = asset.dependencies_as_support.select_related("essential_asset")
         return Response(AssetDependencySerializer(deps, many=True).data)
 
-    @action(detail=True, methods=["get"])
+    @extend_schema(responses={200: AssetDependencySerializer(many=True)})
+    @action(detail=True, methods=["get"], pagination_class=None)
     def dependencies(self, request, pk=None):
         asset = self.get_object()
         deps = asset.dependencies_as_support.all()
         return Response(AssetDependencySerializer(deps, many=True).data)
 
+    @extend_schema(responses={200: obj(
+        required=("inherited_confidentiality", "inherited_integrity", "inherited_availability", "sources"),
+        inherited_confidentiality=NULLABLE_INTEGER,
+        inherited_integrity=NULLABLE_INTEGER,
+        inherited_availability=NULLABLE_INTEGER,
+        sources=array(obj(
+            required=("essential_asset_id", "essential_asset_reference", "essential_asset_name",
+                      "confidentiality_level", "integrity_level", "availability_level"),
+            essential_asset_id=UUID, essential_asset_reference=STRING, essential_asset_name=STRING,
+            confidentiality_level=NULLABLE_INTEGER, integrity_level=NULLABLE_INTEGER, availability_level=NULLABLE_INTEGER,
+        )),
+    )})
     @action(detail=True, methods=["get"], url_path="inherited-dic")
     def inherited_dic(self, request, pk=None):
         """RV-05: DIC inheritance detail."""
@@ -181,18 +240,21 @@ class SupportAssetViewSet(BatchCreateMixin, ScopeFilterAPIMixin, LifecycleAPIMix
             "sources": detail,
         })
 
-    @action(detail=True, methods=["get"])
+    @extend_schema(responses={200: SupportAssetListSerializer(many=True)})
+    @action(detail=True, methods=["get"], pagination_class=None)
     def children(self, request, pk=None):
         asset = self.get_object()
         children = asset.children.all()
         return Response(SupportAssetListSerializer(children, many=True).data)
 
-    @action(detail=False, methods=["get"])
+    @extend_schema(responses={200: SupportAssetListSerializer(many=True)})
+    @action(detail=False, methods=["get"], pagination_class=None)
     def tree(self, request):
         roots = self.filter_queryset(self.get_queryset()).filter(parent_asset__isnull=True)
         return Response(SupportAssetListSerializer(roots, many=True).data)
 
-    @action(detail=False, methods=["get"], url_path="end-of-life")
+    @extend_schema(responses={200: SupportAssetListSerializer(many=True)})
+    @action(detail=False, methods=["get"], url_path="end-of-life", pagination_class=None)
     def end_of_life(self, request):
         today = timezone.localdate()
         qs = self.filter_queryset(self.get_queryset()).filter(
@@ -201,6 +263,10 @@ class SupportAssetViewSet(BatchCreateMixin, ScopeFilterAPIMixin, LifecycleAPIMix
         ).order_by("end_of_life_date")
         return Response(SupportAssetListSerializer(qs, many=True).data)
 
+    @extend_schema(responses={200: obj(
+        required=("total", "by_type", "by_status", "orphan_count", "end_of_life_count"),
+        total=INTEGER, by_type=COUNTS, by_status=COUNTS, orphan_count=INTEGER, end_of_life_count=INTEGER,
+    )})
     @action(detail=False, methods=["get"])
     def dashboard(self, request):
         qs = self.filter_queryset(self.get_queryset())
@@ -222,7 +288,7 @@ class SupportAssetViewSet(BatchCreateMixin, ScopeFilterAPIMixin, LifecycleAPIMix
         })
 
 
-class AssetDependencyViewSet(ScopeFilterAPIMixin, BatchCreateMixin, LifecycleAPIMixin, HistoryAPIMixin, CreatedByMixin, viewsets.ModelViewSet):
+class AssetDependencyViewSet(ScopeFilterAPIMixin, BatchCreateMixin, HistoryAPIMixin, CreatedByMixin, viewsets.ModelViewSet):
     queryset = AssetDependency.objects.select_related(
         "essential_asset", "support_asset"
     ).all()
@@ -236,7 +302,8 @@ class AssetDependencyViewSet(ScopeFilterAPIMixin, BatchCreateMixin, LifecycleAPI
     ]
     ordering_fields = ["dependency_type", "criticality", "created_at"]
 
-    @action(detail=False, methods=["get"])
+    @extend_schema(responses={200: AssetDependencySerializer(many=True)})
+    @action(detail=False, methods=["get"], pagination_class=None)
     def spof(self, request):
         """RS-07: list SPOF with no redundancy."""
         qs = self.filter_queryset(self.get_queryset()).filter(
@@ -244,16 +311,57 @@ class AssetDependencyViewSet(ScopeFilterAPIMixin, BatchCreateMixin, LifecycleAPI
         )
         return Response(AssetDependencySerializer(qs, many=True).data)
 
+    @extend_schema(methods=["GET"], request=None, responses={200: SPOF_DETECTION})
+    @extend_schema(methods=["POST"], request=None, responses={200: SPOF_APPLIED})
     @action(detail=False, methods=["get", "post"], url_path="detect-spof")
     def detect_spof(self, request):
         """GET = dry-run detection, POST = detect and apply."""
+        # The detection runs on the whole graph (whether a dependency is the
+        # only way to an asset depends on every other one), the answer names
+        # and counts the dependencies the caller reaches only.
         detector = SpofDetector()
         if request.method == "POST":
-            results = detector.apply()
-        else:
-            results = detector.detect_all()
+            flagged_before = {
+                key: set(scoped_queryset(
+                    request.user, model.objects.filter(is_single_point_of_failure=True),
+                ).values_list("pk", flat=True))
+                for key, model in SPOF_KINDS
+            }
+            detector.apply()
+            results = {}
+            for key, model in SPOF_KINDS:
+                reachable = scoped_queryset(request.user, model.objects.all())
+                flagged = set(reachable.filter(is_single_point_of_failure=True).values_list("pk", flat=True))
+                results[key] = {
+                    "total": reachable.count(),
+                    "spof_count": len(flagged),
+                    "changed": len(flagged ^ flagged_before[key]),
+                }
+            results["total_spof"] = sum(results[key]["spof_count"] for key, _model in SPOF_KINDS)
+            results["total_changed"] = sum(results[key]["changed"] for key, _model in SPOF_KINDS)
+            return Response(results)
+        results = detector.detect_all()
+        for key, model in SPOF_KINDS:
+            ids = [entry["id"] for entry in results[key]]
+            reachable = {
+                str(pk) for pk in scoped_queryset(request.user, model.objects.filter(pk__in=ids)).values_list("pk", flat=True)
+            }
+            results[key] = [entry for entry in results[key] if str(entry["id"]) in reachable]
+        results["total_spof"] = sum(entry["is_spof"] for key, _model in SPOF_KINDS for entry in results[key])
         return Response(results)
 
+    @extend_schema(responses={200: obj(
+        required=("nodes", "edges"),
+        nodes=array(obj(
+            required=("id", "label", "type", "subtype"),
+            id=UUID, label=STRING, type={"type": "string", "enum": ["essential_asset", "support_asset"]}, subtype=STRING,
+            dic=_DIC, inherited_dic=_DIC,
+        )),
+        edges=array(obj(
+            required=("id", "source", "target", "dependency_type", "criticality", "is_spof"),
+            id=UUID, source=UUID, target=UUID, dependency_type=STRING, criticality=STRING, is_spof=BOOLEAN,
+        )),
+    )})
     @action(detail=False, methods=["get"])
     def graph(self, request):
         """Dependency graph data for visualization."""
@@ -318,17 +426,36 @@ class AssetGroupViewSet(ScopeFilterAPIMixin, LifecycleAPIMixin, HistoryAPIMixin,
             return AssetGroupListSerializer
         return AssetGroupSerializer
 
-    @action(detail=True, methods=["get", "post"])
+    @extend_schema(methods=["GET"], responses={200: SupportAssetListSerializer(many=True)})
+    @extend_schema(
+        methods=["POST"],
+        request={"application/json": obj(required=("asset_ids",), asset_ids=array(UUID))},
+        responses={200: obj(required=("status",), status=SUCCESS)},
+    )
+    @action(detail=True, methods=["get", "post"], pagination_class=None)
     def members(self, request, pk=None):
         group = self.get_object()
         if request.method == "GET":
             members = group.members.all()
             return Response(SupportAssetListSerializer(members, many=True).data)
-        # POST - add members
+        # POST - add members : only support assets the caller may reach.
         asset_ids = request.data.get("asset_ids", [])
-        group.members.add(*asset_ids)
+        if not isinstance(asset_ids, list):
+            raise ValidationError({"asset_ids": ["Expected a list of support asset identifiers."]})
+        wanted = set()
+        for value in asset_ids:
+            try:
+                wanted.add(uuid.UUID(str(value)))
+            except ValueError:
+                raise ValidationError({"asset_ids": [f"{value} is not a support asset identifier."]}) from None
+        members = list(scoped_queryset(request.user, SupportAsset.objects.filter(pk__in=wanted)))
+        unknown = sorted(str(pk) for pk in wanted - {asset.pk for asset in members})
+        if unknown:
+            raise ValidationError({"asset_ids": [f"Unknown support asset : {pk}" for pk in unknown]})
+        group.members.add(*members)
         return Response({"status": "success"})
 
+    @extend_schema(parameters=[OpenApiParameter("asset_id", OpenApiTypes.UUID, OpenApiParameter.PATH, description="The support asset to take out of the group.")])
     @action(
         detail=True,
         methods=["delete"],
@@ -363,7 +490,9 @@ class SupplierViewSet(BatchCreateMixin, ScopeFilterAPIMixin, LifecycleAPIMixin, 
         supplier.save(update_fields=["status"])
         return Response(SupplierSerializer(supplier).data)
 
-    @action(detail=True, methods=["get", "post"])
+    @extend_schema(methods=["GET"], responses={200: SupplierRequirementSerializer(many=True)})
+    @extend_schema(methods=["POST"], request=SupplierRequirementSerializer, responses={201: SupplierRequirementSerializer})
+    @action(detail=True, methods=["get", "post"], pagination_class=None)
     def requirements(self, request, pk=None):
         supplier = self.get_object()
         if request.method == "GET":
@@ -374,7 +503,9 @@ class SupplierViewSet(BatchCreateMixin, ScopeFilterAPIMixin, LifecycleAPIMixin, 
         serializer.save(supplier=supplier)
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
-    @action(detail=True, methods=["get", "post"])
+    @extend_schema(methods=["GET"], responses={200: SupplierContactSerializer(many=True)})
+    @extend_schema(methods=["POST"], request=SupplierContactSerializer, responses={201: SupplierContactSerializer})
+    @action(detail=True, methods=["get", "post"], pagination_class=None)
     def contacts(self, request, pk=None):
         supplier = self.get_object()
         if request.method == "GET":
@@ -384,7 +515,9 @@ class SupplierViewSet(BatchCreateMixin, ScopeFilterAPIMixin, LifecycleAPIMixin, 
         serializer.save(supplier=supplier)
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
-    @action(detail=True, methods=["get", "post"])
+    @extend_schema(methods=["GET"], responses={200: SupplierSubprocessorSerializer(many=True)})
+    @extend_schema(methods=["POST"], request=SupplierSubprocessorSerializer, responses={201: SupplierSubprocessorSerializer})
+    @action(detail=True, methods=["get", "post"], pagination_class=None)
     def subprocessors(self, request, pk=None):
         """Sub-processing engagements where this supplier is the délégataire."""
         supplier = self.get_object()
@@ -396,13 +529,18 @@ class SupplierViewSet(BatchCreateMixin, ScopeFilterAPIMixin, LifecycleAPIMixin, 
         serializer.save(supplier=supplier, created_by=request.user)
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
-    @action(detail=True, methods=["get"])
+    @extend_schema(responses={200: SupplierListSerializer(many=True)})
+    @action(detail=True, methods=["get"], pagination_class=None)
     def subsidiaries(self, request, pk=None):
         """Suppliers that are subsidiaries (filiales) of this supplier."""
         supplier = self.get_object()
         subs = supplier.subsidiaries.all()
         return Response(SupplierListSerializer(subs, many=True).data)
 
+    @extend_schema(responses={200: obj(
+        required=("total", "by_type", "by_status", "by_criticality"),
+        total=INTEGER, by_type=COUNTS, by_status=COUNTS, by_criticality=COUNTS,
+    )})
     @action(detail=False, methods=["get"])
     def dashboard(self, request):
         qs = self.filter_queryset(self.get_queryset())
@@ -428,7 +566,7 @@ class SupplierContactViewSet(ScopeFilterAPIMixin, viewsets.ModelViewSet):
     ordering_fields = ["name", "created_at"]
 
 
-class SupplierDependencyViewSet(ScopeFilterAPIMixin, BatchCreateMixin, LifecycleAPIMixin, HistoryAPIMixin, CreatedByMixin, viewsets.ModelViewSet):
+class SupplierDependencyViewSet(ScopeFilterAPIMixin, BatchCreateMixin, HistoryAPIMixin, CreatedByMixin, viewsets.ModelViewSet):
     queryset = SupplierDependency.objects.select_related(
         "support_asset", "supplier"
     ).all()

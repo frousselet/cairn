@@ -147,7 +147,7 @@ class _ControlFieldsMixin(serializers.Serializer):
     is_test_overdue = serializers.SerializerMethodField()
     is_effectiveness_stale = serializers.SerializerMethodField()
 
-    def get_owner_name(self, obj):
+    def get_owner_name(self, obj) -> str:
         return _user_name(obj.owner)
 
     def _next_due(self, obj):
@@ -156,17 +156,17 @@ class _ControlFieldsMixin(serializers.Serializer):
             return obj._next_test_due
         return obj.next_test_due
 
-    def get_next_test_due(self, obj):
+    def get_next_test_due(self, obj) -> str | None:
         due = self._next_due(obj)
         return due.isoformat() if due else None
 
-    def get_is_test_overdue(self, obj):
+    def get_is_test_overdue(self, obj) -> bool:
         from django.utils import timezone
 
         due = self._next_due(obj)
         return due is not None and due < timezone.localdate()
 
-    def get_is_effectiveness_stale(self, obj):
+    def get_is_effectiveness_stale(self, obj) -> bool:
         from controls.constants import ControlEffectiveness
 
         return self.get_is_test_overdue(obj) and obj.effectiveness != ControlEffectiveness.NOT_TESTED
@@ -228,7 +228,7 @@ class ControlListSerializer(_ControlFieldsMixin, serializers.ModelSerializer):
         ]
         read_only_fields = fields
 
-    def get_requirement_count(self, obj):
+    def get_requirement_count(self, obj) -> int:
         annotated = getattr(obj, "_requirement_count", None)
         return annotated if annotated is not None else obj.requirements.count()
 
@@ -280,10 +280,10 @@ class ControlTestSerializer(CompletenessSerializerMixin, _CleanedModelSerializer
             raise serializers.ValidationError({"control": [_("A test that has runs cannot move to another control.")]})
         return super().validate(attrs)
 
-    def get_tester_name(self, obj):
+    def get_tester_name(self, obj) -> str:
         return _user_name(obj.tester)
 
-    def get_latest_result(self, obj):
+    def get_latest_result(self, obj) -> str | None:
         return obj.latest_result
 
 
@@ -388,19 +388,19 @@ class ControlTestRunSerializer(CompletenessSerializerMixin, _CleanedModelSeriali
             validated_data["performed_by"] = test.tester or _request_user(self)
         return super().create(validated_data)
 
-    def get_performed_by_name(self, obj):
+    def get_performed_by_name(self, obj) -> str:
         return _user_name(obj.performed_by)
 
-    def get_reviewed_by_name(self, obj):
+    def get_reviewed_by_name(self, obj) -> str:
         return _user_name(obj.reviewed_by)
 
-    def get_needs_finding(self, obj):
+    def get_needs_finding(self, obj) -> bool:
         return obj.needs_finding
 
-    def get_finding(self, obj):
+    def get_finding(self, obj) -> dict | None:
         return raised_finding_payload(obj)
 
-    def get_evidence(self, obj):
+    def get_evidence(self, obj) -> list[dict]:
         return [evidence_payload(item) for item in obj.evidence.all()]
 
 

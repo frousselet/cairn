@@ -374,6 +374,21 @@ TERMS = (
         _("A procedure of your organization written for the AI assistants connected to Cairn : they read it once it is validated."),
         pgettext_lazy("glossary : other names", "skill, playbook"), "mcp_skills:skill-list",
     ),
+    Term(
+        "webhook", _("Webhook"),
+        _("An address of another tool to which Cairn sends each event as it happens : a record created, changed, deleted or moved to another step, signed with a secret."),
+        pgettext_lazy("glossary : other names", "HTTP callback, event subscription"), "webhooks:webhook-list",
+    ),
+    Term(
+        "single_sign_on", _("Single sign-on"),
+        _("Signing in to Cairn with the account of your organisation, checked by its identity provider, instead of a password kept by Cairn."),
+        pgettext_lazy("glossary : other names", "SSO, federated sign-in"),
+    ),
+    Term(
+        "identity_provider", _("Identity provider"),
+        _("The service of your organisation that checks who people are and tells Cairn, for example Entra ID, Okta or Keycloak. Its groups can make a person a member of a group of Cairn."),
+        pgettext_lazy("glossary : other names", "IdP, directory"), "accounts:group-list",
+    ),
 )
 
 

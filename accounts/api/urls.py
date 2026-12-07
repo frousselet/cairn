@@ -28,6 +28,9 @@ urlpatterns = [
         name="api-module-completeness",
     ),
 
+    # Single sign-on : the addresses to give the identity provider
+    path("sso/", views.SingleSignOnAPIView.as_view(), name="api-sso"),
+
     # Company settings
     path("company-settings/", views.CompanySettingsAPIView.as_view(), name="api-company-settings"),
 

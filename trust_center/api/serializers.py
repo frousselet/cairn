@@ -43,10 +43,10 @@ class PublicCertificationSerializer(serializers.Serializer):
     )
     logo = serializers.SerializerMethodField()
 
-    def get_description(self, obj):
+    def get_description(self, obj) -> str:
         return clean_html(obj.public_description)
 
-    def get_logo(self, obj):
+    def get_logo(self, obj) -> str:
         return _pick_logo(obj.framework)
 
 
@@ -57,7 +57,7 @@ class PublicSubprocessorSerializer(serializers.Serializer):
     website = serializers.CharField(source="public_website", read_only=True)
     logo = serializers.SerializerMethodField()
 
-    def get_logo(self, obj):
+    def get_logo(self, obj) -> str:
         return _pick_logo(obj.supplier)
 
 
@@ -67,7 +67,7 @@ class PublicMeasureSerializer(serializers.Serializer):
     icon = serializers.CharField(read_only=True)
     category = serializers.CharField(source="get_category_display", read_only=True)
 
-    def get_description(self, obj):
+    def get_description(self, obj) -> str:
         return clean_html(obj.description)
 
 
@@ -78,7 +78,7 @@ class PublicDocumentSerializer(serializers.Serializer):
     access = serializers.CharField(read_only=True)
     requires_nda = serializers.BooleanField(read_only=True)
 
-    def get_description(self, obj):
+    def get_description(self, obj) -> str:
         return clean_html(obj.description)
 
 

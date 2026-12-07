@@ -27,6 +27,7 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db.models import Count
 from django.db.models.deletion import ProtectedError
 from django.utils.translation import gettext_lazy as _
+from drf_spectacular.utils import extend_schema
 from rest_framework import mixins, serializers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import APIException, PermissionDenied
@@ -36,6 +37,7 @@ from rest_framework.response import Response
 from accounts.api.mixins import HistoryAPIMixin, LifecycleAPIMixin, ScopeFilterAPIMixin
 from accounts.api.permissions import ModulePermission
 from compliance.constants import FindingType
+from core.openapi import STRING, UUID, obj
 from continuity.models import (
     BiaEntry,
     BusinessImpactAnalysis,
@@ -311,7 +313,13 @@ class PlanActivationViewSet(ScopeFilterAPIMixin, LifecycleAPIMixin, HistoryAPIMi
         activation = self.get_queryset().get(pk=activation.pk)
         return Response(self.get_serializer(activation).data, status=status.HTTP_201_CREATED)
 
-    @action(detail=True, methods=["get", "post"], url_path="log")
+    @extend_schema(methods=["GET"], responses={200: ActivationLogEntrySerializer(many=True)})
+    @extend_schema(
+        methods=["POST"],
+        request={"application/json": obj(required=("text",), text=STRING, step_id={**UUID, "nullable": True})},
+        responses={201: ActivationLogEntrySerializer},
+    )
+    @action(detail=True, methods=["get", "post"], url_path="log", pagination_class=None)
     def log(self, request, **kwargs):
         """GET : the log, oldest first. POST : append an entry
         (``{"text": "...", "step_id": "<uuid>"}``; a step marks it reached,

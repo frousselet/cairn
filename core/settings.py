@@ -104,6 +104,7 @@ INSTALLED_APPS = [
     "django_htmx",
     "core",
     "rest_framework",
+    "drf_spectacular",
     "rest_framework_simplejwt",
     "rest_framework_simplejwt.token_blacklist",
     "django_filters",
@@ -123,6 +124,7 @@ INSTALLED_APPS = [
     "mcp",
     "assistant",
     "trust_center",
+    "webhooks",
 ]
 
 MIDDLEWARE = [
@@ -293,6 +295,7 @@ AUTH_USER_MODEL = "accounts.User"
 AUTHENTICATION_BACKENDS = [
     "accounts.backends.EmailAuthBackend",
     "accounts.backends.PasskeyAuthBackend",
+    "accounts.backends.SingleSignOnBackend",
     "accounts.backends.GroupPermissionBackend",
 ]
 
@@ -306,6 +309,18 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
     {"NAME": "accounts.validators.ComplexityValidator"},
 ]
+
+# How many of a person's last passwords they cannot set again (RP-03), the
+# current one included. Only the hashes are kept, as many as this number. 0
+# turns the rule off.
+PASSWORD_HISTORY_COUNT = int(os.environ.get("PASSWORD_HISTORY_COUNT", "5"))
+if PASSWORD_HISTORY_COUNT < 0:
+    raise ImproperlyConfigured("PASSWORD_HISTORY_COUNT cannot be negative.")
+if PASSWORD_HISTORY_COUNT:
+    AUTH_PASSWORD_VALIDATORS.append({
+        "NAME": "accounts.validators.PasswordHistoryValidator",
+        "OPTIONS": {"history": PASSWORD_HISTORY_COUNT},
+    })
 
 LANGUAGE_CODE = "en"
 
@@ -372,6 +387,24 @@ MAP_TILE_ATTRIBUTION = os.environ.get(
     '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
 )
 
+# Webhooks (webhooks/) : the server POSTs a signed event to the addresses a
+# user subscribed, on every creation, update, deletion and lifecycle
+# transition of a record they may read. Off by default : with it off no
+# event is written and nothing leaves the instance, whatever is subscribed.
+# Every address is checked before each attempt : HTTPS only, and only public
+# addresses, unless the two settings below say otherwise (a receiver on the
+# private network of the instance, a test receiver without TLS).
+WEBHOOKS_ENABLED = os.environ.get("WEBHOOKS_ENABLED", "False").lower() in ("true", "1", "yes")
+WEBHOOKS_ALLOW_HTTP = os.environ.get("WEBHOOKS_ALLOW_HTTP", "False").lower() in ("true", "1", "yes")
+WEBHOOKS_ALLOW_PRIVATE_NETWORKS = os.environ.get(
+    "WEBHOOKS_ALLOW_PRIVATE_NETWORKS", "False"
+).lower() in ("true", "1", "yes")
+# Seconds an attempt waits for the receiver, seconds between two passes of the
+# worker, and days a delivered or failed delivery is kept.
+WEBHOOKS_TIMEOUT_SECONDS = int(os.environ.get("WEBHOOKS_TIMEOUT_SECONDS", "10"))
+WEBHOOKS_POLL_SECONDS = int(os.environ.get("WEBHOOKS_POLL_SECONDS", "5"))
+WEBHOOKS_RETENTION_DAYS = int(os.environ.get("WEBHOOKS_RETENTION_DAYS", "30"))
+
 # Content Security Policy (core/csp.py) : `enforce` (the default) makes the
 # browser refuse what the policy does not allow, `report` only logs it in the
 # browser console (to try the policy on an instance behind a proxy that
@@ -421,6 +454,8 @@ REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": [
         "context.api.renderers.StandardJSONRenderer",
     ],
+    # The OpenAPI schema of /api/v1/ is generated from the code (core/openapi.py).
+    "DEFAULT_SCHEMA_CLASS": "core.openapi.CairnAutoSchema",
     # Throttling is opt-in per view (public Trust Center read endpoints only,
     # via AnonRateThrottle); the authenticated app is not throttled. The public
     # gated-request form is a Django view rate-limited separately in its view.
@@ -431,6 +466,23 @@ REST_FRAMEWORK = {
         "oauth_register": "30/hour",
         "oauth_token": "300/hour",
     },
+}
+
+# The OpenAPI schema of the REST API, served at /api/v1/schema/ and shown at
+# /api/v1/docs/ to a signed-in person (core/openapi.py).
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Cairn REST API",
+    "DESCRIPTION": (
+        "The REST API of Cairn, under /api/v1/. Every request acts as a person : a session, "
+        "a JWT (/api/v1/auth/login/) or an OAuth 2.0 access token (/api/v1/oauth/token/), "
+        "with that person's permissions and scopes. A successful answer is "
+        '{"status": "success", "data": ...}; a list is paginated and adds "meta".'
+    ),
+    "VERSION": APP_VERSION,
+    "SCHEMA_PATH_PREFIX": r"/api/v1",
+    "SERVE_INCLUDE_SCHEMA": False,
+    "COMPONENT_SPLIT_REQUEST": True,
+    "POSTPROCESSING_HOOKS": ["core.openapi.postprocess"],
 }
 
 # Days an OAuth access token (MCP clients, API scripts) stays valid. A bearer
@@ -456,6 +508,65 @@ if MCP_EMA_ACCESS_TOKEN_LIFETIME_HOURS < 1:
     raise ImproperlyConfigured("MCP_EMA_ACCESS_TOKEN_LIFETIME_HOURS must be at least 1.")
 if MCP_EMA_ISSUER and not MCP_EMA_ISSUER.startswith("https://"):
     raise ImproperlyConfigured("MCP_EMA_ISSUER must be an https URL.")
+
+# Single sign-on (accounts/sso/) : a person signs in with the account of their
+# organization, checked by its identity provider. Off until a provider is
+# named : no button on the sign-in page, no call to anyone.
+#
+# OpenID Connect : the issuer exactly as it appears in the ID tokens' ``iss``,
+# and the client registered there (redirect address :
+# https://<host>/accounts/sso/oidc/callback/). Once named, the server reads the
+# issuer's OpenID configuration and signing keys, exchanges the code of each
+# sign-in for its tokens and, when the ID token carries no email, reads the
+# user information endpoint (traffic leaving the instance, to the issuer only).
+SSO_OIDC_ISSUER = os.environ.get("SSO_OIDC_ISSUER", "").strip()
+SSO_OIDC_CLIENT_ID = os.environ.get("SSO_OIDC_CLIENT_ID", "").strip()
+# Empty for a public client (PKCE only).
+SSO_OIDC_CLIENT_SECRET = os.environ.get("SSO_OIDC_CLIENT_SECRET", "")
+SSO_OIDC_SCOPES = os.environ.get("SSO_OIDC_SCOPES", "openid email profile").strip()
+# The claim of the ID token that lists the person's groups.
+SSO_OIDC_GROUPS_CLAIM = os.environ.get("SSO_OIDC_GROUPS_CLAIM", "groups").strip()
+# The name on the button of the sign-in page : "Sign in with <name>".
+SSO_OIDC_NAME = os.environ.get("SSO_OIDC_NAME", "OpenID Connect").strip()
+if SSO_OIDC_ISSUER and not SSO_OIDC_ISSUER.startswith("https://"):
+    raise ImproperlyConfigured("SSO_OIDC_ISSUER must be an https URL.")
+if SSO_OIDC_ISSUER and not SSO_OIDC_CLIENT_ID:
+    raise ImproperlyConfigured("SSO_OIDC_ISSUER needs SSO_OIDC_CLIENT_ID.")
+if SSO_OIDC_ISSUER and "openid" not in SSO_OIDC_SCOPES.split():
+    raise ImproperlyConfigured("SSO_OIDC_SCOPES must include openid.")
+
+# SAML 2.0 : the identity provider's entity ID, its single sign-on address
+# (HTTP-Redirect binding) and its signing certificate (PEM, or the base64 body
+# of the metadata; several separated by commas during a rollover). The server
+# calls nobody : the browser carries the request and the signed response. The
+# metadata of this instance, to give the identity provider, is at
+# https://<host>/accounts/sso/saml/metadata/.
+SSO_SAML_IDP_ENTITY_ID = os.environ.get("SSO_SAML_IDP_ENTITY_ID", "").strip()
+SSO_SAML_IDP_SSO_URL = os.environ.get("SSO_SAML_IDP_SSO_URL", "").strip()
+SSO_SAML_IDP_CERTIFICATE = os.environ.get("SSO_SAML_IDP_CERTIFICATE", "").strip()
+# The entity ID of this instance. Empty : the address of its metadata.
+SSO_SAML_SP_ENTITY_ID = os.environ.get("SSO_SAML_SP_ENTITY_ID", "").strip()
+# The attributes that carry the email and the groups. Empty : the usual names
+# (email, mail, the Microsoft claim types; groups, memberOf, Group).
+SSO_SAML_EMAIL_ATTRIBUTE = os.environ.get("SSO_SAML_EMAIL_ATTRIBUTE", "").strip()
+SSO_SAML_GROUPS_ATTRIBUTE = os.environ.get("SSO_SAML_GROUPS_ATTRIBUTE", "").strip()
+SSO_SAML_NAME = os.environ.get("SSO_SAML_NAME", "SAML 2.0").strip()
+_saml_settings = (SSO_SAML_IDP_ENTITY_ID, SSO_SAML_IDP_SSO_URL, SSO_SAML_IDP_CERTIFICATE)
+if any(_saml_settings) and not all(_saml_settings):
+    raise ImproperlyConfigured(
+        "SAML needs SSO_SAML_IDP_ENTITY_ID, SSO_SAML_IDP_SSO_URL and SSO_SAML_IDP_CERTIFICATE together."
+    )
+if SSO_SAML_IDP_SSO_URL and not SSO_SAML_IDP_SSO_URL.startswith("https://"):
+    raise ImproperlyConfigured("SSO_SAML_IDP_SSO_URL must be an https URL.")
+
+# A person the identity provider vouches for and who has no account yet gets
+# one at their first sign-in. Off : an administrator creates the account first.
+SSO_CREATE_USERS = os.environ.get("SSO_CREATE_USERS", "False").lower() in ("true", "1", "yes")
+# A first sign-in may take over the existing account that has the same email.
+# Off : the account must already carry the person's identity, or be new. Turn it
+# on only for a provider that controls the emails it asserts (never a provider
+# where anyone can set their own address).
+SSO_LINK_EXISTING_USERS = os.environ.get("SSO_LINK_EXISTING_USERS", "False").lower() in ("true", "1", "yes")
 
 # Email (notifications)
 # Defaults to the console backend in DEBUG so no SMTP setup is needed in dev.

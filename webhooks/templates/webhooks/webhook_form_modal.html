@@ -1,0 +1,8 @@
+{% extends "includes/modal_form.html" %}
+{% load i18n %}
+{% comment %}
+  Create or edit a webhook in the drawer. Fields, steps and helpers come from
+  WebhookForm; the shell renders them. The secret is never a field : Cairn
+  generates it and the page of the webhook shows it once.
+{% endcomment %}
+{% block modal_title_icon %}<span class="drawer-title-icon"><i class="bi bi-broadcast"></i></span>{% endblock %}

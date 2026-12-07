@@ -977,6 +977,7 @@ def register_all_tools(server):
     _register_trust_center_tools(server)
     _register_assistant_tools(server)
     _register_skill_tools(server)
+    _register_webhook_tools(server)
     _register_file_tools(server)
     _register_app_tools(server)
 
@@ -1262,6 +1263,219 @@ def _register_skill_tools(server):
     )
 
 
+# ── Webhooks ──────────────────────────────────────────────
+
+def _register_webhook_tools(server):
+    """Register the tools that manage the caller's webhooks (``webhooks/``).
+
+    A webhook acts as its owner : a tool reaches the caller's own webhooks, a
+    superuser's every one, and creates one for the caller only. The secret is
+    answered on creation and on rotation, never read back.
+    """
+    from webhooks import delivery as webhook_delivery
+    from webhooks.api.serializers import WebhookCreatedSerializer, WebhookDeliverySerializer, WebhookSerializer
+    from webhooks.constants import DeliveryState
+    from webhooks.events import event_types
+    from webhooks.models import Webhook, WebhookDelivery
+
+    def _own(user):
+        webhooks = _reach(user, Webhook).select_related("owner")
+        return webhooks if user.is_superuser else webhooks.filter(owner=user)
+
+    def _own_pk(user, model, pk):
+        return _own(user).get(pk=pk)
+
+    def _one(user, arguments):
+        pk = arguments.get("id")
+        if not pk:
+            raise InvalidParamsError("id is required.")
+        try:
+            return _own(user).get(pk=pk)
+        except (Webhook.DoesNotExist, ValidationError, ValueError):
+            return None
+
+    def _limits(arguments):
+        try:
+            limit = max(1, min(int(arguments.get("limit") or 25), 100))
+            offset = max(0, int(arguments.get("offset") or 0))
+        except (TypeError, ValueError) as exc:
+            raise InvalidParamsError("limit and offset are integers.") from exc
+        return limit, offset
+
+    def _errors(serializer):
+        return _error("; ".join(
+            f"{field}: {' '.join(str(message) for message in messages)}"
+            for field, messages in serializer.errors.items()
+        ))
+
+    @require_perm("system.webhooks.read")
+    def list_webhooks(user, arguments):
+        webhooks = _own(user)
+        search = (arguments.get("search") or "").strip()
+        if search:
+            webhooks = webhooks.filter(Q(name__icontains=search) | Q(url__icontains=search))
+        limit, offset = _limits(arguments)
+        return {
+            "total": webhooks.count(),
+            "items": WebhookSerializer(webhooks.order_by("name")[offset:offset + limit], many=True).data,
+        }
+
+    @require_perm("system.webhooks.read")
+    def get_webhook(user, arguments):
+        webhook = _one(user, arguments)
+        if webhook is None:
+            return _error("Webhook not found.")
+        return WebhookSerializer(webhook).data
+
+    @require_perm("system.webhooks.create")
+    def create_webhook(user, arguments):
+        serializer = WebhookSerializer(data={
+            key: arguments[key] for key in ("name", "url", "modules", "actions", "is_active") if key in arguments
+        })
+        if not serializer.is_valid():
+            return _errors(serializer)
+        webhook = serializer.save(owner=user)
+        data = WebhookCreatedSerializer(webhook).data
+        data["secret"] = webhook.secret
+        return data
+
+    @require_perm("system.webhooks.update")
+    def update_webhook(user, arguments):
+        webhook = _one(user, arguments)
+        if webhook is None:
+            return _error("Webhook not found.")
+        serializer = WebhookSerializer(webhook, partial=True, data={
+            key: arguments[key] for key in ("name", "url", "modules", "actions", "is_active") if key in arguments
+        })
+        if not serializer.is_valid():
+            return _errors(serializer)
+        return WebhookSerializer(serializer.save()).data
+
+    @require_perm("system.webhooks.delete")
+    @asks(confirm_deletion(Webhook, _own_pk))
+    def delete_webhook(user, arguments):
+        webhook = _one(user, arguments)
+        if webhook is None:
+            return _error("Webhook not found.")
+        webhook.delete()
+        return {"deleted": True}
+
+    @require_perm("system.webhooks.update")
+    def rotate_webhook_secret(user, arguments):
+        webhook = _one(user, arguments)
+        if webhook is None:
+            return _error("Webhook not found.")
+        return {"id": str(webhook.pk), "secret": webhook.rotate_secret()}
+
+    @require_perm("system.webhooks.update")
+    def test_webhook(user, arguments):
+        webhook = _one(user, arguments)
+        if webhook is None:
+            return _error("Webhook not found.")
+        try:
+            row = webhook_delivery.send_test_event(webhook, user)
+        except webhook_delivery.WebhooksDisabled:
+            return _error("Webhooks are turned off on this instance (WEBHOOKS_ENABLED) : nothing is sent.")
+        return WebhookDeliverySerializer(row).data
+
+    @require_perm("system.webhooks.read")
+    def list_webhook_deliveries(user, arguments):
+        pk = arguments.get("webhook_id")
+        if not pk:
+            raise InvalidParamsError("webhook_id is required.")
+        try:
+            webhook = _own(user).get(pk=pk)
+        except (Webhook.DoesNotExist, ValidationError, ValueError):
+            return _error("Webhook not found.")
+        rows = _reach(user, WebhookDelivery).filter(webhook=webhook).exclude(state=DeliveryState.QUEUED)
+        state = arguments.get("state")
+        if state:
+            rows = rows.filter(state=state)
+        limit, offset = _limits(arguments)
+        return {
+            "total": rows.count(),
+            "items": WebhookDeliverySerializer(rows.order_by("-created_at")[offset:offset + limit], many=True).data,
+        }
+
+    @require_perm("system.webhooks.read")
+    def list_webhook_events(user, arguments):
+        return {"items": event_types()}
+
+    writable = {
+        "name": {"type": "string", "description": "Name of the receiver, e.g. SIEM of the security team"},
+        "url": {"type": "string", "description": (
+            "Address the events are POSTed to : https, reachable on the internet, without credentials "
+            "(unless the operator allows http or private networks)"
+        )},
+        "modules": {"type": "array", "items": {"type": "string"}, "description": (
+            "Modules whose events are sent (context, assets, risks, compliance, incidents, documents, training, "
+            "controls, continuity, reports, trust_center); empty for every module"
+        )},
+        "actions": {"type": "array", "items": {"type": "string", "enum": ["created", "updated", "deleted", "transitioned"]},
+                    "description": "Events sent : created, updated, deleted, transitioned (lifecycle step change)"},
+        "is_active": {"type": "boolean", "description": "Turned off, the webhook receives nothing (default true)"},
+    }
+    server.register_tool(
+        "list_webhooks",
+        "List the caller's webhooks (every webhook for a superuser) : name, address, modules, events, active. "
+        "The secret is never listed, only its last four characters.",
+        _list_schema(),
+        list_webhooks,
+    )
+    server.register_tool("get_webhook", "Read one of the caller's webhooks by id.", _id_schema(), get_webhook)
+    server.register_tool(
+        "create_webhook",
+        "Create a webhook for the caller : Cairn POSTs a signed event to its address on every creation, update, "
+        "deletion or lifecycle transition of a record the caller may read, in the chosen modules. Answers the "
+        "secret once : the receiver checks the Cairn-Signature header (t=<timestamp>,v1=<HMAC-SHA256 of "
+        "'<timestamp>.<body>'>) with it. Nothing is sent while the operator has not turned webhooks on.",
+        _obj_schema(writable, ["name", "url", "actions"]),
+        create_webhook,
+    )
+    server.register_tool(
+        "update_webhook",
+        "Change one of the caller's webhooks : its name, address, modules, events, or turn it off (its pending "
+        "deliveries are then cancelled).",
+        _obj_schema({"id": {"type": "string", "description": "UUID of the webhook"}, **writable}, ["id"]),
+        update_webhook,
+    )
+    server.register_tool(
+        "delete_webhook", "Delete one of the caller's webhooks and its deliveries.", _id_schema(), delete_webhook,
+    )
+    server.register_tool(
+        "rotate_webhook_secret",
+        "Give one of the caller's webhooks a new secret and answer it, this once. The previous secret no longer "
+        "signs anything : the receiver must be given the new one.",
+        _id_schema(),
+        rotate_webhook_secret,
+    )
+    server.register_tool(
+        "test_webhook",
+        "Send the ping event to one of the caller's webhooks now, once, and answer how the attempt went "
+        "(status, response code, error).",
+        _id_schema(),
+        test_webhook,
+    )
+    server.register_tool(
+        "list_webhook_deliveries",
+        "List the deliveries of one of the caller's webhooks, newest first : event, payload, status (pending, "
+        "delivered, failed), attempts, last response code and error.",
+        _obj_schema({
+            "webhook_id": {"type": "string", "description": "UUID of the webhook"},
+            "state": {"type": "string", "enum": ["pending", "delivered", "failed"], "description": "Only this status"},
+            "limit": {"type": "integer", "description": "Max items to return (default 25, max 100)"},
+            "offset": {"type": "integer", "description": "Offset for pagination"},
+        }, ["webhook_id"]),
+        list_webhook_deliveries,
+    )
+    server.register_tool(
+        "list_webhook_events",
+        "List every event a webhook may receive, named <module>.<entity>.<action> (e.g. context.issue.updated).",
+        {"type": "object", "properties": {}},
+        list_webhook_events,
+    )
+
+
 # ── Assistant Tool ────────────────────────────────────────
 
 def _register_assistant_tools(server):
@@ -1424,9 +1638,10 @@ Call `help` with a topic for detailed field-level documentation:
 | Documents | documents.* | Documented information (ISO 27001 clause 7.5): policies, procedures and charters, their approved versions, review cycle, acknowledgement campaigns and each person's acknowledgement |
 | Controls | controls.* | Security controls (ISO 27001 6.1.3, 9.1): the control register linked to requirements, risks, plans, assets, objectives and documents, its tests, their reviewed runs with evidence, derived effectiveness and requirement coverage |
 | Continuity | continuity.* | Business continuity (ISO 27001 A.5.29, A.5.30; ISO 22301 8.2 to 8.5): business impact analyses and their entries, continuity plans and their recovery steps, exercises, plan activations and their write-once log |
-| Accounts | system.* | Users, groups, permissions, access logs, company settings |
+| Accounts | system.* | Users, groups (and their identity provider groups), permissions, access logs, company settings, single sign-on |
 | Reports | compliance.report.* | SOA and audit report generation |
 | Agent skills | system.mcp_skill.* | The organization's procedures for agents : list_mcp_skills, create_mcp_skill, transition_mcp_skill. Validated, they are served by skills/list; one named like a shipped skill replaces it |
+| Webhooks | system.webhooks.* | The caller's webhooks, which send a signed event to another tool on every change of a record the caller may read : create_webhook (answers the secret once), list_webhook_deliveries, test_webhook, rotate_webhook_secret, list_webhook_events |
 
 ## Tool Naming Convention
 
@@ -12784,7 +12999,8 @@ def _register_accounts_tools(server):
             _get_handler(User,
                          ["id", "email", "first_name", "last_name", "job_title",
                           "department", "phone", "language", "timezone",
-                          "is_active", "last_login", "created_at", "updated_at"])
+                          "is_active", "last_login", "created_at", "updated_at",
+                          "identity_provider", "external_id"])
         ),
     )
 
@@ -12945,6 +13161,60 @@ def _register_accounts_tools(server):
         "version, the latest published version and the URL of its release notes.",
         {"type": "object", "properties": {}},
         check_for_updates,
+    )
+
+    def describe_rest_api(user, arguments):
+        from core.openapi import describe_operations
+
+        try:
+            limit = max(1, min(int(arguments.get("limit") or 200), 1000))
+        except (TypeError, ValueError):
+            return _error("limit must be an integer")
+        result = describe_operations(
+            path_prefix=(arguments.get("path_prefix") or "").strip(),
+            method=(arguments.get("method") or "").strip(),
+            operation_id=(arguments.get("operation_id") or "").strip(),
+            limit=limit,
+        )
+        if result is None:
+            return _error("No operation with this operation_id")
+        result["schema_url"] = "/api/v1/schema/"
+        result["viewer_url"] = "/api/v1/docs/"
+        return result
+
+    server.register_tool(
+        "describe_rest_api",
+        "Describe the REST API of this instance (/api/v1/) from its OpenAPI 3 schema, the one "
+        "served at /api/v1/schema/ and shown at /api/v1/docs/. Without operation_id : the list of "
+        "operations (operation_id, method, path, tags, summary), narrowed by path_prefix and method, "
+        "with 'count' and 'truncated'. With operation_id : that operation in full (parameters, "
+        "request body, answers) and every component schema it references. A successful answer of "
+        "the API is wrapped as {\"status\": \"success\", \"data\": ...}; a list is paginated and adds "
+        "\"meta\". Every request acts as the person signed in, with their permissions and scopes.",
+        {
+            "type": "object",
+            "properties": {
+                "path_prefix": {
+                    "type": "string",
+                    "description": "Only the paths starting with this prefix, e.g. '/api/v1/risks/'.",
+                },
+                "method": {
+                    "type": "string",
+                    "description": "Only the operations of this HTTP method.",
+                    "enum": ["GET", "POST", "PUT", "PATCH", "DELETE", "get", "post", "put", "patch", "delete"],
+                },
+                "operation_id": {
+                    "type": "string",
+                    "description": "The operation to describe in full, as the list names it "
+                                   "(e.g. 'context_scopes_list').",
+                },
+                "limit": {
+                    "type": "integer",
+                    "description": "Most operations listed (default 200, at most 1000).",
+                },
+            },
+        },
+        describe_rest_api,
     )
 
     # ── Saved filters (per-user list filters; own + shared) ──
@@ -13329,15 +13599,77 @@ def _register_accounts_tools(server):
             "description": group.description,
             "is_system": group.is_system,
             "permissions": perms,
+            "identity_provider_groups": group.identity_provider_groups,
             "user_count": user_count,
             "created_at": group.created_at.isoformat(),
         }
 
     server.register_tool(
         "get_group",
-        "Get group details including permissions",
+        "Get group details including permissions and the identity provider groups mapped to it",
         _id_schema(),
         get_group,
+    )
+
+    @require_perm("system.groups.update")
+    def set_group_identity_provider_groups(user, arguments):
+        """Map a group to the groups of the identity provider (single sign-on)."""
+        pk = arguments.get("id")
+        if not pk:
+            raise InvalidParamsError("id is required.")
+        values = arguments.get("identity_provider_groups")
+        if not isinstance(values, list) or not all(isinstance(value, str) for value in values):
+            raise InvalidParamsError("identity_provider_groups must be an array of strings.")
+        try:
+            group = _fetch(user, Group, pk=pk)
+        except Group.DoesNotExist:
+            return _error("Group not found.")
+        kept = []
+        for value in values:
+            value = value.strip()
+            if len(value) > 255:
+                return _error("A value has at most 255 characters.")
+            if value and value not in kept:
+                kept.append(value)
+        group.identity_provider_groups = kept
+        group.save(update_fields=["identity_provider_groups", "updated_at"])
+        return {"id": str(group.id), "name": group.name, "identity_provider_groups": kept}
+
+    server.register_tool(
+        "set_group_identity_provider_groups",
+        "Set the values of the identity provider's groups claim that make a person a member of this group. "
+        "At each single sign-on, the person joins the group when one of them is among their groups, and "
+        "leaves it otherwise; an empty list returns the group to members managed by hand. Values are "
+        "compared exactly (case included). Requires system.groups.update.",
+        _obj_schema(
+            {
+                "id": {"type": "string", "description": "UUID of the group. Use list_groups."},
+                "identity_provider_groups": {
+                    "type": "array", "items": {"type": "string"},
+                    "description": "Group values as the identity provider sends them (names, or object IDs for Entra ID).",
+                },
+            },
+            required=["id", "identity_provider_groups"],
+        ),
+        set_group_identity_provider_groups,
+    )
+
+    @require_perm("system.config.read")
+    def get_single_sign_on(user, arguments):
+        """How this instance signs people in through an identity provider."""
+        from accounts.sso import describe
+
+        return describe()
+
+    server.register_tool(
+        "get_single_sign_on",
+        "Describe single sign-on on this instance : for OpenID Connect and SAML 2.0, whether it is on, the "
+        "identity provider named by the settings and the addresses to register there (redirect address, "
+        "entity ID, assertion consumer service, metadata; absolute when SITE_URL is set), and whether a first "
+        "sign-in creates an account or links the existing one with the same email. Read only : single sign-on "
+        "is configured by the settings of the instance. Never returns the client secret. Requires system.config.read.",
+        {"type": "object", "properties": {}},
+        get_single_sign_on,
     )
 
     # List permissions

@@ -43,6 +43,7 @@ from django.core.exceptions import ImproperlyConfigured
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.http import Http404, HttpResponse
 from django.utils.translation import gettext_lazy as _
+from drf_spectacular.utils import extend_schema
 from rest_framework import serializers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import APIException, PermissionDenied
@@ -854,6 +855,7 @@ class IncidentNotificationViewSet(
             return IncidentNotificationListSerializer
         return IncidentNotificationSerializer
 
+    @extend_schema(responses={200: IncidentNotificationSerializer(many=True)})
     @action(detail=False, methods=["get"], url_path="overdue")
     def overdue(self, request, **kwargs):
         """Every duty past its deadline with no filing recorded.

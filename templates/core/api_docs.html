@@ -1,0 +1,42 @@
+{% load static i18n %}<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}" data-theme-preference="{{ user.theme_preference|default:'system' }}">
+<head>
+  <meta charset="utf-8">
+  <script nonce="{% csp_nonce %}">
+  (function(){
+    var root = document.documentElement;
+    var pref = root.getAttribute('data-theme-preference');
+    if (pref !== 'light' && pref !== 'dark') {
+      pref = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    root.setAttribute('data-bs-theme', pref);
+  })();
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% trans "REST API" %} - {{ APP_NAME|default:"Cairn" }}</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'img/cairn_mark_sm.svg' %}">
+  <style>{% include "includes/font_faces.html" %}</style>
+  <link href="{% static 'css/cairn/00-tokens.css' %}" rel="stylesheet">
+  <link href="{% static 'vendor/swagger-ui/swagger-ui.css' %}" rel="stylesheet">
+  <link href="{% static 'css/cairn/api-docs.css' %}" rel="stylesheet">
+</head>
+<body class="api-docs">
+  <header class="api-docs__bar">
+    <a class="api-docs__brand" href="{% url 'home' %}">
+      <img src="{% static 'img/cairn_mark_sm.svg' %}" alt="" width="24" height="24">
+      <span>{{ APP_NAME|default:"Cairn" }}</span>
+    </a>
+    <h1 class="api-docs__title">{% trans "REST API" %}</h1>
+    <nav class="api-docs__links" aria-label="{% trans 'REST API' %}">
+      <a href="{% url 'api-schema' %}?format=json" download>{% trans "Download the schema" %}</a>
+      <a href="{% url 'home' %}">{% trans "Back to the application" %}</a>
+    </nav>
+  </header>
+  <main id="swagger-ui" class="api-docs__viewer"
+        data-schema-url="{% url 'api-schema' %}?format=json">
+    <noscript>{% trans "The viewer needs JavaScript. The schema itself can be downloaded above." %}</noscript>
+  </main>
+  <script src="{% static 'vendor/swagger-ui/swagger-ui-bundle.js' %}"></script>
+  <script src="{% static 'js/cairn/api-docs.js' %}"></script>
+</body>
+</html>

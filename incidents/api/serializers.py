@@ -253,8 +253,8 @@ class SecurityEventSerializer(CompletenessSerializerMixin, _CleanedModelSerializ
     vulnerability_reference = serializers.CharField(read_only=True)
     duplicate_of_reference = serializers.CharField(read_only=True)
     reported_by_supplier_name = serializers.CharField(read_only=True)
-    reporting_delay = serializers.DurationField(read_only=True)
-    reporting_delay_hours = serializers.FloatField(read_only=True)
+    reporting_delay = serializers.DurationField(read_only=True, allow_null=True)
+    reporting_delay_hours = serializers.FloatField(read_only=True, allow_null=True)
 
     class Meta:
         model = SecurityEvent
@@ -297,7 +297,7 @@ class SecurityEventListSerializer(serializers.ModelSerializer):
     status = serializers.CharField(source="workflow_state", read_only=True)
     reporter_name = serializers.CharField(read_only=True)
     incident_reference = serializers.CharField(read_only=True)
-    reporting_delay_hours = serializers.FloatField(read_only=True)
+    reporting_delay_hours = serializers.FloatField(read_only=True, allow_null=True)
 
     class Meta:
         model = SecurityEvent
@@ -335,9 +335,9 @@ class IncidentSerializer(CompletenessSerializerMixin, _CleanedModelSerializer):
     incident_manager_name = serializers.CharField(read_only=True)
     origin_supplier_name = serializers.CharField(read_only=True)
     parent_incident_reference = serializers.CharField(read_only=True)
-    awareness_gap = serializers.DurationField(read_only=True)
-    time_to_contain = serializers.DurationField(read_only=True)
-    time_to_recover = serializers.DurationField(read_only=True)
+    awareness_gap = serializers.DurationField(read_only=True, allow_null=True)
+    time_to_contain = serializers.DurationField(read_only=True, allow_null=True)
+    time_to_recover = serializers.DurationField(read_only=True, allow_null=True)
     severity_raised_since_triage = serializers.BooleanField(read_only=True)
 
     class Meta:
@@ -424,7 +424,7 @@ class IncidentTimelineEntrySerializer(_ParentLockedMixin, _CleanedModelSerialize
     related_action_reference = serializers.CharField(read_only=True)
     related_evidence_reference = serializers.CharField(read_only=True)
     is_superseded = serializers.BooleanField(read_only=True)
-    recording_delay = serializers.DurationField(read_only=True)
+    recording_delay = serializers.DurationField(read_only=True, allow_null=True)
 
     class Meta:
         model = IncidentTimelineEntry
@@ -468,7 +468,7 @@ class IncidentResponseActionSerializer(_ParentLockedMixin, _CleanedModelSerializ
     performed_by_name = serializers.CharField(read_only=True)
     is_terminal = serializers.BooleanField(read_only=True)
     is_overdue = serializers.BooleanField(read_only=True)
-    execution_duration = serializers.DurationField(read_only=True)
+    execution_duration = serializers.DurationField(read_only=True, allow_null=True)
 
     class Meta:
         model = IncidentResponseAction
@@ -600,7 +600,7 @@ class EvidenceCustodyEventSerializer(_ParentLockedMixin, _CleanedModelSerializer
     actor_name = serializers.CharField(read_only=True)
     is_verification = serializers.BooleanField(read_only=True)
     verification_outcome = serializers.CharField(read_only=True)
-    recording_delay = serializers.DurationField(read_only=True)
+    recording_delay = serializers.DurationField(read_only=True, allow_null=True)
 
     class Meta:
         model = EvidenceCustodyEvent
@@ -966,7 +966,7 @@ class NotificationFilingSerializer(_ParentLockedMixin, _CleanedModelSerializer):
     supersedes_reference = serializers.CharField(read_only=True)
     is_superseded = serializers.BooleanField(read_only=True)
     has_proof = serializers.BooleanField(read_only=True)
-    recording_delay = serializers.DurationField(read_only=True)
+    recording_delay = serializers.DurationField(read_only=True, allow_null=True)
 
     class Meta:
         model = NotificationFiling

@@ -30,6 +30,15 @@ permissions on the wrong scopes still shows an empty list.
 way to answer "why can't they see this". It is recorded in the access log at both
 ends, so it is a traceable act rather than an invisible one.
 
+**Single sign-on** lets people sign in with the account of your organisation
+when your operator has named an identity provider (OpenID Connect or SAML 2.0) :
+the sign-in page then shows a *Sign in with ...* button per provider. Depending
+on how the instance is configured, a first sign-in creates the account, or takes
+over the one that has the same email; from then on the person is recognised by
+the identity the provider gives them, which their page shows under *Identity
+provider*. Signing out ends the Cairn session only. A refused sign-in is in the
+access log with its reason.
+
 ## Groups and permissions
 
 Six groups ship with the platform, from Super Administrator down to read-only
@@ -48,6 +57,12 @@ The complete catalogue is in the
 
 Custom groups are the normal case for a real organisation. Start from the
 shipped group closest to the role and adjust.
+
+A group can follow the groups of your identity provider : on its form, list
+under *Identity provider groups* the values the provider sends (one per line,
+for example `grc-auditors`, or the object ID of a group in Entra ID). At each
+single sign-on, a person joins the group when they have one of these values, and
+leaves it otherwise. A group with no value keeps the members you set by hand.
 
 On a group's page the permissions are listed module by module. Each module is
 a line showing how many of its permissions the group holds (`12 / 40`); open
@@ -103,6 +118,25 @@ the vocabulary stays shared rather than each person inventing their own.
 
 Issues personal iCal feeds so users can see Cairn deadlines in Outlook, Google
 Calendar or Apple Calendar. Each subscription is a token that can be revoked.
+
+## Webhooks
+
+A webhook sends the events of Cairn to another tool as they happen : a risk
+created, an incident closed, a document validated. **New webhook** asks for a
+name, the address of the receiver, the modules (none for every module) and the
+events (*Created*, *Updated*, *Deleted*, *Moved to another lifecycle step*).
+
+The page of the webhook then shows its **secret**, once : copy it into the
+receiver, which checks with it that each event comes from Cairn (the
+`Cairn-Signature` header). **Send a test event** checks the receiver at once;
+**Replace the secret** gives the webhook a new one, shown once again. The
+**Deliveries** card lists what was sent, with the answer of the receiver : a
+failed delivery is retried for about fifteen hours, then marked *Failed*.
+
+A webhook sends only what its owner may read, within their scopes, and only
+its owner (or a superuser) sees it. Nothing is sent while the operator of the
+instance has not turned webhooks on (`WEBHOOKS_ENABLED`) : the register then
+says so.
 
 ## Trust Center
 

@@ -248,7 +248,7 @@ class ComplianceAssessmentListSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["id", "created_at"]
 
-    def get_framework_names(self, obj):
+    def get_framework_names(self, obj) -> list[str]:
         return [fw.short_name or fw.name for fw in obj.frameworks.all()]
 
 
@@ -303,7 +303,7 @@ class ComplianceActionPlanSerializer(CompletenessSerializerMixin, serializers.Mo
             "status",
         ]
 
-    def get_allowed_transitions(self, obj):
+    def get_allowed_transitions(self, obj) -> list[str]:
         return obj.get_allowed_transitions()
 
 
@@ -325,8 +325,8 @@ class ActionPlanTransitionHistorySerializer(serializers.ModelSerializer):
         ]
         read_only_fields = fields
 
-    def get_performed_by_name(self, obj):
-        return obj.performed_by.get_full_name() or obj.performed_by.email
+    def get_performed_by_name(self, obj) -> str:
+        return obj.performed_by.display_name
 
 
 class ComplianceActionPlanListSerializer(serializers.ModelSerializer):
@@ -352,7 +352,7 @@ class ActionPlanCommentReplySerializer(serializers.ModelSerializer):
         ]
         read_only_fields = fields
 
-    def get_author_name(self, obj):
+    def get_author_name(self, obj) -> str:
         return obj.author.display_name
 
 
@@ -371,7 +371,7 @@ class ActionPlanCommentSerializer(serializers.ModelSerializer):
             "created_at", "updated_at",
         ]
 
-    def get_author_name(self, obj):
+    def get_author_name(self, obj) -> str:
         return obj.author.display_name
 
 

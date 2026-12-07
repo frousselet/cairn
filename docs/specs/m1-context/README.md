@@ -457,27 +457,7 @@ All interface labels, error messages and enum labels are externalized and transl
 
 ### Webhooks
 
-Each mutation event (create, update, delete, status change) can trigger a configurable webhook, allowing integration with third-party tools (SIEM, ITSM, BI tools, etc.).
-
-Typical payload:
-
-```json
-{
-  "event": "context.issue.updated",
-  "timestamp": "2026-02-27T14:30:00Z",
-  "tenant_id": "org_xxx",
-  "data": {
-    "entity_type": "Issue",
-    "entity_id": "uuid-xxx",
-    "action": "update",
-    "changes": { },
-    "actor": {
-      "user_id": "uuid-yyy",
-      "email": "user@example.com"
-    }
-  }
-}
-```
+Each creation, update, deletion and lifecycle transition of a record of the module is sent to the webhooks that receive it, signed with their secret : `context.<entity>.created`, `updated`, `deleted`, `transitioned` (`context.issue.updated`). The events, the payload, the signature, the retries and the reach of the owner are specified once, in [Webhooks](../governance/webhooks.md).
 
 ---
 
@@ -499,10 +479,10 @@ Typical payload:
 ### API
 
 - [ ] All documented endpoints are implemented and functional
-- [ ] The OpenAPI (Swagger) documentation is generated automatically
+- [x] The OpenAPI (Swagger) documentation is generated automatically (`/api/v1/schema/`, viewer at `/api/v1/docs/`)
 - [ ] Error codes and response structures comply with the specifications
 - [ ] Pagination, sorting and filtering work on all list endpoints
-- [ ] Webhooks are triggered for every mutation event
+- [x] Webhooks are triggered for every mutation event ([Webhooks](../governance/webhooks.md))
 
 ### Security
 

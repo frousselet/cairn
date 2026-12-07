@@ -51,6 +51,11 @@ class SwotAnalysis(ScopedModel):
         verbose_name = _("SWOT analysis")
         verbose_name_plural = _("SWOT analyses")
 
+    @property
+    def workflow_perm_namespace(self):
+        """The permission feature of the record : ``context.swot.*``, not the model name."""
+        return "context.swot"
+
     def __str__(self):
         return f"{self.reference} : {self.name}"
 

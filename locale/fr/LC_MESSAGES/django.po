@@ -25451,3 +25451,300 @@ msgstr "Relevé de conformité"
 
 msgid "Compliance snapshots"
 msgstr "Relevés de conformité"
+
+msgid "This password is your current one. Choose a new password."
+msgid_plural "This password is one of your last %(count)d. Choose a password you have not used recently."
+msgstr[0] "Ce mot de passe est votre mot de passe actuel. Choisissez-en un nouveau."
+msgstr[1] "Ce mot de passe fait partie de vos %(count)d derniers. Choisissez un mot de passe que vous n'avez pas utilisé récemment."
+
+msgid "The password must differ from your current one."
+msgid_plural "The password must differ from your last %(count)d passwords."
+msgstr[0] "Le mot de passe doit être différent de votre mot de passe actuel."
+msgstr[1] "Le mot de passe doit être différent de vos %(count)d derniers mots de passe."
+
+msgid "Password hash"
+msgstr "Empreinte du mot de passe"
+
+msgid "Set at"
+msgstr "Défini le"
+
+msgid "Previous password"
+msgstr "Ancien mot de passe"
+
+msgid "Previous passwords"
+msgstr "Anciens mots de passe"
+
+msgid "REST API"
+msgstr "API REST"
+
+msgid "Download the schema"
+msgstr "Télécharger le schéma"
+
+msgid "Back to the application"
+msgstr "Retour à l'application"
+
+msgid "The viewer needs JavaScript. The schema itself can be downloaded above."
+msgstr "La visionneuse a besoin de JavaScript. Le schéma lui-même se télécharge ci-dessus."
+
+msgid "A webhook sends the events of Cairn to another tool as they happen : a risk created, an incident closed, a document validated. Create one with the address of the receiver."
+msgstr "Un webhook envoie les événements de Cairn à un autre outil au moment où ils se produisent : un risque créé, un incident clos, un document validé. Créez-en un avec l'adresse du destinataire."
+
+msgid "An address of another tool to which Cairn sends each event as it happens : a record created, changed, deleted or moved to another step, signed with a secret."
+msgstr "Une adresse d'un autre outil à laquelle Cairn envoie chaque événement au moment où il se produit : un enregistrement créé, modifié, supprimé ou passé à une autre étape, signé avec un secret."
+
+#, python-format
+msgid "Are you sure you want to delete the webhook <strong>%(name)s</strong>?"
+msgstr "Voulez-vous vraiment supprimer le webhook <strong>%(name)s</strong> ?"
+
+msgid "Attempts"
+msgstr "Tentatives"
+
+msgid "Cairn sends each event there in a POST request, signed with the secret of the webhook."
+msgstr "Cairn y envoie chaque événement dans une requête POST, signée avec le secret du webhook."
+
+msgid "Delete webhook"
+msgstr "Supprimer le webhook"
+
+msgid "Delivered at"
+msgstr "Livré le"
+
+msgid "Delivered"
+msgstr "Livré"
+
+msgid "Deliveries"
+msgstr "Livraisons"
+
+msgid "Edit webhook"
+msgstr "Modifier le webhook"
+
+msgid "Enter a valid address."
+msgstr "Saisissez une adresse valide."
+
+msgid "Events"
+msgstr "Événements"
+
+msgid "Every module"
+msgstr "Tous les modules"
+
+msgid "Failed deliveries"
+msgstr "Livraisons en échec"
+
+msgid "For example : security monitoring tool, ticketing tool."
+msgstr "Par exemple : outil de supervision de la sécurité, outil de tickets."
+
+msgid "Header"
+msgstr "En-tête"
+
+msgid "Its deliveries are deleted with it, and its address receives nothing more."
+msgstr "Ses livraisons sont supprimées avec lui, et son adresse ne reçoit plus rien."
+
+msgid "Last delivery"
+msgstr "Dernière livraison"
+
+msgid "New webhook"
+msgstr "Nouveau webhook"
+
+msgid "Next attempt"
+msgstr "Prochaine tentative"
+
+msgid "No delivery yet."
+msgstr "Aucune livraison pour l'instant."
+
+msgid "No webhook yet."
+msgstr "Aucun webhook pour l'instant."
+
+msgid "None selected : every module, including those added later."
+msgstr "Aucun sélectionné : tous les modules, y compris ceux ajoutés plus tard."
+
+msgid "None yet"
+msgstr "Aucune pour l'instant"
+
+msgid "Payload"
+msgstr "Contenu envoyé"
+
+msgid "Queued"
+msgstr "En file d'attente"
+
+msgid "Receiver"
+msgstr "Destinataire"
+
+msgid "Replace the secret"
+msgstr "Remplacer le secret"
+
+msgid "Replace the secret? The receiver must be given the new one : deliveries signed with it no longer match the previous one."
+msgstr "Remplacer le secret ? Le destinataire doit recevoir le nouveau : les livraisons signées avec lui ne correspondent plus à l'ancien."
+
+msgid "Response code"
+msgstr "Code de réponse"
+
+msgid "Send a test event"
+msgstr "Envoyer un événement de test"
+
+msgid "Signature"
+msgstr "Signature"
+
+#, python-format
+msgid "Test event delivered : the receiver answered %(code)s."
+msgstr "Événement de test livré : le destinataire a répondu %(code)s."
+
+#, python-format
+msgid "Test event not delivered : %(error)s"
+msgstr "Événement de test non livré : %(error)s"
+
+msgid "The address must be reachable on the internet : a private or local network is refused."
+msgstr "L'adresse doit être joignable sur internet : un réseau privé ou local est refusé."
+
+msgid "The address must not end with a fragment (#...)."
+msgstr "L'adresse ne doit pas se terminer par un fragment (#...)."
+
+msgid "The address must not hold a user name or a password : the signature proves the sender."
+msgstr "L'adresse ne doit contenir ni nom d'utilisateur ni mot de passe : la signature prouve l'expéditeur."
+
+msgid "The address must start with https://."
+msgstr "L'adresse doit commencer par https://."
+
+msgid "The operator of the instance turns them on with the WEBHOOKS_ENABLED setting."
+msgstr "L'exploitant de l'instance les active avec le paramètre WEBHOOKS_ENABLED."
+
+#, python-format
+msgid "The webhook \"%(name)s\" is deleted."
+msgstr "Le webhook « %(name)s » est supprimé."
+
+msgid "The webhook has a new secret : the previous one no longer signs anything."
+msgstr "Le webhook a un nouveau secret : l'ancien ne signe plus rien."
+
+msgid "Turned off"
+msgstr "Désactivé"
+
+msgid "Turned off, the webhook receives nothing and its pending deliveries are cancelled."
+msgstr "Désactivé, le webhook ne reçoit rien et ses livraisons en attente sont annulées."
+
+msgid "Webhook deliveries"
+msgstr "Livraisons de webhook"
+
+msgid "Webhook delivery"
+msgstr "Livraison de webhook"
+
+msgid "Webhook"
+msgstr "Webhook"
+
+msgid "Webhooks are turned off on this instance : nothing is sent."
+msgstr "Les webhooks sont désactivés sur cette instance : rien n'est envoyé."
+
+msgctxt "glossary : other names"
+msgid "HTTP callback, event subscription"
+msgstr "rappel HTTP, abonnement aux événements"
+
+msgctxt "webhook delivery"
+msgid "Failed"
+msgstr "En échec"
+
+msgctxt "webhook delivery"
+msgid "Pending"
+msgstr "En attente"
+
+msgctxt "webhook event"
+msgid "Created"
+msgstr "Créé"
+
+msgctxt "webhook event"
+msgid "Deleted"
+msgstr "Supprimé"
+
+msgctxt "webhook event"
+msgid "Moved to another lifecycle step"
+msgstr "Passé à une autre étape du cycle de vie"
+
+msgctxt "webhook event"
+msgid "Updated"
+msgstr "Modifié"
+
+msgid "A value has at most 255 characters."
+msgstr "Une valeur compte au plus 255 caractères."
+
+msgid "Account created at single sign-on"
+msgstr "Compte créé à l'authentification unique"
+
+msgid "An account already uses this email address. Ask your administrator to link it to single sign-on."
+msgstr "Un compte utilise déjà cette adresse e-mail. Demandez à votre administrateur de le lier à l'authentification unique."
+
+msgid "Code verifier"
+msgstr "Vérificateur de code"
+
+msgid "Identifier at the identity provider"
+msgstr "Identifiant chez le fournisseur d'identité"
+
+msgid "Identity provider"
+msgstr "Fournisseur d'identité"
+
+msgid "Identity provider groups"
+msgstr "Groupes du fournisseur d'identité"
+
+msgid "Next address"
+msgstr "Adresse de destination"
+
+msgid "No account matches this identity. Ask your administrator to create yours."
+msgstr "Aucun compte ne correspond à cette identité. Demandez à votre administrateur de créer le vôtre."
+
+msgid "Nonce"
+msgstr "Nonce"
+
+msgid "One per line, as the identity provider sends it, for example grc-auditors. At each single sign-on, the person joins the group when one is in their groups, and leaves it otherwise."
+msgstr "Une par ligne, telle que le fournisseur d'identité l'envoie, par exemple grc-auditors. À chaque authentification unique, la personne rejoint le groupe quand l'une d'elles figure dans ses groupes, et le quitte sinon."
+
+msgid "Protocol"
+msgstr "Protocole"
+
+#, python-format
+msgid "Sign in with %(name)s"
+msgstr "Se connecter avec %(name)s"
+
+msgid "Single sign-on failed. Try again, or ask your administrator."
+msgstr "L'authentification unique a échoué. Réessayez, ou demandez à votre administrateur."
+
+msgid "Single sign-on in progress"
+msgstr "Authentification unique en cours"
+
+msgid "Single sign-ons in progress"
+msgstr "Authentifications uniques en cours"
+
+msgid "Single sign-on refused"
+msgstr "Authentification unique refusée"
+
+msgid "The identity provider has not verified this email address."
+msgstr "Le fournisseur d'identité n'a pas vérifié cette adresse e-mail."
+
+msgid "The identity provider sent no email address."
+msgstr "Le fournisseur d'identité n'a envoyé aucune adresse e-mail."
+
+msgid "The issuer or entity ID of the provider the person signs in with, set at their first single sign-on."
+msgstr "L'émetteur ou l'identifiant d'entité du fournisseur avec lequel la personne se connecte, renseigné à sa première authentification unique."
+
+msgid "The sign-in took too long or was already used. Try again."
+msgstr "La connexion a pris trop de temps ou a déjà servi. Réessayez."
+
+msgid "The subject the identity provider names the person by. Never changes for a person."
+msgstr "Le sujet par lequel le fournisseur d'identité désigne la personne. Ne change jamais pour une personne."
+
+msgid "The values of the groups claim that make a person a member. At each single sign-on, the person joins the group when one of them is in their groups, and leaves it otherwise."
+msgstr "Les valeurs de la revendication des groupes qui rendent une personne membre. À chaque authentification unique, la personne rejoint le groupe quand l'une d'elles figure dans ses groupes, et le quitte sinon."
+
+msgid "This account cannot sign in. Ask your administrator."
+msgstr "Ce compte ne peut pas se connecter. Demandez à votre administrateur."
+
+msgid "Single sign-on"
+msgstr "Authentification unique"
+
+msgid "Signing in to Cairn with the account of your organisation, checked by its identity provider, instead of a password kept by Cairn."
+msgstr "Se connecter à Cairn avec le compte de votre organisation, vérifié par son fournisseur d'identité, au lieu d'un mot de passe conservé par Cairn."
+
+msgctxt "glossary : other names"
+msgid "SSO, federated sign-in"
+msgstr "SSO, connexion fédérée"
+
+msgid "The service of your organisation that checks who people are and tells Cairn, for example Entra ID, Okta or Keycloak. Its groups can make a person a member of a group of Cairn."
+msgstr "Le service de votre organisation qui vérifie qui sont les personnes et l'indique à Cairn, par exemple Entra ID, Okta ou Keycloak. Ses groupes peuvent rendre une personne membre d'un groupe de Cairn."
+
+msgctxt "glossary : other names"
+msgid "IdP, directory"
+msgstr "IdP, annuaire"

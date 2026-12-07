@@ -3,6 +3,7 @@
 from django.contrib.auth import authenticate
 from django.utils import timezone
 from django.utils.translation import gettext as _
+from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -10,6 +11,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
 
+from core.openapi import BOOLEAN, FREE_OBJECT, INTEGER, STRING, SUCCESS, UUID, array, envelope, obj, ref
 from accounts.api.filters import AccessLogFilter, PermissionFilter, UserFilter
 from accounts.api.permissions import ModulePermission
 from accounts.api.serializers import (
@@ -25,7 +27,7 @@ from accounts.api.serializers import (
     UserListSerializer,
 )
 from accounts.constants import AccessEventType
-from accounts.models import AccessLog, CompanySettings, Group, Permission, SavedFilter, User
+from accounts.models import AccessLog, CompanySettings, Group, Notification, Permission, SavedFilter, User
 
 
 # ── Auth API Views ──────────────────────────────────────────
@@ -34,6 +36,20 @@ class LoginAPIView(APIView):
     permission_classes = [AllowAny]
     authentication_classes = []
 
+    @extend_schema(
+        request=LoginSerializer,
+        responses={
+            200: envelope(obj(
+                required=("access_token", "refresh_token", "user"),
+                access_token=STRING, refresh_token=STRING,
+                user=obj(id=STRING, email=STRING, display_name=STRING, language=STRING,
+                         theme_preference=STRING, permissions=array(STRING)),
+            )),
+            401: OpenApiResponse(description="Wrong email or password."),
+            403: OpenApiResponse(description="The account is locked after failed attempts."),
+        },
+        description="A JWT pair for an email and a password (an account that signs in through single sign-on has none).",
+    )
     def post(self, request):
         serializer = LoginSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -102,6 +118,11 @@ class LoginAPIView(APIView):
 class LogoutAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(
+        request={"application/json": obj(refresh_token=STRING)},
+        responses={200: obj(required=("status",), status=SUCCESS)},
+        description="Revoke the refresh token given, and record the sign-out.",
+    )
     def post(self, request):
         try:
             refresh_token = request.data.get("refresh_token")
@@ -124,10 +145,12 @@ class LogoutAPIView(APIView):
 class MeAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(responses=MeSerializer)
     def get(self, request):
         serializer = MeSerializer(request.user)
         return Response({"status": "success", "data": serializer.data})
 
+    @extend_schema(request=MeSerializer, responses=MeSerializer)
     def patch(self, request):
         serializer = MeSerializer(request.user, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
@@ -147,6 +170,7 @@ class ModuleCompletenessAPIView(APIView):
 
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(responses={200: obj(required=("modules",), modules=array(FREE_OBJECT))})
     def get(self, request):
         from core.module_completeness import module_completeness
 
@@ -182,6 +206,7 @@ class DashboardLayoutAPIView(APIView):
             for w in DASHBOARD_WIDGETS
         ]
 
+    @extend_schema(responses={200: envelope(obj(layout=array(FREE_OBJECT), widgets=array(FREE_OBJECT)))})
     def get(self, request):
         from core.dashboard import resolve_layout
 
@@ -193,6 +218,10 @@ class DashboardLayoutAPIView(APIView):
             },
         })
 
+    @extend_schema(
+        request={"application/json": obj(required=("layout",), layout=array(obj(id=STRING, size=STRING, visible=BOOLEAN)))},
+        responses={200: envelope(obj(layout=array(FREE_OBJECT)))},
+    )
     def put(self, request):
         from core.dashboard import sanitize_layout
 
@@ -206,6 +235,11 @@ class TokenRefreshAPIView(APIView):
     permission_classes = [AllowAny]
     authentication_classes = []
 
+    @extend_schema(
+        request={"application/json": obj(required=("refresh_token",), refresh_token=STRING)},
+        responses={200: envelope(obj(required=("access_token", "refresh_token"), access_token=STRING, refresh_token=STRING)), 401: OpenApiResponse(description="The refresh token is invalid or expired.")},
+        description="Exchange a refresh token for a new pair; the one given is revoked (rotation).",
+    )
     def post(self, request):
         refresh_token = request.data.get("refresh_token")
         if not refresh_token:
@@ -298,14 +332,16 @@ class UserViewSet(viewsets.ModelViewSet):
             status=status.HTTP_201_CREATED,
         )
 
-    @action(detail=True, methods=["get"])
+    @extend_schema(responses={200: GroupSerializer(many=True)})
+    @action(detail=True, methods=["get"], pagination_class=None)
     def groups(self, request, pk=None):
         user = self.get_object()
         groups = user.custom_groups.all()
         serializer = GroupSerializer(groups, many=True)
         return Response({"status": "success", "data": serializer.data})
 
-    @action(detail=True, methods=["get"])
+    @extend_schema(responses={200: array(STRING)})
+    @action(detail=True, methods=["get"], pagination_class=None)
     def permissions(self, request, pk=None):
         user = self.get_object()
         perms = sorted(
@@ -331,7 +367,13 @@ class GroupViewSet(viewsets.ModelViewSet):
             )
         return super().destroy(request, *args, **kwargs)
 
-    @action(detail=True, methods=["get", "post"])
+    @extend_schema(methods=["GET"], responses={200: PermissionSerializer(many=True)})
+    @extend_schema(
+        methods=["POST"],
+        request={"application/json": obj(required=("permissions",), permissions=array(STRING))},
+        responses={200: obj(required=("status",), status=SUCCESS)},
+    )
+    @action(detail=True, methods=["get", "post"], pagination_class=None)
     def permissions(self, request, pk=None):
         group = self.get_object()
         if request.method == "GET":
@@ -344,7 +386,13 @@ class GroupViewSet(viewsets.ModelViewSet):
         group.permissions.add(*perms)
         return Response({"status": "success"})
 
-    @action(detail=True, methods=["get", "post"])
+    @extend_schema(methods=["GET"], responses={200: UserListSerializer(many=True)})
+    @extend_schema(
+        methods=["POST"],
+        request={"application/json": obj(required=("users",), users=array(UUID))},
+        responses={200: obj(required=("status",), status=SUCCESS)},
+    )
+    @action(detail=True, methods=["get", "post"], pagination_class=None)
     def users(self, request, pk=None):
         group = self.get_object()
         if request.method == "GET":
@@ -367,7 +415,17 @@ class PermissionViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewse
     filterset_class = PermissionFilter
     search_fields = ["codename", "name"]
 
-    @action(detail=False, methods=["get"])
+    @extend_schema(responses={200: envelope({
+        "type": "object",
+        "additionalProperties": obj(
+            required=("label", "features"),
+            label=STRING,
+            features={"type": "object", "additionalProperties": obj(
+                required=("label", "permissions"), label=STRING, permissions=array(ref("Permission")),
+            )},
+        ),
+    })})
+    @action(detail=False, methods=["get"], pagination_class=None)
     def by_module(self, request):
         """Permissions grouped by module then feature."""
         from accounts.constants import MODULE_LABELS, PERMISSION_REGISTRY
@@ -407,17 +465,48 @@ class CompanySettingsAPIView(APIView):
     permission_module = "system"
     permission_feature = "config"
 
+    @extend_schema(responses=CompanySettingsSerializer)
     def get(self, request):
         instance = CompanySettings.get()
         serializer = CompanySettingsSerializer(instance)
         return Response({"status": "success", "data": serializer.data})
 
+    @extend_schema(request=CompanySettingsSerializer, responses=CompanySettingsSerializer)
     def patch(self, request):
         instance = CompanySettings.get()
         serializer = CompanySettingsSerializer(instance, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response({"status": "success", "data": serializer.data})
+
+
+class SingleSignOnAPIView(APIView):
+    """How this instance signs people in through an identity provider.
+
+    The addresses to register at the identity provider (redirect address of
+    OpenID Connect, entity ID, assertion consumer service and metadata of
+    SAML) and whether a first sign-in creates or links an account. Read only :
+    single sign-on is configured by the settings of the instance. Never the
+    client secret.
+    """
+
+    permission_classes = [IsAuthenticated, ModulePermission]
+    permission_module = "system"
+    permission_feature = "config"
+
+    @extend_schema(responses={200: envelope(obj(
+        oidc=obj(enabled=BOOLEAN, name=STRING, issuer=STRING, client_id=STRING, scopes=array(STRING),
+                 groups_claim=STRING, redirect_uri=STRING),
+        saml=obj(enabled=BOOLEAN, name=STRING, identity_provider_entity_id=STRING,
+                 identity_provider_sso_url=STRING, service_provider_entity_id=STRING,
+                 assertion_consumer_service_url=STRING, metadata_url=STRING, email_attribute=STRING,
+                 groups_attribute=STRING),
+        create_users=BOOLEAN, link_existing_users=BOOLEAN,
+    ))})
+    def get(self, request):
+        from accounts.sso import describe
+
+        return Response({"status": "success", "data": describe(request)})
 
 
 class DependenciesAPIView(APIView):
@@ -429,6 +518,9 @@ class DependenciesAPIView(APIView):
 
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(responses={200: envelope(array(obj(
+        name=STRING, owner=STRING, version=STRING, url=STRING, purpose=STRING, group=STRING,
+    )), count=INTEGER)})
     def get(self, request):
         from core.dependencies import serialize_dependencies
 
@@ -448,6 +540,7 @@ class AccessibilityAPIView(APIView):
 
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(responses={200: envelope(FREE_OBJECT)})
     def get(self, request):
         from core.accessibility import statement
 
@@ -466,6 +559,10 @@ class GlossaryAPIView(APIView):
     permission_classes = [IsAuthenticated]
     MAX_QUERY_LENGTH = 128
 
+    @extend_schema(
+        parameters=[OpenApiParameter("q", str, description="Keep the terms and acronyms that answer this word.")],
+        responses={200: envelope(obj(terms=array(FREE_OBJECT), acronyms=array(FREE_OBJECT)), count=INTEGER)},
+    )
     def get(self, request):
         from core import glossary
 
@@ -489,6 +586,7 @@ class UpdateCheckAPIView(APIView):
 
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(responses={200: envelope(FREE_OBJECT)})
     def get(self, request):
         from core.updates import update_status
 
@@ -517,11 +615,14 @@ class NotificationViewSet(
         return NotificationSerializer
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):  # the OpenAPI schema (core/openapi.py)
+            return Notification.objects.none()
         qs = self.request.user.notifications.all()
         if self.request.query_params.get("unread") in ("1", "true", "True"):
             qs = qs.filter(is_read=False)
         return qs
 
+    @extend_schema(responses={200: obj(required=("unread",), unread=INTEGER)})
     @action(detail=False, methods=["get"])
     def unread_count(self, request):
         return Response({"unread": request.user.notifications.filter(is_read=False).count()})
@@ -548,6 +649,8 @@ class SavedFilterViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):  # the OpenAPI schema (core/openapi.py)
+            return SavedFilter.objects.none()
         from django.db.models import Q
 
         user = self.request.user

@@ -75,7 +75,7 @@ class EssentialAssetSerializer(CompletenessSerializerMixin, serializers.ModelSer
 
 
 class EssentialAssetListSerializer(serializers.ModelSerializer):
-    owner_name = serializers.CharField(source="owner.get_full_name", read_only=True)
+    owner_name = serializers.CharField(source="owner.display_name", read_only=True)
 
     status = serializers.CharField(source="workflow_state", read_only=True)
     class Meta:
@@ -117,7 +117,7 @@ class SupportAssetSerializer(CompletenessSerializerMixin, serializers.ModelSeria
 
 
 class SupportAssetListSerializer(serializers.ModelSerializer):
-    owner_name = serializers.CharField(source="owner.get_full_name", read_only=True)
+    owner_name = serializers.CharField(source="owner.display_name", read_only=True)
 
     status = serializers.CharField(source="workflow_state", read_only=True)
     class Meta:
@@ -223,7 +223,7 @@ class SupplierSerializer(CompletenessSerializerMixin, serializers.ModelSerialize
 
 
 class SupplierListSerializer(serializers.ModelSerializer):
-    owner_name = serializers.CharField(source="owner.get_full_name", read_only=True)
+    owner_name = serializers.CharField(source="owner.display_name", read_only=True)
     requirement_count = serializers.IntegerField(
         source="requirements.count", read_only=True
     )
@@ -318,7 +318,7 @@ class ContractSerializer(CompletenessSerializerMixin, serializers.ModelSerialize
             "version",
         ]
 
-    def get_document_url(self, obj):
+    def get_document_url(self, obj) -> str | None:
         if not obj.has_document:
             return None
         return reverse("assets:contract-document", kwargs={"pk": obj.pk})
@@ -364,7 +364,7 @@ class CertificateSerializer(CompletenessSerializerMixin, serializers.ModelSerial
             "version",
         ]
 
-    def get_document_url(self, obj):
+    def get_document_url(self, obj) -> str | None:
         if not obj.has_document:
             return None
         return reverse("assets:certificate-document", kwargs={"pk": obj.pk})

@@ -32,6 +32,8 @@
 
   {% section_card _("Description") icon="text-left" hide_empty=True %}{% if group.description %}<div class="ov-rich">{{ group.description|rich }}</div>{% endif %}{% endsection_card %}
 
+  {% section_card _("Identity provider groups") icon="building-lock" hide_empty=True %}{% if group.identity_provider_groups %}{% tag_list group.identity_provider_groups %}{% endif %}{% endsection_card %}
+
   {# Members #}
   {% section_card _("Users") icon="people" count=group_users|length id="users-tab" %}
     {% if group_users %}

@@ -81,6 +81,27 @@ class PasskeyAuthBackend(BaseBackend):
             return None
 
 
+class SingleSignOnBackend(BaseBackend):
+    """The backend of a person signed in through an identity provider (``accounts.sso``).
+
+    The identity is checked by the views of ``accounts.sso`` (the signature of
+    what the provider asserted) before they call ``login`` with this backend :
+    no credential reaches ``authenticate``, which therefore never answers. The
+    backend is named in the session so that the person is reloaded here, as
+    long as the account stays active.
+    """
+
+    def authenticate(self, request, **kwargs):
+        return None
+
+    def get_user(self, user_id):
+        User = get_user_model()
+        user = User.objects.filter(pk=user_id).first()
+        if user is None or not user.is_active or user.is_robot:
+            return None
+        return user
+
+
 class GroupPermissionBackend(BaseBackend):
     """
     Resolve permissions via custom accounts.Group -> Permission model.

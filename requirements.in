@@ -12,11 +12,15 @@ psycopg[binary]
 gunicorn
 django-htmx
 djangorestframework
+drf-spectacular  # the OpenAPI schema of /api/v1/ and its viewer
 django-filter
 django-simple-history
 Pillow
 djangorestframework-simplejwt
 pyjwt[crypto]  # verify the identity assertions of Enterprise Managed Auth (MCP)
+cryptography  # encrypt the webhook secrets at rest
+signxml  # verify the signed SAML responses of single sign-on
+lxml  # parse the SAML messages of single sign-on
 openpyxl
 weasyprint
 python-pptx
