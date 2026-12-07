@@ -53,7 +53,9 @@ is a permissioned transition that leaves a trail.
 **Everything is an API.** Every feature is reachable through the
 [REST API](docs/reference/rest-api.md) and a built-in
 [MCP server](docs/reference/mcp-server.md), so scripts and AI assistants work
-with your GRC data directly, under the caller's own permissions. The MCP server
+with your GRC data directly, under the caller's own permissions. The REST API
+describes itself in an OpenAPI 3 schema generated from the code, browsable in
+the instance at `/api/v1/docs/`. The MCP server
 speaks the `2026-07-28` revision of the protocol : it asks the user before a
 deletion, answers a report generation or a batch creation with a task, and
 publishes skills : procedures Cairn ships, and the agent skills your
@@ -116,7 +118,7 @@ built from [`docs/`](docs/README.md).
 
 ## Tech stack
 
-Python 3.14, Django 5.2 LTS, PostgreSQL 18, Django REST Framework, Channels and Redis,
+Python 3.14, Django 5.2 LTS, PostgreSQL 18, Django REST Framework with drf-spectacular (OpenAPI 3) and Swagger UI, Channels and Redis,
 Bootstrap 5.3 with HTMX and Apache ECharts, set in Atkinson Hyperlegible Next and Mono. No JavaScript build step.
 
 Every front-end library is served from the instance itself, never from a CDN :

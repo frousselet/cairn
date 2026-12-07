@@ -562,7 +562,7 @@ Identical to the previous modules. Specific events:
 ### 11.2 API
 
 - [ ] All documented endpoints are implemented and functional
-- [ ] The OpenAPI (Swagger) documentation is generated automatically
+- [x] The OpenAPI (Swagger) documentation is generated automatically (`/api/v1/schema/`, viewer at `/api/v1/docs/`)
 - [ ] Error codes and response structures conform to the specifications
 - [ ] Pagination, sorting and filtering work on all list endpoints
 - [ ] Webhooks are triggered for every mutation event

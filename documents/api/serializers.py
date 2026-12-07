@@ -175,10 +175,10 @@ class _PolicyFieldsMixin(serializers.Serializer):
     is_review_overdue = serializers.BooleanField(read_only=True)
     version_in_force = serializers.SerializerMethodField()
 
-    def get_owner_name(self, obj):
+    def get_owner_name(self, obj) -> str:
         return _user_name(obj.owner)
 
-    def get_version_in_force(self, obj):
+    def get_version_in_force(self, obj) -> dict | None:
         """The version in force, from the prefetch when the viewset made one."""
         prefetched = getattr(obj, "_in_force", None)
         # Only a list render trusts the prefetch : a single object may just
@@ -217,13 +217,13 @@ class PolicySerializer(CompletenessSerializerMixin, _PolicyFieldsMixin, _Cleaned
         if field is not None and not field.read_only:
             field.queryset = _scoped(self, Policy.objects.all())
 
-    def get_approver_name(self, obj):
+    def get_approver_name(self, obj) -> str:
         return _user_name(obj.approver)
 
-    def get_parent_reference(self, obj):
+    def get_parent_reference(self, obj) -> str | None:
         return obj.parent.reference if obj.parent_id else None
 
-    def get_last_reviewed_by_name(self, obj):
+    def get_last_reviewed_by_name(self, obj) -> str:
         return _user_name(obj.last_reviewed_by)
 
 
@@ -294,19 +294,19 @@ class PolicyVersionSerializer(CompletenessSerializerMixin, _CleanedModelSerializ
             )
         return super().validate(attrs)
 
-    def get_has_pdf(self, obj):
+    def get_has_pdf(self, obj) -> bool:
         annotated = getattr(obj, "_has_pdf", None)
         return bool(annotated) if annotated is not None else obj.has_pdf
 
-    def get_document_url(self, obj):
+    def get_document_url(self, obj) -> str | None:
         if not self.get_has_pdf(obj):
             return None
         return reverse("documents:policyversion-pdf", kwargs={"pk": obj.pk})
 
-    def get_approved_by_name(self, obj):
+    def get_approved_by_name(self, obj) -> str:
         return _user_name(obj.approved_by)
 
-    def get_superseded_by_reference(self, obj):
+    def get_superseded_by_reference(self, obj) -> str | None:
         return obj.superseded_by.reference if obj.superseded_by_id else None
 
 
@@ -415,13 +415,13 @@ class PolicyAcknowledgementSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = fields
 
-    def get_user_name(self, obj):
+    def get_user_name(self, obj) -> str:
         return _user_name(obj.user)
 
-    def get_excused_by_name(self, obj):
+    def get_excused_by_name(self, obj) -> str:
         return _user_name(obj.excused_by)
 
-    def get_statement_to_confirm(self, obj):
+    def get_statement_to_confirm(self, obj) -> str | None:
         """The sentence the addressee confirms, while the row is still pending."""
         if obj.status != AcknowledgementStatus.PENDING:
             return None

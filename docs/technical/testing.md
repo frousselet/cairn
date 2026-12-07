@@ -66,6 +66,11 @@ and no printed link may be broken. It covers what nobody thought of writing a
 test for : it was first run by hand and found four server errors the rest of
 the suite was green on.
 
+It also reads the REST API : every list of `/api/v1/`, then the first record of
+each list and every read action on it, each answer checked against the OpenAPI
+schema (`core/openapi.py`). A field that can be empty while the schema promises
+a value, or an action documented with the body of another, fails there.
+
 It is also the only test that executes `scripts/seed_demo_data.py`, so it is
 what enforces that the seed follows the schema. It is part of the default run
 and takes under a minute; while iterating on something else, leave it out with
@@ -129,6 +134,8 @@ workshop pages of an EBIOS RM study, in both themes, runs
 [axe-core](https://github.com/dequelabs/axe-core) on each and fails on any
 violation of a level A or AA rule. It also opens an edit dialog, a filter
 panel and the About dialog before auditing them (axe skips what is hidden),
+audits the REST API viewer (`/api/v1/docs/`) with an operation of each method
+open,
 and audits the dashboard, a list, a record, a workshop page and the calendar
 again at a phone's width : about a hundred and twenty-five renderings in five
 minutes. A page that hangs under a record (a workshop under its study) is

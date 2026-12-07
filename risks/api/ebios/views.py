@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: 2026 François Rousselet
 from collections import Counter, defaultdict
 
+from drf_spectacular.utils import extend_schema
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -12,6 +13,7 @@ from accounts.api.mixins import (
     HistoryAPIMixin,
 )
 from context.api.permissions import ContextPermission
+from core.openapi import BOOLEAN, INTEGER, NULLABLE_NUMBER, NULLABLE_STRING, STRING, UUID, array, obj
 from risks.api.views import CreatedByMixin
 from risks.constants import MitreAttackTactic, RiskSourceType
 from risks.models import (
@@ -236,7 +238,20 @@ class EcosystemStakeholderViewSet(
         "created_at",
     ]
 
-    @action(detail=False, methods=["get"], url_path="graph")
+    @extend_schema(responses={200: obj(
+        required=("nodes", "edges", "zones"),
+        nodes=array(obj(
+            required=("id", "reference", "name", "category", "threat_level", "threat_zone", "is_attack_vector"),
+            id=UUID, reference=STRING, name=STRING, category=STRING, threat_level=NULLABLE_NUMBER,
+            threat_zone=NULLABLE_STRING, is_attack_vector=BOOLEAN,
+        )),
+        edges=array(obj(
+            required=("source", "target", "target_kind", "target_reference"),
+            source=UUID, target=UUID, target_kind=STRING, target_reference=STRING,
+        )),
+        zones=array(STRING),
+    )})
+    @action(detail=False, methods=["get"], url_path="graph", pagination_class=None)
     def graph(self, request):
         """Return the ecosystem graph as nodes + edges + zone metadata.
 
@@ -403,7 +418,17 @@ class OperationalScenarioViewSet(
             status=status.HTTP_201_CREATED,
         )
 
-    @action(detail=False, methods=["get"], url_path="mitre-heatmap")
+    @extend_schema(responses={200: obj(
+        required=("heatmap", "total_techniques"),
+        heatmap=array(obj(
+            required=("tactic", "tactic_label", "techniques"),
+            tactic=STRING,
+            tactic_label=STRING,
+            techniques=array(obj(required=("mitre_id", "name", "count"), mitre_id=STRING, name=STRING, count=INTEGER)),
+        )),
+        total_techniques=INTEGER,
+    )})
+    @action(detail=False, methods=["get"], url_path="mitre-heatmap", pagination_class=None)
     def mitre_heatmap(self, request):
         """Return a MITRE ATT&CK heatmap of techniques used across scenarios.
 

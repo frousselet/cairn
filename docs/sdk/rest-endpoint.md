@@ -152,7 +152,44 @@ read as decisions rather than as the same oversight.
 scope_filtered = False   # a shared catalogue, deliberately not tenanted
 ```
 
-## 4. Route it
+## 4. Document what it answers
+
+The OpenAPI schema (`/api/v1/schema/`, `core/openapi.py`) is generated from
+the serializers and the viewsets : a CRUD route needs nothing more. What
+drf-spectacular cannot see is said with `extend_schema` :
+
+- **A custom `@action`** is documented with the serializer of its viewset
+  unless it says otherwise, which is wrong for nearly every one of them. Give
+  it its answer, and its body when it takes one, per method :
+
+  ```python
+  @extend_schema(methods=["GET"], responses={200: SupplierContactSerializer(many=True)})
+  @extend_schema(methods=["POST"], request=SupplierContactSerializer, responses={201: SupplierContactSerializer})
+  @action(detail=True, methods=["get", "post"], pagination_class=None)
+  def contacts(self, request, pk=None):
+  ```
+
+  A list an action returns whole is declared with `pagination_class=None` on
+  the `@action`, or the schema documents a page. An answer no serializer
+  describes is written with the building blocks of `core/openapi.py` (`obj`,
+  `array`, `COUNTS`, `ref("ComponentName")`...). The envelope is added by the
+  schema itself : document the payload, not `{"status", "data"}`, unless the
+  view writes the envelope itself.
+- **A field read from a method** (`SerializerMethodField`) declares its type
+  with a return annotation (`-> str`, `-> int | None`), or with
+  `@extend_schema_field` for an object.
+- **A read-only field that can be empty** says so (`allow_null=True`) : a
+  property that returns `None` while the field promises a string fails the
+  sweep.
+- **A view that writes its own `get_queryset`** returns `Model.objects.none()`
+  when `getattr(self, "swagger_fake_view", False)` : the generator calls it
+  with no request.
+
+`core/tests/test_openapi.py` fails on a warning of the generator or a route
+missing from the schema, and the interface sweep checks every read the demo
+dataset answers against it.
+
+## 5. Route it
 
 ```python
 router = DefaultRouter()
@@ -166,7 +203,7 @@ its parent (`?supplier=<uuid>`) rather than addressed through it, so every row
 keeps one stable URL and a client never has to know two ways to reach the same
 record.
 
-## 5. Append-only registers
+## 6. Append-only registers
 
 When a resource is a ledger, restrict the verbs at the **routing** layer rather
 than refusing them in a handler:
@@ -179,7 +216,7 @@ http_method_names = ["get", "post", "head", "options"]
 Refusing in a handler leaves a route that exists and could be re-enabled by a
 later refactor; generating no route cannot be undone by accident.
 
-## 6. Files
+## 7. Files
 
 Never put a file in a payload, and never serve one from a guessable media URL.
 Stream it from a dedicated action resolved through the scoped queryset and
@@ -192,7 +229,7 @@ def download(self, request, pk=None):
     ...
 ```
 
-## 7. The error contract
+## 8. The error contract
 
 | Situation | Status |
 | --- | --- |
@@ -204,7 +241,7 @@ def download(self, request, pk=None):
 
 A governance refusal is never a `500`. If it is, the check is in the wrong place.
 
-## 8. Regenerate and test
+## 9. Regenerate and test
 
 ```bash
 python manage.py generate_docs
@@ -220,7 +257,7 @@ and, for a ledger, that `PUT`, `PATCH` and `DELETE` answer `405`.
 - [ ] Serializer written, `workflow_state` and computed fields read-only
 - [ ] Viewset extends the app's base, declares `permission_feature`
 - [ ] Tenancy declared : scope-filtered, or exemption stated explicitly
-- [ ] Custom actions added to `custom_action_map`
+- [ ] Custom actions added to `custom_action_map`, their answers documented with `extend_schema`
 - [ ] Registered flat on the router
 - [ ] Filters, search and ordering declared
 - [ ] Files streamed from a permission-checked action, never in the payload

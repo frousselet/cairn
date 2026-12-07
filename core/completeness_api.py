@@ -6,9 +6,34 @@ Kept apart from :mod:`core.completeness`, which models import : this module
 needs Django REST framework, that one must not.
 """
 
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from core.completeness import as_payload
+
+#: The OpenAPI schema of the ``completeness`` field.
+COMPLETENESS_SCHEMA = {
+    "type": "object",
+    "nullable": True,
+    "description": "What the record still needs before its lifecycle lets it through.",
+    "required": ["complete", "can_advance", "missing"],
+    "properties": {
+        "complete": {"type": "boolean"},
+        "can_advance": {"type": "boolean"},
+        "missing": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": ["key", "label", "blocking"],
+                "properties": {
+                    "key": {"type": "string"},
+                    "label": {"type": "string"},
+                    "blocking": {"type": "boolean"},
+                },
+            },
+        },
+    },
+}
 
 
 class CompletenessSerializerMixin(serializers.Serializer):
@@ -23,6 +48,7 @@ class CompletenessSerializerMixin(serializers.Serializer):
 
     completeness = serializers.SerializerMethodField()
 
+    @extend_schema_field(COMPLETENESS_SCHEMA)
     def get_completeness(self, obj):
         return as_payload(obj)
 

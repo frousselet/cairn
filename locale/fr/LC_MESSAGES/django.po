@@ -25473,3 +25473,15 @@ msgstr "Ancien mot de passe"
 
 msgid "Previous passwords"
 msgstr "Anciens mots de passe"
+
+msgid "REST API"
+msgstr "API REST"
+
+msgid "Download the schema"
+msgstr "Télécharger le schéma"
+
+msgid "Back to the application"
+msgstr "Retour à l'application"
+
+msgid "The viewer needs JavaScript. The schema itself can be downloaded above."
+msgstr "La visionneuse a besoin de JavaScript. Le schéma lui-même se télécharge ci-dessus."

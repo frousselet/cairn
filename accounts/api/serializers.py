@@ -8,6 +8,10 @@ from context.models import Scope
 
 
 class PermissionSerializer(serializers.ModelSerializer):
+    # The registry declares actions of its own (assess, cancel, close...) beside
+    # the CRUD ones the model lists as choices : the action is any word.
+    action = serializers.CharField(read_only=True)
+
     class Meta:
         model = Permission
         fields = ("id", "codename", "name", "module", "feature", "action", "is_system")
@@ -26,7 +30,7 @@ class UserListSerializer(serializers.ModelSerializer):
         )
         read_only_fields = ("id", "display_name", "last_login")
 
-    def get_groups(self, obj):
+    def get_groups(self, obj) -> list[str]:
         return list(obj.custom_groups.values_list("name", flat=True))
 
 
@@ -45,10 +49,10 @@ class UserDetailSerializer(serializers.ModelSerializer):
         )
         read_only_fields = ("id", "display_name", "last_login", "created_at", "updated_at", "permissions")
 
-    def get_groups(self, obj):
+    def get_groups(self, obj) -> list[dict]:
         return [{"id": str(g.id), "name": g.name} for g in obj.custom_groups.all()]
 
-    def get_permissions(self, obj):
+    def get_permissions(self, obj) -> list[str]:
         return sorted(
             Permission.objects.filter(groups__users=obj).values_list("codename", flat=True).distinct()
         )
@@ -125,7 +129,7 @@ class GroupSerializer(serializers.ModelSerializer):
         )
         read_only_fields = ("id", "is_system", "created_at", "updated_at")
 
-    def get_user_count(self, obj):
+    def get_user_count(self, obj) -> int:
         return obj.users.count()
 
 
@@ -173,17 +177,17 @@ class MeSerializer(serializers.ModelSerializer):
             "can_override_import_dates", "can_create_users",
         )
 
-    def get_permissions(self, obj):
+    def get_permissions(self, obj) -> list[str]:
         return sorted(
             Permission.objects.filter(groups__users=obj).values_list("codename", flat=True).distinct()
         )
 
-    def get_can_override_import_dates(self, obj):
+    def get_can_override_import_dates(self, obj) -> bool:
         # Whether this account may preserve created_at / updated_at on import
         # (silently ignored otherwise). Superusers always may.
         return bool(obj.is_superuser or obj.has_perm("system.data_import.override_dates"))
 
-    def get_can_create_users(self, obj):
+    def get_can_create_users(self, obj) -> bool:
         return bool(obj.is_superuser or obj.has_perm("system.users.create"))
 
 
@@ -198,7 +202,7 @@ class NotificationSerializer(serializers.ModelSerializer):
         )
         read_only_fields = fields
 
-    def get_actor_name(self, obj):
+    def get_actor_name(self, obj) -> str:
         return obj.actor.display_name if obj.actor else ""
 
 

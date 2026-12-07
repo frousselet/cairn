@@ -12,6 +12,7 @@ psycopg[binary]
 gunicorn
 django-htmx
 djangorestframework
+drf-spectacular  # the OpenAPI schema of /api/v1/ and its viewer
 django-filter
 django-simple-history
 Pillow

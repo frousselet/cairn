@@ -19,6 +19,20 @@ Cairn exposes a full REST API under `/api/v1/`, built with Django REST Framework
 
 The complete route table is [generated from the URL resolver](generated/rest-endpoints.md). The detailed per-entity contracts (fields, validation, business rules) are documented in each module's specification: see [docs/specs/](../specs/README.md). To add an endpoint, see [sdk/rest-endpoint.md](../sdk/rest-endpoint.md).
 
+## OpenAPI schema and viewer
+
+The API describes itself in an OpenAPI 3 document generated from the code (drf-spectacular, `core/openapi.py`) : every route of `/api/v1/`, its parameters, its request body and its answers, envelope included.
+
+| Address | What it serves |
+| ------- | -------------- |
+| `GET /api/v1/schema/` | The document in YAML; `?format=json` for JSON. A signed-in person only (session, JWT or OAuth token). |
+| `GET /api/v1/docs/` | The document in Swagger UI, served from the instance's own static files (no outside origin, under the Content Security Policy). Linked from the About dialog. |
+| MCP `describe_rest_api` | The list of operations (narrowed by path and method), or one operation in full with the component schemas it references. |
+
+The schema is generated once per worker and language, and is the same for every person : what a request may do still depends on the permissions and scopes of the person it acts as. A generated client can rely on the names of the choice sets (`IncidentStatusEnum`...), taken from the class that declares them.
+
+Three tests hold it to the API : it is generated without a warning and validates against the OpenAPI specification, it covers every route of `/api/v1/` (`core/tests/test_openapi.py`), and every read the demo dataset answers, lists, records and their actions, matches what it documents (the interface sweep, `core/tests/test_site_sweep.py`).
+
 ## Authentication
 
 Three authentication methods are accepted:
@@ -48,6 +62,7 @@ Body: `{"email": "...", "last_name": "...", "first_name": "...", "groups": ["Con
 
 ## Conventions
 
+- **Envelope**: a successful answer is `{"status": "success", "data": ...}`; a page of a list adds `"meta"` (`page`, `page_size`, `total_count`, `total_pages`). A record that has a `status` field of its own (an incident, a security event) is sent as it is, without the envelope.
 - **Pagination**: page-number pagination, 25 items per page by default.
 - **Filtering**: field filters via query parameters (django-filter), full-text search via `?search=`, ordering via `?ordering=field` / `?ordering=-field`.
 - **Identifiers**: all domain objects use UUID primary keys.

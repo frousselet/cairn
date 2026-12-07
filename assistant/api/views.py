@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # SPDX-FileCopyrightText: 2026 François Rousselet
+from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import BasePermission
@@ -15,6 +16,7 @@ from assistant.providers import (
     ModelNotAvailable,
     ServiceUnreachable,
 )
+from core.openapi import ANY, BOOLEAN, FREE_OBJECT, INTEGER, NULLABLE_STRING, STRING, UUID, array, obj
 
 FEEDBACK_READ_PERM = "system.assistant_feedback.read"
 
@@ -35,6 +37,10 @@ class AssistantFeedbackPermission(BasePermission):
 class AskAssistantApiView(APIView):
     """POST /api/v1/assistant/ask/ : natural-language question endpoint."""
 
+    @extend_schema(
+        request=AskRequestSerializer,
+        responses={200: FREE_OBJECT, 503: OpenApiResponse(description="The assistant is off, or its model cannot answer.")},
+    )
     def post(self, request):
         serializer = AskRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -92,6 +98,22 @@ class AssistantFeedbackViewSet(
         user = self.request.user
         serializer.save(user=user if user.is_authenticated else None)
 
+    @extend_schema(
+        parameters=[OpenApiParameter("include_resolved", bool, description="Include the feedback already acted on.")],
+        responses={200: obj(
+            required=("count", "feedback"),
+            count=INTEGER,
+            feedback=array(obj(
+                required=(
+                    "id", "created_at", "user", "question", "language", "rating", "comment", "summary", "results",
+                    "degraded", "refused_tools", "provider", "model", "is_resolved",
+                ),
+                id=UUID, created_at=NULLABLE_STRING, user=NULLABLE_STRING, question=STRING, language=STRING,
+                rating=STRING, comment=STRING, summary=STRING, results=array(ANY), degraded=BOOLEAN,
+                refused_tools=array(ANY), provider=STRING, model=STRING, is_resolved=BOOLEAN,
+            )),
+        )},
+    )
     @action(detail=False, methods=["get"])
     def export(self, request):
         """Export feedback as a structured set; corrected items are excluded

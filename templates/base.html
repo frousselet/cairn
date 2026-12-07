@@ -630,9 +630,12 @@
                hx-get="{% url 'update-check' %}"
                hx-trigger="shown.bs.modal from:#aboutModal once"
                hx-swap="innerHTML"></div>
-          <div class="mt-2">
-            <a href="https://github.com/frousselet/cairn" target="_blank" rel="noopener" class="about-github-link">
+          <div class="mt-2 d-flex justify-content-center flex-wrap gap-3">
+            <a href="https://github.com/frousselet/cairn" target="_blank" rel="noopener" class="about-link">
               <i class="bi bi-github" aria-hidden="true"></i> GitHub
+            </a>
+            <a href="{% url 'api-docs' %}" class="about-link">
+              <i class="bi bi-braces" aria-hidden="true"></i> {% trans "REST API" %}
             </a>
           </div>
           <div class="about-license">

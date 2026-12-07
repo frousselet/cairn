@@ -104,6 +104,7 @@ INSTALLED_APPS = [
     "django_htmx",
     "core",
     "rest_framework",
+    "drf_spectacular",
     "rest_framework_simplejwt",
     "rest_framework_simplejwt.token_blacklist",
     "django_filters",
@@ -433,6 +434,8 @@ REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": [
         "context.api.renderers.StandardJSONRenderer",
     ],
+    # The OpenAPI schema of /api/v1/ is generated from the code (core/openapi.py).
+    "DEFAULT_SCHEMA_CLASS": "core.openapi.CairnAutoSchema",
     # Throttling is opt-in per view (public Trust Center read endpoints only,
     # via AnonRateThrottle); the authenticated app is not throttled. The public
     # gated-request form is a Django view rate-limited separately in its view.
@@ -443,6 +446,23 @@ REST_FRAMEWORK = {
         "oauth_register": "30/hour",
         "oauth_token": "300/hour",
     },
+}
+
+# The OpenAPI schema of the REST API, served at /api/v1/schema/ and shown at
+# /api/v1/docs/ to a signed-in person (core/openapi.py).
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Cairn REST API",
+    "DESCRIPTION": (
+        "The REST API of Cairn, under /api/v1/. Every request acts as a person : a session, "
+        "a JWT (/api/v1/auth/login/) or an OAuth 2.0 access token (/api/v1/oauth/token/), "
+        "with that person's permissions and scopes. A successful answer is "
+        '{"status": "success", "data": ...}; a list is paginated and adds "meta".'
+    ),
+    "VERSION": APP_VERSION,
+    "SCHEMA_PATH_PREFIX": r"/api/v1",
+    "SERVE_INCLUDE_SCHEMA": False,
+    "COMPONENT_SPLIT_REQUEST": True,
+    "POSTPROCESSING_HOOKS": ["core.openapi.postprocess"],
 }
 
 # Days an OAuth access token (MCP clients, API scripts) stays valid. A bearer

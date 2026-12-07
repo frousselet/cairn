@@ -149,7 +149,7 @@ class BiaEntrySerializer(_CleanedModelSerializer):
     analysis_reference = serializers.CharField(source="analysis.reference", read_only=True)
     target_kind = serializers.CharField(read_only=True)
     target_name = serializers.SerializerMethodField()
-    worst_impact = serializers.IntegerField(read_only=True)
+    worst_impact = serializers.IntegerField(read_only=True, allow_null=True)
     suggested_mtd_hours = serializers.SerializerMethodField()
     is_complete = serializers.BooleanField(read_only=True)
     is_critical = serializers.BooleanField(read_only=True)
@@ -171,11 +171,11 @@ class BiaEntrySerializer(_CleanedModelSerializer):
             # An entry stays in its analysis : its figures belong to that review.
             self.fields["analysis"].read_only = True
 
-    def get_target_name(self, obj):
+    def get_target_name(self, obj) -> str:
         target = obj.target
         return str(target) if target is not None else ""
 
-    def get_suggested_mtd_hours(self, obj):
+    def get_suggested_mtd_hours(self, obj) -> float | None:
         value = obj.suggested_mtd_hours
         return float(value) if value is not None else None
 
@@ -185,7 +185,7 @@ class BusinessImpactAnalysisSerializer(CompletenessSerializerMixin, _CleanedMode
     owner_name = serializers.SerializerMethodField()
     entry_count = serializers.SerializerMethodField()
     critical_entry_count = serializers.SerializerMethodField()
-    next_review_date = serializers.DateField(read_only=True)
+    next_review_date = serializers.DateField(read_only=True, allow_null=True)
     is_review_overdue = serializers.BooleanField(read_only=True)
 
     class Meta:
@@ -206,14 +206,14 @@ class BusinessImpactAnalysisSerializer(CompletenessSerializerMixin, _CleanedMode
         _refuse_changes(self, attrs, lambda a: a.workflow_state != BIA_DRAFT, ANALYSIS_FROZEN_MESSAGE)
         return super().validate(attrs)
 
-    def get_owner_name(self, obj):
+    def get_owner_name(self, obj) -> str:
         return _user_name(obj.owner)
 
-    def get_entry_count(self, obj):
+    def get_entry_count(self, obj) -> int:
         annotated = getattr(obj, "entry_count", None)
         return annotated if annotated is not None else obj.entries.count()
 
-    def get_critical_entry_count(self, obj):
+    def get_critical_entry_count(self, obj) -> int:
         return len(obj.critical_entries)
 
 
@@ -251,7 +251,7 @@ class RecoveryStepSerializer(_CleanedModelSerializer):
 class ContinuityPlanSerializer(CompletenessSerializerMixin, _CleanedModelSerializer):
     status = serializers.CharField(source="workflow_state", read_only=True)
     owner_name = serializers.SerializerMethodField()
-    recovery_minutes = serializers.IntegerField(read_only=True)
+    recovery_minutes = serializers.IntegerField(read_only=True, allow_null=True)
     smallest_covered_rto_hours = serializers.SerializerMethodField()
     rto_not_met = serializers.BooleanField(read_only=True)
     is_exercise_overdue = serializers.BooleanField(read_only=True)
@@ -285,14 +285,14 @@ class ContinuityPlanSerializer(CompletenessSerializerMixin, _CleanedModelSeriali
         _refuse_changes(self, guarded, lambda p: p.workflow_state != PLAN_DRAFT, PLAN_FROZEN_MESSAGE)
         return super().validate(attrs)
 
-    def get_owner_name(self, obj):
+    def get_owner_name(self, obj) -> str:
         return _user_name(obj.owner)
 
-    def get_smallest_covered_rto_hours(self, obj):
+    def get_smallest_covered_rto_hours(self, obj) -> float | None:
         value = obj.smallest_covered_rto_hours
         return float(value) if value is not None else None
 
-    def get_active_activation(self, obj):
+    def get_active_activation(self, obj) -> dict | None:
         activation = obj.active_activation
         if activation is None:
             return None
@@ -347,10 +347,10 @@ class ContinuityExerciseSerializer(CompletenessSerializerMixin, _CleanedModelSer
         )
         return super().validate(attrs)
 
-    def get_facilitator_name(self, obj):
+    def get_facilitator_name(self, obj) -> str:
         return _user_name(obj.facilitator)
 
-    def get_finding(self, obj):
+    def get_finding(self, obj) -> dict | None:
         finding = obj.findings.first()
         if finding is None:
             return None
@@ -378,7 +378,7 @@ class ActivationLogEntrySerializer(serializers.ModelSerializer):
         fields = ["id", "logged_at", "author", "author_name", "kind", "text", "step", "step_title"]
         read_only_fields = fields
 
-    def get_author_name(self, obj):
+    def get_author_name(self, obj) -> str:
         return _user_name(obj.author)
 
 
@@ -415,8 +415,8 @@ class PlanActivationSerializer(serializers.ModelSerializer):
                 if name in self.fields:
                     self.fields[name].read_only = True
 
-    def get_activated_by_name(self, obj):
+    def get_activated_by_name(self, obj) -> str:
         return _user_name(obj.activated_by)
 
-    def get_stood_down_by_name(self, obj):
+    def get_stood_down_by_name(self, obj) -> str:
         return _user_name(obj.stood_down_by)

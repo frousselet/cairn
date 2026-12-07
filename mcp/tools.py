@@ -12947,6 +12947,60 @@ def _register_accounts_tools(server):
         check_for_updates,
     )
 
+    def describe_rest_api(user, arguments):
+        from core.openapi import describe_operations
+
+        try:
+            limit = max(1, min(int(arguments.get("limit") or 200), 1000))
+        except (TypeError, ValueError):
+            return _error("limit must be an integer")
+        result = describe_operations(
+            path_prefix=(arguments.get("path_prefix") or "").strip(),
+            method=(arguments.get("method") or "").strip(),
+            operation_id=(arguments.get("operation_id") or "").strip(),
+            limit=limit,
+        )
+        if result is None:
+            return _error("No operation with this operation_id")
+        result["schema_url"] = "/api/v1/schema/"
+        result["viewer_url"] = "/api/v1/docs/"
+        return result
+
+    server.register_tool(
+        "describe_rest_api",
+        "Describe the REST API of this instance (/api/v1/) from its OpenAPI 3 schema, the one "
+        "served at /api/v1/schema/ and shown at /api/v1/docs/. Without operation_id : the list of "
+        "operations (operation_id, method, path, tags, summary), narrowed by path_prefix and method, "
+        "with 'count' and 'truncated'. With operation_id : that operation in full (parameters, "
+        "request body, answers) and every component schema it references. A successful answer of "
+        "the API is wrapped as {\"status\": \"success\", \"data\": ...}; a list is paginated and adds "
+        "\"meta\". Every request acts as the person signed in, with their permissions and scopes.",
+        {
+            "type": "object",
+            "properties": {
+                "path_prefix": {
+                    "type": "string",
+                    "description": "Only the paths starting with this prefix, e.g. '/api/v1/risks/'.",
+                },
+                "method": {
+                    "type": "string",
+                    "description": "Only the operations of this HTTP method.",
+                    "enum": ["GET", "POST", "PUT", "PATCH", "DELETE", "get", "post", "put", "patch", "delete"],
+                },
+                "operation_id": {
+                    "type": "string",
+                    "description": "The operation to describe in full, as the list names it "
+                                   "(e.g. 'context_scopes_list').",
+                },
+                "limit": {
+                    "type": "integer",
+                    "description": "Most operations listed (default 200, at most 1000).",
+                },
+            },
+        },
+        describe_rest_api,
+    )
+
     # ── Saved filters (per-user list filters; own + shared) ──
     SavedFilter = _get_model("accounts", "SavedFilter")
     _sf_fields = ["id", "view_key", "name", "query", "is_shared", "owner_id", "created_at", "updated_at"]

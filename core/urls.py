@@ -7,6 +7,7 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
+from core.openapi_views import ApiDocsView, SchemaView
 from mcp.views import OAuthAuthorizeView, oauth_authorization_server_metadata
 
 from .views import (
@@ -67,6 +68,9 @@ urlpatterns = [
     path("trust/", include("trust_center.urls")),
     path("trust-center/manage/", include("trust_center.admin_urls")),
     path("mcp/skills/", include("mcp.web_urls")),
+    # The OpenAPI schema of the REST API and its viewer (core/openapi.py).
+    path("api/v1/schema/", SchemaView.as_view(), name="api-schema"),
+    path("api/v1/docs/", ApiDocsView.as_view(), name="api-docs"),
     path("api/v1/", include("accounts.api.urls")),
     path("api/v1/context/", include("context.api.urls")),
     path("api/v1/assets/", include("assets.api.urls")),

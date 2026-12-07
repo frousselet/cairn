@@ -800,7 +800,7 @@ a.avatar-stack-item:hover { transform: translateY(-2px); position: relative; z-i
 .about-modal-content .about-license a { color: var(--text-muted); text-decoration: underline; text-underline-offset: 2px; }
 .about-modal-content .about-license a:hover { color: var(--accent-text); }
 .about-modal-content .about-source-offer { display: inline-block; margin-top: .35rem; }
-.about-modal-content .about-github-link {
+.about-modal-content .about-link {
   display: inline-flex;
   align-items: center;
   gap: .375rem;
@@ -809,7 +809,7 @@ a.avatar-stack-item:hover { transform: translateY(-2px); position: relative; z-i
   text-decoration: none;
   transition: color var(--transition-fast);
 }
-.about-modal-content .about-github-link:hover { color: var(--accent-text); }
+.about-modal-content .about-link:hover { color: var(--accent-text); }
 /* Empty until the check answers, and empty for good when it cannot : the
    slot collapses rather than reserving a blank line. */
 .about-update-slot:empty { display: none; }

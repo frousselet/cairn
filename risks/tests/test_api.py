@@ -143,6 +143,12 @@ class TestRiskViewSet:
         assert response.status_code == 200
         assert _data(response)["name"] == "Data Breach"
 
+    def test_retrieve_names_the_risk_owner(self):
+        owner = UserFactory(first_name="Ines", last_name="Moreau")
+        risk = RiskFactory(risk_owner=owner)
+        data = _data(self.client.get(f"/api/v1/risks/risks/{risk.pk}/"))
+        assert data["risk_owner_name"] == "Ines Moreau"
+
     def test_create(self):
         ra = RiskAssessmentFactory()
         response = self.client.post(

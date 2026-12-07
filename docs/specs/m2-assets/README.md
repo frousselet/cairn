@@ -527,7 +527,7 @@ Identical to Module 1 (§10.5). Specific events:
 ### 11.2 API
 
 - [ ] All documented endpoints are implemented and functional
-- [ ] The OpenAPI (Swagger) documentation is generated automatically
+- [x] The OpenAPI (Swagger) documentation is generated automatically (`/api/v1/schema/`, viewer at `/api/v1/docs/`)
 - [ ] The error codes and response structures conform to the specifications
 - [ ] Pagination, sorting and filtering work on all list endpoints
 - [ ] The graph endpoint returns data in the specified format

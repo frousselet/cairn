@@ -3,12 +3,15 @@
 import logging
 
 from django.utils.translation import gettext as _
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import status as http_status
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 
 from context.models import Scope
+from core.openapi import HISTORY_PAGE, LIFECYCLE_STATE, TRANSITION_REQUEST
 from core.scoping import filter_queryset_by_scopes
 from core.history import (
     DEFAULT_HISTORY_LIMIT,
@@ -82,6 +85,8 @@ class LifecycleAPIMixin:
         serializer = self.get_serializer(obj)
         return Response(serializer.data)
 
+    @extend_schema(methods=["GET"], responses={200: LIFECYCLE_STATE})
+    @extend_schema(methods=["POST"], request={"application/json": TRANSITION_REQUEST})
     @action(detail=True, methods=["get", "post"], url_path="transition")
     def transition(self, request, **kwargs):
         """GET: list the caller's allowed lifecycle transitions. POST: perform one.
@@ -107,6 +112,13 @@ class HistoryAPIMixin:
 
     history_limit = DEFAULT_HISTORY_LIMIT
 
+    @extend_schema(
+        parameters=[
+            OpenApiParameter("limit", OpenApiTypes.INT, description=f"Entries per page (at most {MAX_HISTORY_LIMIT})."),
+            OpenApiParameter("offset", OpenApiTypes.INT, description="Entries to skip, most recent first."),
+        ],
+        responses={200: HISTORY_PAGE},
+    )
     @action(detail=True, methods=["get"])
     def history(self, request, **kwargs):
         obj = self.get_object()

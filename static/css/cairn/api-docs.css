@@ -1,0 +1,218 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later
+ * SPDX-FileCopyrightText: 2026 François Rousselet
+ *
+ * The REST API viewer (/api/v1/docs/, templates/core/api_docs.html) : Swagger UI
+ * set in the Ardoise identity, in the light and the dark theme. Loaded after
+ * 00-tokens.css and the library's own sheet, whose colours it replaces where
+ * they fall short of 4.5:1 (the white method labels on their pale fills). */
+
+.api-docs {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg-app);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-synthesis: none;
+}
+
+.api-docs :focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* ── The bar ─────────────────────────────────────────── */
+
+.api-docs__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem 1.5rem;
+  padding: .875rem 1.5rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.api-docs__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  color: var(--text-primary);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.api-docs__title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 800;
+  letter-spacing: normal;
+}
+
+.api-docs__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1.25rem;
+  margin-left: auto;
+}
+
+.api-docs__links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.api-docs__viewer {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 1rem 3rem;
+}
+
+/* ── Swagger UI : the faces of the interface ─────────── */
+
+.api-docs .swagger-ui,
+.api-docs .swagger-ui .info .title,
+.api-docs .swagger-ui .opblock-tag,
+.api-docs .swagger-ui .opblock .opblock-summary-description,
+.api-docs .swagger-ui .btn,
+.api-docs .swagger-ui select,
+.api-docs .swagger-ui input,
+.api-docs .swagger-ui textarea,
+.api-docs .swagger-ui table,
+.api-docs .swagger-ui .model-title,
+.api-docs .swagger-ui .response-col_status,
+.api-docs .swagger-ui .parameter__name,
+.api-docs .swagger-ui .tab li,
+.api-docs .swagger-ui .opblock-description-wrapper p,
+.api-docs .swagger-ui .markdown p,
+.api-docs .swagger-ui .renderedMarkdown p {
+  font-family: var(--font-sans);
+}
+
+.api-docs .swagger-ui code,
+.api-docs .swagger-ui pre,
+.api-docs .swagger-ui .opblock-summary-path,
+.api-docs .swagger-ui .opblock-summary-method,
+.api-docs .swagger-ui .model,
+.api-docs .swagger-ui .prop-type,
+.api-docs .swagger-ui .parameter__type {
+  font-family: var(--font-mono);
+}
+
+.api-docs .swagger-ui .info { margin: 2rem 0 1.5rem; }
+.api-docs .swagger-ui .info .title { font-weight: 800; letter-spacing: normal; }
+.api-docs .swagger-ui .info .title small { top: 0; vertical-align: middle; }
+.api-docs .swagger-ui .scheme-container { background: transparent; box-shadow: none; padding: 0 0 1rem; }
+
+/* Method labels : white on a fill dark enough for 4.5:1, in both themes. */
+.api-docs .swagger-ui .opblock .opblock-summary-method { color: #FFFFFF; border-radius: var(--radius-sm); }
+.api-docs .swagger-ui .opblock.opblock-get .opblock-summary-method { background: #1D5FA8; }
+.api-docs .swagger-ui .opblock.opblock-post .opblock-summary-method { background: #17663A; }
+.api-docs .swagger-ui .opblock.opblock-put .opblock-summary-method { background: #8F4D07; }
+.api-docs .swagger-ui .opblock.opblock-patch .opblock-summary-method { background: #0C6A82; }
+.api-docs .swagger-ui .opblock.opblock-delete .opblock-summary-method { background: #B42318; }
+.api-docs .swagger-ui .opblock.opblock-head .opblock-summary-method,
+.api-docs .swagger-ui .opblock.opblock-options .opblock-summary-method { background: #5B4B9E; }
+
+.api-docs .swagger-ui .opblock { border-radius: var(--radius-md); box-shadow: var(--shadow-sm); }
+.api-docs .swagger-ui .btn { border-radius: var(--radius-sm); }
+.api-docs .swagger-ui .btn.execute { background: var(--accent); border-color: var(--accent); color: var(--accent-contrast); }
+/* The version badges and the Authorize button take the identity colour, the
+ * accepted media type the success ink : Swagger's own greens fall short of 4.5:1. */
+.api-docs .swagger-ui .info .title small { background: var(--accent); }
+.api-docs .swagger-ui .info .title small pre.version { color: var(--accent-contrast); }
+.api-docs .swagger-ui .btn.authorize { border-color: var(--accent); color: var(--accent-text); }
+.api-docs .swagger-ui .btn.authorize svg { fill: var(--accent-text); }
+.api-docs .swagger-ui .response-control-media-type__accept-message { color: var(--success-text); }
+.api-docs .swagger-ui .parameter__in,
+.api-docs .swagger-ui .prop-format { color: var(--text-secondary); }
+.api-docs .swagger-ui .btn.cancel { border-color: var(--danger-text); color: var(--danger-text); }
+.api-docs .swagger-ui a.nostyle,
+.api-docs .swagger-ui .info a,
+.api-docs .swagger-ui .markdown a,
+.api-docs .swagger-ui .renderedMarkdown a { color: var(--accent-text); }
+
+/* ── Swagger UI : the dark theme ─────────────────────── */
+
+[data-bs-theme="dark"] .api-docs .swagger-ui,
+[data-bs-theme="dark"] .api-docs .swagger-ui .info .title,
+[data-bs-theme="dark"] .api-docs .swagger-ui .info li,
+[data-bs-theme="dark"] .api-docs .swagger-ui .info p,
+[data-bs-theme="dark"] .api-docs .swagger-ui .info table,
+[data-bs-theme="dark"] .api-docs .swagger-ui .opblock-tag,
+[data-bs-theme="dark"] .api-docs .swagger-ui .opblock-tag small,
+[data-bs-theme="dark"] .api-docs .swagger-ui .opblock .opblock-summary-path,
+[data-bs-theme="dark"] .api-docs .swagger-ui .opblock .opblock-summary-path__deprecated,
+[data-bs-theme="dark"] .api-docs .swagger-ui .opblock .opblock-summary-description,
+[data-bs-theme="dark"] .api-docs .swagger-ui .opblock .opblock-section-header h4,
+[data-bs-theme="dark"] .api-docs .swagger-ui .opblock .opblock-section-header > label,
+[data-bs-theme="dark"] .api-docs .swagger-ui .opblock-description-wrapper p,
+[data-bs-theme="dark"] .api-docs .swagger-ui .opblock-external-docs-wrapper p,
+[data-bs-theme="dark"] .api-docs .swagger-ui .opblock-title_normal p,
+[data-bs-theme="dark"] .api-docs .swagger-ui .markdown p,
+[data-bs-theme="dark"] .api-docs .swagger-ui .renderedMarkdown p,
+[data-bs-theme="dark"] .api-docs .swagger-ui .parameter__name,
+[data-bs-theme="dark"] .api-docs .swagger-ui .parameter__type,
+[data-bs-theme="dark"] .api-docs .swagger-ui .parameter__in,
+[data-bs-theme="dark"] .api-docs .swagger-ui .parameter__extension,
+[data-bs-theme="dark"] .api-docs .swagger-ui .parameter__deprecated,
+[data-bs-theme="dark"] .api-docs .swagger-ui table thead tr td,
+[data-bs-theme="dark"] .api-docs .swagger-ui table thead tr th,
+[data-bs-theme="dark"] .api-docs .swagger-ui .response-col_status,
+[data-bs-theme="dark"] .api-docs .swagger-ui .response-col_links,
+[data-bs-theme="dark"] .api-docs .swagger-ui .responses-inner h4,
+[data-bs-theme="dark"] .api-docs .swagger-ui .responses-inner h5,
+[data-bs-theme="dark"] .api-docs .swagger-ui .tab li,
+[data-bs-theme="dark"] .api-docs .swagger-ui .tab li button.tablinks,
+[data-bs-theme="dark"] .api-docs .swagger-ui section.models h4,
+[data-bs-theme="dark"] .api-docs .swagger-ui section.models h5,
+[data-bs-theme="dark"] .api-docs .swagger-ui .model-title,
+[data-bs-theme="dark"] .api-docs .swagger-ui .model,
+[data-bs-theme="dark"] .api-docs .swagger-ui .model .property,
+[data-bs-theme="dark"] .api-docs .swagger-ui .model .property.primitive,
+[data-bs-theme="dark"] .api-docs .swagger-ui .prop-format,
+[data-bs-theme="dark"] .api-docs .swagger-ui .prop-type,
+[data-bs-theme="dark"] .api-docs .swagger-ui label,
+[data-bs-theme="dark"] .api-docs .swagger-ui .btn,
+[data-bs-theme="dark"] .api-docs .swagger-ui .dialog-ux .modal-ux-header h3,
+[data-bs-theme="dark"] .api-docs .swagger-ui .dialog-ux .modal-ux-content p,
+[data-bs-theme="dark"] .api-docs .swagger-ui .dialog-ux .modal-ux-content h4 {
+  color: var(--text-primary);
+}
+
+[data-bs-theme="dark"] .api-docs .swagger-ui .opblock-tag small,
+[data-bs-theme="dark"] .api-docs .swagger-ui .opblock .opblock-summary-description,
+[data-bs-theme="dark"] .api-docs .swagger-ui .parameter__in,
+[data-bs-theme="dark"] .api-docs .swagger-ui .prop-format {
+  color: var(--text-secondary);
+}
+
+[data-bs-theme="dark"] .api-docs .swagger-ui .opblock-tag { border-bottom-color: var(--border-light); }
+[data-bs-theme="dark"] .api-docs .swagger-ui .opblock .opblock-section-header,
+[data-bs-theme="dark"] .api-docs .swagger-ui section.models,
+[data-bs-theme="dark"] .api-docs .swagger-ui section.models .model-container,
+[data-bs-theme="dark"] .api-docs .swagger-ui .dialog-ux .modal-ux,
+[data-bs-theme="dark"] .api-docs .swagger-ui .dialog-ux .modal-ux-header {
+  background: var(--surface);
+  border-color: var(--border-light);
+}
+
+[data-bs-theme="dark"] .api-docs .swagger-ui input[type=text],
+[data-bs-theme="dark"] .api-docs .swagger-ui input[type=password],
+[data-bs-theme="dark"] .api-docs .swagger-ui input[type=search],
+[data-bs-theme="dark"] .api-docs .swagger-ui input[type=email],
+[data-bs-theme="dark"] .api-docs .swagger-ui input[type=file],
+[data-bs-theme="dark"] .api-docs .swagger-ui select,
+[data-bs-theme="dark"] .api-docs .swagger-ui textarea {
+  background: var(--surface-muted);
+  border-color: var(--border-light);
+  color: var(--text-primary);
+}
+
+[data-bs-theme="dark"] .api-docs .swagger-ui svg:not(:root) { fill: var(--text-primary); }
+[data-bs-theme="dark"] .api-docs .swagger-ui .opblock .opblock-summary-method { color: #FFFFFF; }
+[data-bs-theme="dark"] .api-docs .swagger-ui .btn.authorize { color: var(--accent-text); }
+[data-bs-theme="dark"] .api-docs .swagger-ui .btn.authorize svg { fill: var(--accent-text); }
+[data-bs-theme="dark"] .api-docs .swagger-ui .btn.execute { color: var(--accent-contrast); }
+[data-bs-theme="dark"] .api-docs .swagger-ui .btn.cancel { color: var(--danger-text); }

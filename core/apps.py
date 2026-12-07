@@ -37,6 +37,7 @@ class CoreConfig(AppConfig):
 
     def ready(self):
         import core.lifecycle_seed  # noqa: F401  (post_migrate lifecycle sync)
+        import core.openapi  # noqa: F401  (OpenAPI extensions of the REST API schema)
         import core.signals  # noqa: F401
 
         self._mirror_frontend_libraries()

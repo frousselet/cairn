@@ -4,6 +4,8 @@ import logging
 
 from django.http import HttpResponse
 from django.utils.translation import gettext as _
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -215,6 +217,7 @@ class ManagementReviewViewSet(ScopeFilterAPIMixin, viewsets.ModelViewSet):
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user)
 
+    @extend_schema(request=TransitionActionSerializer, responses={200: ManagementReviewSerializer})
     @action(detail=True, methods=["post"], url_path="transition")
     def transition(self, request, pk=None):
         review = self.get_object()
@@ -258,6 +261,13 @@ class ManagementReviewViewSet(ScopeFilterAPIMixin, viewsets.ModelViewSet):
             status=status.HTTP_200_OK,
         )
 
+    @extend_schema(
+        parameters=[OpenApiParameter("fmt", str, enum=["docx", "pptx"], description="The file format (docx by default).")],
+        responses={
+            (200, "application/vnd.openxmlformats-officedocument.wordprocessingml.document"): OpenApiTypes.BINARY,
+            (200, "application/vnd.openxmlformats-officedocument.presentationml.presentation"): OpenApiTypes.BINARY,
+        },
+    )
     @action(detail=True, methods=["get"], url_path="export")
     def export(self, request, pk=None):
         review = self.get_object()
@@ -301,7 +311,9 @@ class ManagementReviewViewSet(ScopeFilterAPIMixin, viewsets.ModelViewSet):
         resp["Content-Disposition"] = f'attachment; filename="{filename}"'
         return resp
 
-    @action(detail=True, methods=["get", "post"], url_path="decisions")
+    @extend_schema(methods=["GET"], responses={200: ManagementReviewDecisionSerializer(many=True)})
+    @extend_schema(methods=["POST"], request=ManagementReviewDecisionSerializer, responses={201: ManagementReviewDecisionSerializer})
+    @action(detail=True, methods=["get", "post"], url_path="decisions", pagination_class=None)
     def decisions(self, request, pk=None):
         review = self.get_object()
         if request.method == "GET":
@@ -314,7 +326,9 @@ class ManagementReviewViewSet(ScopeFilterAPIMixin, viewsets.ModelViewSet):
         ser.save(review=review)
         return Response(ser.data, status=status.HTTP_201_CREATED)
 
-    @action(detail=True, methods=["get", "post"], url_path="isms-changes")
+    @extend_schema(methods=["GET"], responses={200: IsmsChangeSerializer(many=True)})
+    @extend_schema(methods=["POST"], request=IsmsChangeSerializer, responses={201: IsmsChangeSerializer})
+    @action(detail=True, methods=["get", "post"], url_path="isms-changes", pagination_class=None)
     def isms_changes(self, request, pk=None):
         review = self.get_object()
         if request.method == "GET":

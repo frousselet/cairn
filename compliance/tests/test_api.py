@@ -171,6 +171,29 @@ class TestSectionViewSet:
     def test_tree_missing_framework_id(self):
         response = self.client.get("/api/v1/compliance/sections/tree/")
         assert response.status_code == 400
+        response = self.client.get("/api/v1/compliance/sections/tree/?framework_id=nope")
+        assert response.status_code == 400
+
+    def test_tree_of_a_framework_out_of_reach_is_unknown(self):
+        from accounts.models import Group, Permission
+        from context.tests.factories import ScopeFactory
+
+        scope_a, scope_b = ScopeFactory(), ScopeFactory()
+        reader = UserFactory()
+        group = Group.objects.create(name="Compliance readers of A")
+        group.permissions.add(*Permission.objects.filter(module="compliance", action="read"))
+        group.allowed_scopes.add(scope_a)
+        group.users.add(reader)
+        client = APIClient()
+        client.force_authenticate(user=reader)
+        mine, theirs = FrameworkFactory(), FrameworkFactory()
+        mine.scopes.add(scope_a)
+        theirs.scopes.add(scope_b)
+        SectionFactory(framework=mine)
+        SectionFactory(framework=theirs)
+
+        assert client.get(f"/api/v1/compliance/sections/tree/?framework_id={mine.pk}").status_code == 200
+        assert client.get(f"/api/v1/compliance/sections/tree/?framework_id={theirs.pk}").status_code == 404
 
     def test_unauthenticated(self):
         client = APIClient()

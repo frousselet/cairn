@@ -777,3 +777,77 @@ class TestBatchCreateSuppliers:
         data = body.get("data", body)
         assert data["created"] == 3
         assert data["errors"] == 0
+
+
+# ── What an action reaches : the caller's scopes ────────────
+
+
+def _scoped_client(scope):
+    """An API client acting as a user given every asset permission, on ``scope`` only."""
+    from accounts.models import Group, Permission
+
+    user = UserFactory()
+    group = Group.objects.create(name=f"Assets of {scope.name}")
+    group.permissions.add(*Permission.objects.filter(module="assets"))
+    group.allowed_scopes.add(scope)
+    group.users.add(user)
+    client = APIClient()
+    client.force_authenticate(user=user)
+    return client, user
+
+
+class TestActionsStayInTheCallersScopes:
+    def test_a_group_takes_no_member_out_of_reach(self):
+        from assets.models import AssetGroup
+        from context.tests.factories import ScopeFactory
+
+        scope_a, scope_b = ScopeFactory(), ScopeFactory()
+        client, user = _scoped_client(scope_a)
+        group = AssetGroup.objects.create(name="Racks", type="hardware", owner=user)
+        group.scopes.add(scope_a)
+        mine, theirs = SupportAssetFactory(scope=scope_a), SupportAssetFactory(scope=scope_b)
+        url = f"/api/v1/assets/groups/{group.pk}/members/"
+
+        refused = client.post(url, {"asset_ids": [str(mine.pk), str(theirs.pk)]}, format="json")
+        assert refused.status_code == 400
+        assert str(theirs.pk) in str(refused.json())
+        assert not group.members.exists()
+        assert client.post(url, {"asset_ids": ["not-an-id"]}, format="json").status_code == 400
+        assert client.post(url, {"asset_ids": str(mine.pk)}, format="json").status_code == 400
+
+        assert client.post(url, {"asset_ids": [str(mine.pk)]}, format="json").status_code == 200
+        assert list(group.members.all()) == [mine]
+
+    def test_the_spof_detection_names_the_reachable_dependencies_only(self):
+        from context.tests.factories import ScopeFactory
+
+        scope_a, scope_b = ScopeFactory(), ScopeFactory()
+        client, _user = _scoped_client(scope_a)
+        mine = DependencyFactory(essential_asset=EssentialAssetFactory(scope=scope_a))
+        theirs = DependencyFactory(essential_asset=EssentialAssetFactory(scope=scope_b))
+
+        detected = _data(client.get("/api/v1/assets/dependencies/detect-spof/"))
+        listed = {entry["id"] for entry in detected["asset_dependencies"]}
+        assert str(mine.pk) in listed and str(theirs.pk) not in listed
+        assert detected["total_spof"] == sum(entry["is_spof"] for entry in detected["asset_dependencies"])
+
+        applied = _data(client.post("/api/v1/assets/dependencies/detect-spof/"))
+        assert applied["asset_dependencies"]["total"] == 1
+
+    def test_a_dependency_has_no_lifecycle_endpoint(self):
+        """A dependency runs no lifecycle : the endpoint answered a server error."""
+        client = APIClient()
+        client.force_authenticate(user=UserFactory(is_superuser=True))
+        dependency = DependencyFactory()
+        assert client.get(f"/api/v1/assets/dependencies/{dependency.pk}/transition/").status_code == 404
+        supplier_dependency = SupplierDependencyFactory()
+        assert client.get(
+            f"/api/v1/assets/supplier-dependencies/{supplier_dependency.pk}/transition/"
+        ).status_code == 404
+
+    def test_a_list_names_the_owner(self):
+        client = APIClient()
+        client.force_authenticate(user=UserFactory(is_superuser=True))
+        asset = EssentialAssetFactory()
+        rows = _data(client.get("/api/v1/assets/essential-assets/"))
+        assert {row["owner_name"] for row in rows} == {asset.owner.display_name}

@@ -31,7 +31,7 @@ class McpSkillSerializer(CompletenessSerializerMixin, serializers.ModelSerialize
         ]
         read_only_fields = ["id", "reference", "version", "created_by", "created_at", "updated_at"]
 
-    def get_skill_md(self, obj):
+    def get_skill_md(self, obj) -> str:
         return obj.skill_md()
 
 

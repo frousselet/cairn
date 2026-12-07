@@ -66,7 +66,7 @@ class RiskCriteriaListSerializer(serializers.ModelSerializer):
 
 
 class RiskAssessmentSerializer(CompletenessSerializerMixin, serializers.ModelSerializer):
-    assessor_name = serializers.CharField(source="assessor.get_full_name", read_only=True, default="")
+    assessor_name = serializers.CharField(source="assessor.display_name", read_only=True, default="")
 
     status = serializers.CharField(source="workflow_state", read_only=True)
     class Meta:
@@ -86,7 +86,7 @@ class RiskAssessmentSerializer(CompletenessSerializerMixin, serializers.ModelSer
 
 
 class RiskAssessmentListSerializer(serializers.ModelSerializer):
-    assessor_name = serializers.CharField(source="assessor.get_full_name", read_only=True, default="")
+    assessor_name = serializers.CharField(source="assessor.display_name", read_only=True, default="")
 
     status = serializers.CharField(source="workflow_state", read_only=True)
     class Meta:
@@ -100,7 +100,7 @@ class RiskAssessmentListSerializer(serializers.ModelSerializer):
 
 
 class RiskSerializer(CompletenessSerializerMixin, serializers.ModelSerializer):
-    risk_owner_name = serializers.CharField(source="risk_owner.get_full_name", read_only=True, default="")
+    risk_owner_name = serializers.CharField(source="risk_owner.display_name", read_only=True, default="")
 
     status = serializers.CharField(source="workflow_state", read_only=True)
     class Meta:
@@ -129,7 +129,7 @@ class RiskSerializer(CompletenessSerializerMixin, serializers.ModelSerializer):
 
 
 class RiskListSerializer(serializers.ModelSerializer):
-    risk_owner_name = serializers.CharField(source="risk_owner.get_full_name", read_only=True, default="")
+    risk_owner_name = serializers.CharField(source="risk_owner.display_name", read_only=True, default="")
 
     status = serializers.CharField(source="workflow_state", read_only=True)
     class Meta:
@@ -154,7 +154,7 @@ class TreatmentActionSerializer(serializers.ModelSerializer):
 
 
 class RiskTreatmentPlanSerializer(CompletenessSerializerMixin, serializers.ModelSerializer):
-    owner_name = serializers.CharField(source="owner.get_full_name", read_only=True, default="")
+    owner_name = serializers.CharField(source="owner.display_name", read_only=True, default="")
     actions = TreatmentActionSerializer(many=True, read_only=True)
 
     status = serializers.CharField(source="workflow_state", read_only=True)
@@ -178,7 +178,7 @@ class RiskTreatmentPlanSerializer(CompletenessSerializerMixin, serializers.Model
 
 
 class RiskTreatmentPlanListSerializer(serializers.ModelSerializer):
-    owner_name = serializers.CharField(source="owner.get_full_name", read_only=True, default="")
+    owner_name = serializers.CharField(source="owner.display_name", read_only=True, default="")
 
     status = serializers.CharField(source="workflow_state", read_only=True)
     class Meta:
@@ -192,7 +192,7 @@ class RiskTreatmentPlanListSerializer(serializers.ModelSerializer):
 
 
 class RiskAcceptanceSerializer(CompletenessSerializerMixin, serializers.ModelSerializer):
-    accepted_by_name = serializers.CharField(source="accepted_by.get_full_name", read_only=True, default="")
+    accepted_by_name = serializers.CharField(source="accepted_by.display_name", read_only=True, default="")
 
     status = serializers.CharField(source="workflow_state", read_only=True)
     class Meta:

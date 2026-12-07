@@ -577,7 +577,7 @@ Specific events:
 ### 13.4 API
 
 - [ ] All the documented endpoints are implemented and functional
-- [ ] The OpenAPI (Swagger) documentation is generated automatically
+- [x] The OpenAPI (Swagger) documentation is generated automatically (`/api/v1/schema/`, viewer at `/api/v1/docs/`)
 - [ ] The error codes and response structures are compliant
 - [ ] The webhooks are triggered for each mutation event
 

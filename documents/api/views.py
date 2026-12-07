@@ -33,6 +33,7 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db.models import BooleanField, Case, ExpressionWrapper, IntegerField, Prefetch, Q, Value, When
 from django.db.models.deletion import ProtectedError
 from django.utils.translation import gettext_lazy as _
+from drf_spectacular.utils import extend_schema
 from rest_framework import mixins, serializers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import APIException, PermissionDenied
@@ -350,6 +351,7 @@ class PolicyAcknowledgementViewSet(mixins.ListModelMixin, mixins.RetrieveModelMi
         readable = self._scope_readable(PolicyAcknowledgement.objects.all()).values("pk")
         return qs.filter(Q(pk__in=readable) | Q(user=user))
 
+    @extend_schema(responses={200: PolicyAcknowledgementSerializer(many=True)})
     @action(detail=False, methods=["get"])
     def mine(self, request, **kwargs):
         """The caller's own rows, pending first, then the most recent."""

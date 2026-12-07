@@ -31,7 +31,7 @@ class ReportSerializer(serializers.ModelSerializer):
             "status", "name", "scopes",
         ]
 
-    def get_has_file(self, obj):
+    def get_has_file(self, obj) -> bool:
         return bool(obj.file_content)
 
 
@@ -76,8 +76,8 @@ class ManagementReviewCreateSerializer(serializers.Serializer):
 
 
 class ManagementReviewParticipantSerializer(serializers.ModelSerializer):
-    display_name = serializers.ReadOnlyField()
-    display_role = serializers.ReadOnlyField()
+    display_name = serializers.CharField(read_only=True)
+    display_role = serializers.CharField(read_only=True)
 
     class Meta:
         model = ManagementReviewParticipant
@@ -187,13 +187,13 @@ class ManagementReviewSerializer(serializers.ModelSerializer):
             "created_at", "updated_at", "created_by",
         ]
 
-    def get_decisions_count(self, obj):
+    def get_decisions_count(self, obj) -> int:
         return obj.decisions.count()
 
-    def get_isms_changes_count(self, obj):
+    def get_isms_changes_count(self, obj) -> int:
         return obj.isms_changes.count()
 
-    def get_participants_count(self, obj):
+    def get_participants_count(self, obj) -> int:
         return obj.participants.count()
 
 
