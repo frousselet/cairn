@@ -8,7 +8,7 @@ Cairn is configured entirely through the environment. This page lists every vari
 
 The **In template** column says whether `.env.example` mentions it. Copy that file to `.env` to get started; anything absent from it falls back to the default below. Setting them up is covered in [../../technical/configuration.md](../../technical/configuration.md).
 
-**62 variables** are read by the code.
+**63 variables** are read by the code.
 
 ## Variables
 
@@ -53,6 +53,7 @@ The **In template** column says whether `.env.example` mentions it. Copy that fi
 | `MCP_EMA_ISSUER` | - | - |  |
 | `MEDIA_ROOT` | - | yes | Directory of the uploaded files (evidence artefacts, filed documents). Mount a volume there : it must outlive the container (default : media/ beside the code). |
 | `OAUTH_ACCESS_TOKEN_LIFETIME_DAYS` | `90` | yes | Days an OAuth access token (MCP clients, API scripts) stays valid. |
+| `PASSWORD_HISTORY_COUNT` | `5` | yes | How many of a person's last passwords they cannot set again, the current one included. Only their hashes are kept. 0 turns the rule off. |
 | `POSTGRES_DB` | `open_grc` | yes |  |
 | `POSTGRES_HOST` | `db` | yes |  |
 | `POSTGRES_PASSWORD` | `postgres` | yes |  |

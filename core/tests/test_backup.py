@@ -346,6 +346,13 @@ def test_an_instance_is_restored_from_its_backup_end_to_end(tmp_path):
 
     emails = _shell(env, "from accounts.models import User; print(sorted(User.objects.values_list('email', flat=True)))")
     assert emails == "['keeper@example.com']"
+    # The hashes of the last passwords (RP-03) live in the database : they
+    # come back with it, and the intruder's are gone with the intruder.
+    history = _shell(env, (
+        "from accounts.models import PasswordHistory;"
+        "print(sorted(PasswordHistory.objects.values_list('user__email', flat=True)))"
+    ))
+    assert history == "['keeper@example.com']"
     assert (media / "evidence" / "capture.txt").read_text() == "the original evidence"
     assert not (media / "planted.txt").exists()
     # What the restore replaced was saved first, and holds the damaged state.

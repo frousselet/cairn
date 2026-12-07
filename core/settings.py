@@ -307,6 +307,18 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "accounts.validators.ComplexityValidator"},
 ]
 
+# How many of a person's last passwords they cannot set again (RP-03), the
+# current one included. Only the hashes are kept, as many as this number. 0
+# turns the rule off.
+PASSWORD_HISTORY_COUNT = int(os.environ.get("PASSWORD_HISTORY_COUNT", "5"))
+if PASSWORD_HISTORY_COUNT < 0:
+    raise ImproperlyConfigured("PASSWORD_HISTORY_COUNT cannot be negative.")
+if PASSWORD_HISTORY_COUNT:
+    AUTH_PASSWORD_VALIDATORS.append({
+        "NAME": "accounts.validators.PasswordHistoryValidator",
+        "OPTIONS": {"history": PASSWORD_HISTORY_COUNT},
+    })
+
 LANGUAGE_CODE = "en"
 
 # Day-first numeric dates in English as well (core/formats/en/formats.py).

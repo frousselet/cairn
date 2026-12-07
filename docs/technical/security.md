@@ -19,9 +19,14 @@ Four ways in, all landing on the same user record.
 | JWT | Scripts and API clients | 30-minute access token, 7-day refresh, rotation on, blacklist after rotation |
 | OAuth 2.0 bearer | MCP clients | Authorisation-code flow with PKCE, or client credentials. The token acts as the user who consented, expires after `OAUTH_ACCESS_TOKEN_LIFETIME_DAYS` days and is only sent to a registered address; see [mcp-server.md](../reference/mcp-server.md#authentication). With `MCP_EMA_ISSUER` set, an identity assertion of that one issuer can be exchanged for a token acting as the account of its email, for `MCP_EMA_ACCESS_TOKEN_LIFETIME_HOURS` ([Enterprise Managed Auth](../reference/mcp-server.md#enterprise-managed-auth)) |
 
-Passwords go through five validators : Django's similarity, minimum length
-**12**, common-password and numeric-only checks, plus a project complexity
-validator. After **5** failed attempts an account is locked for **15** minutes.
+Passwords go through six validators : Django's similarity, minimum length
+**12**, common-password and numeric-only checks, a project complexity
+validator and the password history (RP-03) : a person cannot set one of their
+last **5** passwords again, the current one included
+(`PASSWORD_HISTORY_COUNT`, `0` turns the rule off). Only the hashes are kept,
+as many as that number, in `accounts.PasswordHistory`, and they travel with the
+database in a backup. After **5** failed attempts an account is locked for
+**15** minutes.
 
 An invited user is created with an unusable password and receives a single-use
 activation link. No endpoint accepts a password on someone else's behalf.

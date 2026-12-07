@@ -63,8 +63,9 @@ compliance summary as interactive apps in hosts that support them, and can let
 your identity provider sign people in (Enterprise Managed Auth).
 
 **Built for the audit.** Full change history on every record, versioning,
-scope-based tenancy, role-based permissions and passkey login. Bilingual
-throughout, English and French.
+scope-based tenancy, role-based permissions, passkey login and a password
+history that refuses the last five passwords. Bilingual throughout, English
+and French.
 
 **Usable on the first day.** A new instance opens on its first steps, in the
 order the work is done. A record is created on one screen, then completed on

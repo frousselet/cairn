@@ -25451,3 +25451,25 @@ msgstr "Relevé de conformité"
 
 msgid "Compliance snapshots"
 msgstr "Relevés de conformité"
+
+msgid "This password is your current one. Choose a new password."
+msgid_plural "This password is one of your last %(count)d. Choose a password you have not used recently."
+msgstr[0] "Ce mot de passe est votre mot de passe actuel. Choisissez-en un nouveau."
+msgstr[1] "Ce mot de passe fait partie de vos %(count)d derniers. Choisissez un mot de passe que vous n'avez pas utilisé récemment."
+
+msgid "The password must differ from your current one."
+msgid_plural "The password must differ from your last %(count)d passwords."
+msgstr[0] "Le mot de passe doit être différent de votre mot de passe actuel."
+msgstr[1] "Le mot de passe doit être différent de vos %(count)d derniers mots de passe."
+
+msgid "Password hash"
+msgstr "Empreinte du mot de passe"
+
+msgid "Set at"
+msgstr "Défini le"
+
+msgid "Previous password"
+msgstr "Ancien mot de passe"
+
+msgid "Previous passwords"
+msgstr "Anciens mots de passe"

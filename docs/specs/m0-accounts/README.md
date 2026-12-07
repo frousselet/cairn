@@ -16,6 +16,7 @@
 - [SpecialPermission](special-permission.md)
 - [Session](session.md)
 - [AccessLog](access-log.md)
+- [PasswordHistory](password-history.md)
 - [First-run onboarding](onboarding.md)
 
 ---
@@ -78,7 +79,7 @@ The module covers five sub-domains:
 |---|---|
 | RP-01 | The user can change their password from their profile (requires the current password). |
 | RP-02 | The **password reset** procedure sends a unique link by email, valid for **1 hour**. |
-| RP-03 | The history of the **last 5 passwords** is kept (hashed). The user cannot reuse a recent password. |
+| RP-03 | The history of the **last 5 passwords** is kept (hashed, [PasswordHistory](password-history.md)). The user cannot reuse a recent password, the current one included. The length is `PASSWORD_HISTORY_COUNT`. |
 | RP-04 | An administrator can force a password reset for a user. The user receives an email with a reset link. The administrator never sees the password in plain text. |
 | RP-05 | A **maximum password lifetime** is configurable (default: 90 days). On expiry, the user is prompted to change their password at the next sign-in. |
 
@@ -674,7 +675,7 @@ Specific events:
 - [ ] Automatic unlock works after the configured duration
 - [ ] Password reset by email works (request + confirmation)
 - [ ] Changing the password invalidates the other sessions
-- [ ] Password history prevents reuse
+- [x] Password history prevents reuse
 
 ### 12.2 User management
 

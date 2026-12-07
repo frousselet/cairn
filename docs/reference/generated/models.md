@@ -8,7 +8,7 @@ Every persisted model in the project, with the platform-wide behaviours it inher
 
 The field-by-field contract of each entity lives in its [specification](../../specs/README.md); this page is the inventory.
 
-**138 models** are registered.
+**139 models** are registered.
 
 ## Inventory
 
@@ -20,6 +20,7 @@ The field-by-field contract of each entity lives in its [specification](../../sp
 | accounts | `Group` | `accounts_group` | - | - | - | - | 7 |
 | accounts | `Notification` | `accounts_notification` | - | - | - | - | 12 |
 | accounts | `Passkey` | `accounts_passkey` | - | - | - | - | 8 |
+| accounts | `PasswordHistory` | `accounts_passwordhistory` | - | - | - | - | 4 |
 | accounts | `Permission` | `accounts_permission` | - | - | - | - | 8 |
 | accounts | `SavedFilter` | `accounts_savedfilter` | - | - | - | - | 8 |
 | accounts | `User` | `accounts_user` | - | - | - | - | 35 |

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- A person cannot set one of their last five passwords again, the current one included (RP-03) : only the hashes are kept, their number is `PASSWORD_HISTORY_COUNT` and `0` turns the rule off.
+
 ## [0.40.0] - 2026-12-07
 
 ### Added

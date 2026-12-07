@@ -9,8 +9,10 @@ from accounts.models.passkey import Passkey
 from accounts.models.company_settings import CompanySettings
 from accounts.models.calendar_token import CalendarToken
 from accounts.models.saved_filter import SavedFilter
+from accounts.models.password_history import PasswordHistory
 
 __all__ = [
     "User", "Group", "Permission", "AccessLog", "Notification",
     "Passkey", "CompanySettings", "CalendarToken", "SavedFilter",
+    "PasswordHistory",
 ]
