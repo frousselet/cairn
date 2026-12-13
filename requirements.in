@@ -6,7 +6,7 @@
 # Django follows the current LTS line (5.2, supported until April 2028). The
 # next one is 6.2 : moving to it is a deliberate upgrade, not a side effect of
 # an install.
-Django>=5.2,<5.3
+Django>=5.2.20,<5.3
 whitenoise  # serve static files from the ASGI app (uvicorn) under DEBUG=False
 psycopg[binary]
 gunicorn
